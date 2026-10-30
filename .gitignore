@@ -1,0 +1,30 @@
+# Maven / Java build output
+target/
+*.class
+*.log
+
+# Local connection configuration and secrets
+/config/database.properties
+.env
+.env.*
+!.env.example
+
+# IDE-local settings
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/private/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Database runtime files and backups
+*.mdf
+*.ndf
+*.ldf
+*.bak
