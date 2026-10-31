@@ -14,9 +14,7 @@ public abstract class Xe {
     private final String mauSac;
     private final LoaiNangLuong loaiNangLuong;
     private TrangThaiXe trangThai;
-    private Double congSuatDongCo; // kW; null nếu chưa biết hoặc không áp dụng
-    private Double dungLuongPin;  // kWh
-    private Double quangDuongDuKien; // km
+    private Double congSuatDongCo; // kW; null nếu chưa biết
 
     protected Xe(long maXe, String bienSo, String hang, String dongXe,
             int namSanXuat, String mauSac, LoaiNangLuong loaiNangLuong, TrangThaiXe trangThai) {
@@ -58,29 +56,21 @@ public abstract class Xe {
     public LoaiNangLuong getLoaiNangLuong() { return loaiNangLuong; }
     public TrangThaiXe getTrangThai() { return trangThai; }
     public Double getCongSuatDongCo() { return congSuatDongCo; }
-    public Double getDungLuongPin() { return dungLuongPin; }
-    public Double getQuangDuongDuKien() { return quangDuongDuKien; }
 
     public void setTrangThai(TrangThaiXe trangThai) {
         this.trangThai = Objects.requireNonNull(trangThai, "Thiếu trạng thái xe");
     }
 
-    public void setThongSoDien(Double congSuat, Double dungLuong, Double quangDuong) {
-        if (loaiNangLuong != LoaiNangLuong.DIEN) {
-            throw new IllegalArgumentException("Thông số điện chỉ áp dụng cho xe điện");
-        }
-        kiemTraSoDuong(congSuat, "Công suất");
-        kiemTraSoDuong(dungLuong, "Dung lượng pin");
-        kiemTraSoDuong(quangDuong, "Quãng đường");
-        this.congSuatDongCo = congSuat;
-        this.dungLuongPin = dungLuong;
-        this.quangDuongDuKien = quangDuong;
+    public void setCongSuatDongCo(Double congSuatDongCo) {
+        kiemTraSoDuong(congSuatDongCo, "Công suất động cơ");
+        this.congSuatDongCo = congSuatDongCo;
     }
 
     @Override
     public String toString() {
         return "Mã xe=" + maXe + ", biển số=" + bienSo + ", hãng=" + hang
                 + ", dòng=" + dongXe + ", năm=" + namSanXuat + ", màu=" + mauSac
-                + ", năng lượng=" + loaiNangLuong + ", trạng thái=" + trangThai;
+                + ", năng lượng=" + loaiNangLuong + ", trạng thái=" + trangThai
+                + ", công suất động cơ (kW)=" + congSuatDongCo;
     }
 }
