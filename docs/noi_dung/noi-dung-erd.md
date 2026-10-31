@@ -13,10 +13,10 @@ ERD có **17 thực thể**, **23 quan hệ hình thoi** và **2 chuyên biệt 
 | CUSTOMER | CustomerID | FullName, DateOfBirth, Phone, Email, Address, CCCD, CreatedAt, CustomerStatus |
 | EMPLOYEE | EmployeeID | FullName, DateOfBirth, Phone, Email, Address, HireDate, EmployeeStatus |
 | DRIVER | EmployeeID kế thừa | LicenseNumber, LicenseClass, LicenseExpiryDate, ExperienceYears, CurrentHourlyFee |
-| OFFICE_EMPLOYEE | EmployeeID kế thừa | OfficeCode, Position |
-| ACCOUNT | AccountID | Username, PasswordHash, Role, AccountStatus, CreatedAt |
-| VEHICLE | VehicleID | LicensePlate, Brand, Model, ManufactureYear, Color, EnergyType, VehicleStatus, MotorPower, BatteryCapacity, DrivingRange |
-| CAR | VehicleID kế thừa | SeatCapacity, LuggageCapacity |
+| OFFICE_EMPLOYEE | EmployeeID kế thừa | Position |
+| ACCOUNT | AccountID | Username, PasswordHash, AccountStatus, CreatedAt |
+| VEHICLE | VehicleID | LicensePlate, Brand, Model, ManufactureYear, Color, EnergyType, VehicleStatus, MotorPower |
+| CAR | VehicleID kế thừa | SeatCapacity |
 | MOTORBIKE | VehicleID kế thừa | MotorbikeType, EngineCapacity |
 | LOCATION | LocationID | LocationName, DetailedAddress, ContactPhone, LocationStatus |
 | PRICE_SCHEDULE | ScheduleID | EffectiveFrom, EffectiveTo, ScheduleStatus |
@@ -62,7 +62,7 @@ Min–max đọc trên ảnh: (0,1) là có thể thiếu và tối đa một; (
 
 ## Quy tắc chính
 
-- ACCOUNT thuộc đúng một CUSTOMER hoặc OFFICE_EMPLOYEE, vai trò khớp hồ sơ; mỗi hồ sơ tối đa một tài khoản. DRIVER không mặc định có tài khoản. SQL Login khác tài khoản ứng dụng.
+- ACCOUNT thuộc đúng một CUSTOMER hoặc OFFICE_EMPLOYEE theo điều kiện XOR; vai trò suy ra từ loại hồ sơ sở hữu, không lưu Role riêng; mỗi hồ sơ tối đa một tài khoản. DRIVER không mặc định có tài khoản. SQL Login khác tài khoản ứng dụng.
 - Khách bắt buộc họ tên, điện thoại. CCCD có thể thiếu khi lập nhưng phải đủ trước xác nhận; không trùng khi cung cấp. Điện thoại không mặc định duy nhất.
 - Một booking dùng chung thời gian, hình thức thuê và địa điểm dự kiến; mỗi chi tiết là một xe, không lặp xe trong booking. Người nhận tự lái có nhân viên và thời điểm kiểm tra trước giao.
 - Lịch dùng khoảng [bắt đầu,kết thúc), đệm 0. Nháp/chờ duyệt chưa giữ lịch; xác nhận toàn bộ trong transaction, không xác nhận dở nếu có xe/tài xế bận. Xe chưa trả quá hạn không được giao lượt sau.
