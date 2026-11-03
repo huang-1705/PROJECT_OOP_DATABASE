@@ -13,10 +13,10 @@ public class HopDong {
     private final String diaDiemNhan, diaDiemTra;
     private final List<ChiTietHopDong> chiTiet;
     private final BigDecimal cocYeuCau, phiMuonMoiGio;
-    private final List<GiaoDichThanhToan> giaoDich = new ArrayList<>();
-    private TrangThaiHopDong trangThai = TrangThaiHopDong.CHO_DUYET;
-    private Long maNhanVienXacNhan;
-    private LocalDateTime xacNhanLuc;
+    private volatile TrangThaiHopDong trangThai = TrangThaiHopDong.CHO_DUYET;
+    private volatile Long maNhanVienXacNhan;
+    private volatile LocalDateTime xacNhanLuc;
+    private volatile String lyDoTuChoi;
 
     public HopDong(long maHopDong, long maKhachHang, LocalDateTime batDau, LocalDateTime ketThuc,
             HinhThucThue hinhThuc, String diaDiemNhan, String diaDiemTra, List<ChiTietHopDong> chiTiet,
@@ -40,8 +40,11 @@ public class HopDong {
         if (maNhanVien <= 0) throw new IllegalArgumentException("Mã nhân viên không hợp lệ");
         trangThai = TrangThaiHopDong.DA_XAC_NHAN; maNhanVienXacNhan = maNhanVien; xacNhanLuc = LocalDateTime.now();
     }
-    public synchronized void tuChoi() { if (trangThai != TrangThaiHopDong.CHO_DUYET) throw new IllegalStateException("Hợp đồng không ở trạng thái chờ duyệt"); trangThai = TrangThaiHopDong.TU_CHOI; }
-    public synchronized void themGiaoDich(GiaoDichThanhToan gd) { giaoDich.add(Objects.requireNonNull(gd)); }
+    public synchronized void tuChoi(String lyDo) {
+        if (trangThai != TrangThaiHopDong.CHO_DUYET) throw new IllegalStateException("Hợp đồng không ở trạng thái chờ duyệt");
+        if (lyDo == null || lyDo.isBlank()) throw new IllegalArgumentException("Cần ghi lý do từ chối");
+        lyDoTuChoi = lyDo.trim(); trangThai = TrangThaiHopDong.TU_CHOI;
+    }
     public long getMaHopDong() { return maHopDong; }
     public long getMaKhachHang() { return maKhachHang; }
     public LocalDateTime getBatDau() { return batDau; }
@@ -56,6 +59,6 @@ public class HopDong {
     public TrangThaiHopDong getTrangThai() { return trangThai; }
     public Long getMaNhanVienXacNhan() { return maNhanVienXacNhan; }
     public LocalDateTime getXacNhanLuc() { return xacNhanLuc; }
-    public synchronized List<GiaoDichThanhToan> getGiaoDich() { return List.copyOf(giaoDich); }
+    public String getLyDoTuChoi() { return lyDoTuChoi; }
     public BigDecimal getTongTienKeHoach() { return chiTiet.stream().map(ChiTietHopDong::tongTienKeHoach).reduce(BigDecimal.ZERO, BigDecimal::add); }
 }

@@ -9,9 +9,10 @@ public record ChiTietHopDong(long maXe, String tenXe, int soGioTinhTien, BigDeci
                              BigDecimal tienXe, BigDecimal donGiaTaiXeGio, BigDecimal tienTaiXe) {
     public static ChiTietHopDong tao(XeChoThue xe, LocalDateTime batDau, LocalDateTime ketThuc,
                                      boolean coTaiXe, BigDecimal giaTaiXeGio) {
-        long minutes = Duration.between(batDau, ketThuc).toMinutes();
-        if (minutes <= 0) throw new IllegalArgumentException("Thời gian thuê không hợp lệ");
-        int hours = Math.max(1, Math.toIntExact((minutes + 59) / 60));
+        Duration duration = Duration.between(batDau, ketThuc);
+        if (duration.isZero() || duration.isNegative()) throw new IllegalArgumentException("Thời gian thuê không hợp lệ");
+        long seconds = duration.getSeconds();
+        int hours = Math.max(1, Math.toIntExact((seconds + 3599 + (duration.getNano() > 0 ? 1 : 0)) / 3600));
         MucGia tier = xe.mucGiaCho(hours);
         BigDecimal vehicleCost = tier.donGiaGio().multiply(BigDecimal.valueOf(hours));
         BigDecimal driverRate = coTaiXe ? Objects.requireNonNull(giaTaiXeGio, "Thiếu đơn giá tài xế") : BigDecimal.ZERO;
