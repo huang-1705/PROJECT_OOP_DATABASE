@@ -1,6 +1,7 @@
 package vn.nhom.thuexe.model;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -9,6 +10,28 @@ import java.math.BigDecimal;
 import vn.nhom.thuexe.model.enums.TrangThaiBieuGia;
 
 public final class BieuGia {
+    /** Một khoảng giá theo số giờ, thuộc về biểu giá xe. */
+    public record MucGia(long maMucGia, int gioToiThieu, Integer gioToiDa, BigDecimal donGiaGio) {
+        public MucGia {
+            if (maMucGia <= 0) throw new IllegalArgumentException("Mã mức giá phải dương");
+            if (gioToiThieu < 1 || (gioToiDa != null && gioToiDa < gioToiThieu))
+                throw new IllegalArgumentException("Khoảng giờ không hợp lệ");
+            Objects.requireNonNull(donGiaGio, "Thiếu đơn giá giờ");
+            if (donGiaGio.signum() <= 0) throw new IllegalArgumentException("Đơn giá giờ phải dương");
+        }
+
+        public long getMaMucGia() { return maMucGia; }
+        public int getGioToiThieu() { return gioToiThieu; }
+        public Integer getGioToiDa() { return gioToiDa; }
+        public BigDecimal getDonGiaGio() { return donGiaGio; }
+        public int gioTu() { return gioToiThieu; }
+        public Integer gioDen() { return gioToiDa; }
+        public boolean apDungCho(int soGio) { return apDung(soGio); }
+        public boolean apDung(int soGio) {
+            return soGio >= gioToiThieu && (gioToiDa == null || soGio <= gioToiDa);
+        }
+    }
+
     private final long maBieuGia;
     private final Xe xe;
     private final LocalDateTime hieuLucTu;
