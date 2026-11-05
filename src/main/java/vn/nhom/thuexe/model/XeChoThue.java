@@ -3,6 +3,7 @@ package vn.nhom.thuexe.model;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
+import vn.nhom.thuexe.model.BieuGia.MucGia;
 import vn.nhom.thuexe.model.enums.TrangThaiXe;
 
 /** Thông tin xe và biểu giá giả lập để chạy nghiệp vụ không cần database. */

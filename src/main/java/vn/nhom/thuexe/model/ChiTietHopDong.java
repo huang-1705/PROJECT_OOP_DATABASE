@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import vn.nhom.thuexe.model.BieuGia.MucGia;
 
 public record ChiTietHopDong(long maXe, String tenXe, int soGioTinhTien, BigDecimal donGiaGio,
                              BigDecimal tienXe, BigDecimal donGiaTaiXeGio, BigDecimal tienTaiXe) {
