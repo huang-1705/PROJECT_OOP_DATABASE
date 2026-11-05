@@ -59,6 +59,24 @@ public final class BieuGia {
     public List<MucGia> getCacMucGia() { return List.copyOf(cacMucGia); }
     public TrangThaiBieuGia getTrangThai() { return trangThai; }
 
+    public boolean coHieuLucTai(LocalDateTime thoiDiem) {
+        Objects.requireNonNull(thoiDiem, "Thiếu thời điểm kiểm tra");
+        return trangThai == TrangThaiBieuGia.DA_CONG_BO
+                && !thoiDiem.isBefore(hieuLucTu)
+                && (hieuLucDen == null || thoiDiem.isBefore(hieuLucDen));
+    }
+
+    public MucGia timMucGia(int soGio, LocalDateTime thoiDiemGuiYeuCau) {
+        if (soGio < 1) {
+            throw new IllegalArgumentException("Số giờ tính tiền phải từ 1 trở lên");
+        }
+        if (!coHieuLucTai(thoiDiemGuiYeuCau)) {
+            throw new IllegalStateException("Biểu giá chưa công bố hoặc ngoài thời gian hiệu lực");
+        }
+        return cacMucGia.stream().filter(m -> m.apDungCho(soGio)).findFirst()
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy mức giá phù hợp"));
+    }
+
     public void congBo() {
         if (trangThai != TrangThaiBieuGia.DANG_SOAN) {
             throw new IllegalStateException("Biểu giá đã công bố");
