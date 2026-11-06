@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Comparator;
-import java.math.BigDecimal;
 import vn.nhom.thuexe.model.enums.TrangThaiBieuGia;
 
 public final class BieuGia {
@@ -104,6 +103,19 @@ public final class BieuGia {
             }
         }
         trangThai = TrangThaiBieuGia.DA_CONG_BO;
+    }
+
+    public void xoaMucGia(long maMucGia) {
+        if (trangThai != TrangThaiBieuGia.DANG_SOAN) {
+            throw new IllegalStateException("Không xóa mức giá của biểu giá đã công bố");
+        }
+        if (maMucGia <= 0) {
+            throw new IllegalArgumentException("Mã mức giá phải dương");
+        }
+        boolean daXoa = cacMucGia.removeIf(m -> m.getMaMucGia() == maMucGia);
+        if (!daXoa) {
+            throw new IllegalArgumentException("Không tìm thấy mức giá trong biểu giá");
+        }
     }
 
     public void themMucGia(MucGia mucGia) {
