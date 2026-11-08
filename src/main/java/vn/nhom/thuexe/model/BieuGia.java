@@ -6,11 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Comparator;
-import java.math.BigDecimal;
 import vn.nhom.thuexe.model.enums.TrangThaiBieuGia;
 
 public final class BieuGia {
-    /** Một khoảng giá theo số giờ, thuộc về biểu giá xe. */
     public record MucGia(long maMucGia, int gioToiThieu, Integer gioToiDa, BigDecimal donGiaGio) {
         public MucGia {
             if (maMucGia <= 0) throw new IllegalArgumentException("Mã mức giá phải dương");
@@ -35,7 +33,7 @@ public final class BieuGia {
     private final long maBieuGia;
     private final Xe xe;
     private final LocalDateTime hieuLucTu;
-    private final LocalDateTime hieuLucDen; // null nếu chưa xác định kết thúc
+    private final LocalDateTime hieuLucDen;
     private final List<MucGia> cacMucGia = new ArrayList<>();
     private TrangThaiBieuGia trangThai = TrangThaiBieuGia.DANG_SOAN;
 
@@ -104,6 +102,19 @@ public final class BieuGia {
             }
         }
         trangThai = TrangThaiBieuGia.DA_CONG_BO;
+    }
+
+    public void xoaMucGia(long maMucGia) {
+        if (trangThai != TrangThaiBieuGia.DANG_SOAN) {
+            throw new IllegalStateException("Không xóa mức giá của biểu giá đã công bố");
+        }
+        if (maMucGia <= 0) {
+            throw new IllegalArgumentException("Mã mức giá phải dương");
+        }
+        boolean daXoa = cacMucGia.removeIf(m -> m.getMaMucGia() == maMucGia);
+        if (!daXoa) {
+            throw new IllegalArgumentException("Không tìm thấy mức giá trong biểu giá");
+        }
     }
 
     public void themMucGia(MucGia mucGia) {

@@ -4,7 +4,6 @@ import java.util.Objects;
 import vn.nhom.thuexe.model.enums.LoaiNangLuong;
 import vn.nhom.thuexe.model.enums.TrangThaiXe;
 
-// Lớp cha chứa thông tin chung của ô tô và xe máy.
 public abstract class Xe {
     private final long maXe;
     private final String bienSo;
@@ -14,7 +13,7 @@ public abstract class Xe {
     private final String mauSac;
     private final LoaiNangLuong loaiNangLuong;
     private TrangThaiXe trangThai;
-    private Double congSuatDongCo; // kW; null nếu chưa biết
+    private Double congSuatDongCo;
 
     protected Xe(long maXe, String bienSo, String hang, String dongXe,
             int namSanXuat, String mauSac, LoaiNangLuong loaiNangLuong, TrangThaiXe trangThai) {
