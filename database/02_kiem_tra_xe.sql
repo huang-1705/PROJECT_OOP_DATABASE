@@ -13,7 +13,6 @@ FROM sys.objects
 WHERE parent_object_id IN (OBJECT_ID('dbo.VEHICLE'), OBJECT_ID('dbo.CAR'), OBJECT_ID('dbo.MOTORBIKE'))
 ORDER BY TenBang, type_desc;
 
--- Các xe chưa có đúng một loại con: kết quả hợp lệ phải rỗng.
 SELECT v.VehicleID
 FROM dbo.VEHICLE v
 LEFT JOIN dbo.CAR c ON c.VehicleID = v.VehicleID

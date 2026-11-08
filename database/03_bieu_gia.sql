@@ -1,7 +1,6 @@
 USE QUAN_LY_THUE_XE;
 GO
 
--- Chạy sau 01_xe.sql, một lần trên database chưa có hai bảng này.
 CREATE TABLE dbo.PRICE_SCHEDULE (
     ScheduleID BIGINT NOT NULL,
     VehicleID BIGINT NOT NULL,
@@ -30,8 +29,3 @@ CREATE TABLE dbo.PRICE_TIER (
     CONSTRAINT CK_PRICE_TIER_Hours CHECK (MinHours >= 1 AND (MaxHours IS NULL OR MaxHours >= MinHours)),
     CONSTRAINT CK_PRICE_TIER_Rate CHECK (HourlyRate > 0)
 );
-
--- Giờ địa phương Asia/Ho_Chi_Minh; hiệu lực theo [EffectiveFrom, EffectiveTo).
--- PK/FK/CHECK được tạo trước dữ liệu. Chưa thêm dữ liệu mẫu.
--- Các quy tắc liên quan nhiều dòng (bao phủ mức giờ, giá qua mốc,
--- chồng hiệu lực, khóa sửa sau công bố) chưa được database cưỡng chế.

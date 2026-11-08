@@ -40,7 +40,3 @@ CREATE TABLE dbo.MOTORBIKE (
     CONSTRAINT CK_MOTORBIKE_Type CHECK (LEN(LTRIM(RTRIM(MotorbikeType))) > 0),
     CONSTRAINT CK_MOTORBIKE_Engine CHECK (EngineCapacity > 0)
 );
-
--- Bước này chưa thêm dữ liệu. Khi thêm xe phải ghi bảng cha và bảng con
--- trong cùng transaction. Ràng buộc đúng một loại con và xe điện không có
--- dung tích xi-lanh sẽ được bổ sung ở bước quản lý thao tác ghi xe.
