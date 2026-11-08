@@ -8,7 +8,6 @@ import vn.nhom.thuexe.model.enums.TrangThaiXe;
 
 public class ThuXe {
     public static void main(String[] args) {
-        // Thông tin và thông số dưới đây chỉ là dữ liệu thử.
         OTo oTo = new OTo(1, "51A12345", "Toyota", "Vios", 2022,
                 "Trắng", LoaiNangLuong.XANG, TrangThaiXe.SAN_SANG, 5);
         oTo.setCongSuatDongCo(79.0);
@@ -18,7 +17,6 @@ public class ThuXe {
                 "Xanh", LoaiNangLuong.DIEN, TrangThaiXe.BAO_TRI, "Xe tay ga", null);
         xeMayDien.setCongSuatDongCo(3.0);
 
-        // Cùng kiểu cha Xe, nhưng mỗi đối tượng vẫn gọi toString() của lớp con.
         Xe[] danhSach = {oTo, xeMay, xeMayDien};
         var output = new PrintStream(System.out, true, StandardCharsets.UTF_8);
         for (Xe xe : danhSach) {

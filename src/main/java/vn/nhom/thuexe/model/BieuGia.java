@@ -9,7 +9,6 @@ import java.util.Comparator;
 import vn.nhom.thuexe.model.enums.TrangThaiBieuGia;
 
 public final class BieuGia {
-    /** Một khoảng giá theo số giờ, thuộc về biểu giá xe. */
     public record MucGia(long maMucGia, int gioToiThieu, Integer gioToiDa, BigDecimal donGiaGio) {
         public MucGia {
             if (maMucGia <= 0) throw new IllegalArgumentException("Mã mức giá phải dương");
@@ -34,7 +33,7 @@ public final class BieuGia {
     private final long maBieuGia;
     private final Xe xe;
     private final LocalDateTime hieuLucTu;
-    private final LocalDateTime hieuLucDen; // null nếu chưa xác định kết thúc
+    private final LocalDateTime hieuLucDen;
     private final List<MucGia> cacMucGia = new ArrayList<>();
     private TrangThaiBieuGia trangThai = TrangThaiBieuGia.DANG_SOAN;
 

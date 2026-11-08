@@ -5,7 +5,7 @@ import vn.nhom.thuexe.model.enums.TrangThaiXe;
 
 public final class XeMay extends Xe {
     private final String kieuXeMay;
-    private final Double dungTichXiLanh; // cc; null với xe điện hoặc chưa biết
+    private final Double dungTichXiLanh;
 
     public XeMay(long maXe, String bienSo, String hang, String dongXe,
             int namSanXuat, String mauSac, LoaiNangLuong loaiNangLuong,
