@@ -2,7 +2,7 @@
 
 ## 1 Cơ sở phân công và cách sử dụng
 
-Cập nhật ngày 28 tháng 10 năm 2026 theo phạm vi hai view khách hàng/nhân viên, một hợp đồng nhiều xe, giá giờ đạt mốc áp cho cả lượt. Đọc noi_dung/mo-ta-thiet-ke-du-lieu.md và quy-tac-nghiep-vu.md trước khi tạo lớp/bảng. Admin để sau. Đây là phân công đề xuất; chưa có deadline hay đánh giá năng lực từng người.
+Cập nhật ngày 10 tháng 11 năm 2026 theo phạm vi hai view khách hàng/nhân viên, một hợp đồng nhiều xe, giá ngày 24 giờ theo mức và giảm tiền trả sớm theo nguyên ngày chưa dùng. Đọc noi_dung/mo-ta-thiet-ke-du-lieu.md và quy-tac-nghiep-vu.md trước khi tạo lớp/bảng. Admin để sau. Đây là phân công đề xuất; chưa có deadline hay đánh giá năng lực từng người.
 Mỗi người làm trọn chức năng: FXML/CSS liên quan, Controller, Model, Service, Repository, SQL/migration phần mình và ca kiểm tra. Hai view không giao toàn bộ khách hàng cho một người và toàn bộ nhân viên cho người khác; mỗi chủ chức năng làm màn hình của cả hai vai trò khi cần. Chưa viết sẵn code nghiệp vụ qua tài liệu này.
 
 | Người | Trách nhiệm chính | Nhánh ví dụ |
@@ -22,7 +22,7 @@ Không giữ một nhánh duy nhất suốt học kỳ; tách nhánh/PR theo ph�
 |---|---|---|
 | H01 | Khách | Danh mục xe, chi tiết xe, lọc loại/chỗ/giờ dự kiến, hiển thị giá và trạng thái theo kết quả service |
 | H02 | Nhân viên | Thêm/sửa/tìm xe, biển số/loại/số chỗ, sẵn sàng/bảo trì/ngừng phục vụ |
-| H03 | Nhân viên | Quản lý dữ liệu mức giá giờ theo từng xe, hiệu lực/phiên bản, kiểm tra mức khuyết/chồng và giá dương |
+| H03 | Nhân viên | Quản lý dữ liệu mức giá ngày theo từng xe, hiệu lực/phiên bản, kiểm tra mức khuyết/chồng, giá dương và giới hạn ưu đãi; cấu hình tỷ lệ giảm trả sớm |
 | H04 | Chung | MainApp, điều hướng hai view theo phiên của Huy, layout và CSS dùng chung, màn hình lỗi kết nối dễ hiểu |
 
 ### Dữ liệu và code phụ trách
@@ -74,13 +74,13 @@ Y-PR1 khách/tài xế và dữ liệu nền; Y-PR2 tài khoản/ngữ cảnh đ
 | D03 | Nhân viên | Tiếp nhận yêu cầu, lập hộ khách, kiểm tra hồ sơ/xe và phân công tài xế từng xe | Xác nhận toàn bộ hoặc từ chối có lý do |
 | D04 | Cả hai theo quyền | Khách gửi sửa/hủy trước giao, nhân viên xử lý theo trạng thái | Lịch được cập nhật đúng, báo giá lại cần khách chấp thuận nếu đổi |
 | D05 | Service chung | Xét khoảng thời gian, đệm và lịch từng xe/tài xế | Kết quả trống/xung đột và lý do cho các màn hình dùng lại |
-| D06 | Service chung | Đọc biểu giá do Hoàng quản lý, chọn mức theo số giờ | BaoGia từng chi tiết, tổng và thông tin ảnh chụp giá khi chốt |
+| D06 | Service chung | Đọc biểu giá do Hoàng quản lý, chọn mức theo số ngày 24 giờ | BaoGia từng chi tiết, tổng và thông tin ảnh chụp giá khi chốt |
 
 ### Model dữ liệu và các quy tắc phải thực hiện
 
 HopDong và ChiTietHopDong là hai đối tượng khác nhau; cùng khách thuê ba xe không tạo ba bản tổng hợp đồng trừ khi nhóm đổi yêu cầu. Chi tiết giữ xe, giá/điều kiện đã chốt, tài xế khi có và tham chiếu trạng thái giao nhận. Duy phối hợp Dũng để không tạo hai bộ trạng thái mâu thuẫn.
 Thời gian/hình thức và địa điểm dự kiến chung cho booking theo NV04; tài xế theo từng chi tiết. Không chọn một tài xế cho hai xe cùng giờ. Khi xác nhận, kiểm tra tất cả tài nguyên trong một transaction; bất kỳ xe nào bận phải rollback toàn bộ lần xác nhận. Khóa có thứ tự ổn định, xử lý deadlock/lỗi bằng rollback và phản hồi, kiểm tra đồng thời hai phiên.
-BaoGiaService áp dụng đơn giá mức đạt được cho toàn bộ giờ của từng xe, không tính lũy tiến. Áp dụng làm tròn lên từng giờ và từ chối biểu giá giảm tổng qua mốc theo NV10; phối hợp Hoàng để nhập các mốc/giá thật. Lưu ảnh chụp giá/biểu giá, không lấy lại giá niêm yết hiện tại để sửa hợp đồng cũ. Giá xe được giữ từ thời điểm gửi; đổi giá niêm yết không đổi đơn chờ. Thay nội dung yêu cầu xử lý hủy/tạo mới theo NV12.
+BaoGiaService áp dụng đơn giá mức đạt được cho toàn bộ số ngày tính tiền của từng xe, không tính lũy tiến. Áp dụng làm tròn lên từng chu kỳ 24 giờ và từ chối biểu giá giảm tổng qua mốc theo NV10; phối hợp Hoàng để nhập các mốc/giá thật. Lưu ảnh chụp giá/biểu giá, không lấy lại giá niêm yết hiện tại để sửa hợp đồng cũ. Giá xe được giữ từ thời điểm gửi; đổi giá niêm yết không đổi đơn chờ. Thay nội dung yêu cầu xử lý hủy/tạo mới theo NV12.
 Lịch giữ theo từng xe và tài xế của chi tiết; không dùng DaThue duy nhất hoặc giữ lịch bằng một mã tài xế trên đầu hợp đồng. Khách chỉ truy cập đơn thuộc hồ sơ đang đăng nhập; nhân viên dùng cùng service kiểm tra quyền, không chỉ lọc giao diện.
 
 ### File dự kiến và giới hạn sở hữu
@@ -92,11 +92,11 @@ Duy sở hữu giữ lịch, giá kế hoạch và quy tắc chuyển trạng th
 
 - Cho Hoàng: đầu vào thời gian/danh sách xe, kết quả khả dụng và báo giá để danh mục dùng lại.
 - Cho Huy: danh sách điều kiện hồ sơ và tài xế; yêu cầu ngữ cảnh người dùng để kiểm tra quyền.
-- Cho Dũng: mã hợp đồng và từng chi tiết, xe/tài xế, thời gian, số giờ, đơn giá/phiên bản mức giá đã chốt, tiền từng dòng, cọc yêu cầu và trạng thái. Không chỉ bàn giao tổng tiền hoặc danh sách tên xe.
+- Cho Dũng: mã hợp đồng và từng chi tiết, xe/tài xế, thời gian chính xác, số ngày tính tiền, đơn giá ngày/phiên bản mức giá đã chốt, tiền từng dòng, cọc yêu cầu và trạng thái. Không chỉ bàn giao tổng tiền hoặc danh sách tên xe.
 
 ### Điều kiện nghiệm thu
 
-Một đơn có ít nhất hai xe; giỏ không lặp xe; một xe bận làm xác nhận toàn đơn thất bại; một tài xế không nhận hai xe cùng giờ; hai phiên xác nhận trùng chỉ một thành công. Chờ duyệt không giữ lịch; giáp ranh/đệm 0/quá hạn theo NV07. Kiểm tra trước/đúng/sau mốc giá, 3h01 làm tròn thành 4 giờ; giá hai xe khác nhau; thay giá niêm yết không đổi đơn đã chốt. Khách A không xem/sửa đơn B. Hủy giải phóng đúng tài nguyên và giữ nghĩa vụ hoàn.
+Một đơn có ít nhất hai xe; giỏ không lặp xe; một xe bận làm xác nhận toàn đơn thất bại; một tài xế không nhận hai xe cùng giờ; hai phiên xác nhận trùng chỉ một thành công. Chờ duyệt không giữ lịch; giáp ranh/đệm 0/quá hạn theo NV07. Kiểm tra trước/đúng/sau mốc giá, 24 giờ và 24 giờ 1 phút tương ứng 1 và 2 ngày; giá hai xe khác nhau; thay giá niêm yết không đổi đơn đã chốt. Khách A không xem/sửa đơn B. Hủy giải phóng đúng tài nguyên và giữ nghĩa vụ hoàn.
 Có dữ liệu đầu vào, kết quả kỳ vọng, cách chạy hai phiên và bằng chứng thực tế; không coi một form INSERT hợp đồng là hoàn tất phần Duy.
 
 ### Chia PR đề xuất
@@ -119,7 +119,7 @@ D-PR1 giao kèo HopDong/ChiTiet, schema và BaoGiaService; D-PR2 LichThueService
 ### Dữ liệu và logic phải thực hiện
 
 BienBanGiaoNhan và PhuPhi phải xác định ChiTietHopDong, không chỉ đầu hợp đồng. Một xe trả xong không có nghĩa tất cả xe đã trả; cập nhật đúng xe và tổng hợp trạng thái chung. Hợp đồng đang thuê có thể hiển thị trả một phần; HOAN_TAT khi mọi xe xử lý xong và tiền cân bằng.
-QuyetToanService đọc giá đã chốt từ Duy, cộng từng xe và tiền tài xế/phí, không dùng biểu giá hiện tại hoặc tự chọn lại mức giờ. Phí muộn từng xe theo quy tắc đã duyệt; không tính cùng khoảng muộn hai lần. Cọc yêu cầu và phí muộn lấy giá trị thỏa thuận đã lưu; không hardcode số minh họa. Không có giảm giá thủ công; hủy dòng chưa giao và hoàn tiền theo NV12/NV15/NV16.
+QuyetToanService đọc giá đã chốt từ Duy, cộng từng xe và tiền tài xế/phí, không dùng biểu giá hiện tại hoặc tự chọn lại mức ngày. Phí muộn từng xe theo quy tắc đã duyệt; không tính cùng khoảng muộn hai lần. Trừ khoản giảm trả sớm theo NV14 đúng một lần trước đối chiếu thu/hoàn. Cọc yêu cầu và phí muộn lấy giá trị thỏa thuận đã lưu; không hardcode số minh họa. Không có giảm giá thủ công; hủy dòng chưa giao và hoàn tiền theo NV12/NV15/NV16.
 Giao dịch thu/hoàn ở cấp hợp đồng, cọc chỉ trừ một lần. Khi một hợp đồng hai xe có hai giao dịch, không SUM trực tiếp phép join bốn dòng. Không tự hoàn cọc cuối khi còn xe chưa trả. Mỗi thao tác quan trọng có transaction và chống ghi lặp; lỗi ở bước sau phải rollback, không để biên bản thành công mà trạng thái/tiền sai.
 Chỉ nhân viên được ghi biên bản/phụ phí/giao dịch, khách xem đúng đơn mình. Không suy ra đã thanh toán từ việc khách bấm nút hoặc mở màn hình. Thống kê ghi rõ dòng tiền theo ngày giao dịch, chưa tự gắn tên doanh thu nếu chưa định nghĩa ghi nhận.
 
@@ -130,7 +130,7 @@ Dũng sở hữu cách tính số cần thu/hoàn và giao dịch tiền. Duy cu
 
 ### Bàn giao và nghiệm thu
 
-Hai xe trong một đơn: giao/nhận từng xe độc lập, chưa trả hết thì không hoàn tất; km không giảm, không nhận trước giao, không giao/nhận hai lần. Xe hỏng không tự sẵn sàng. Thử trả sớm/đúng/muộn và ghi phụ phí đúng chi tiết. Thử cọc thiếu/đủ/dư, hoàn tiền không vượt, không trừ cọc hai lần, bấm lặp không ghi hai giao dịch. Lỗi ở bước sau rollback đúng.
+Hai xe trong một đơn: giao/nhận từng xe độc lập, chưa trả hết thì không hoàn tất; km không giảm, không nhận trước giao, không giao/nhận hai lần. Xe hỏng không tự sẵn sàng. Thử trả sớm/đúng/muộn và ghi phụ phí đúng chi tiết. Trả sớm chỉ tính nguyên ngày chưa dùng, giữ đơn giá đã chốt và không tự hoàn khi thực tế khách còn nợ. Kiểm tra 72 giờ trả sau 30 giờ và 25 giờ trả sau 2 giờ theo NV14. Thử cọc thiếu/đủ/dư, hoàn tiền không vượt, không trừ cọc hai lần, bấm lặp không ghi hai giao dịch. Lỗi ở bước sau rollback đúng.
 Báo cáo đối soát bằng tay với dữ liệu ít nhất một hợp đồng ba xe và hai giao dịch; tổng tiền không nhân lên theo join. Khách chỉ xem giao dịch của mình. Bàn giao công thức, dữ liệu kiểm tra, ảnh giao diện, truy vấn báo cáo và giới hạn chưa làm. Không coi một nút thu tiền/một bảng thống kê là đủ phần Dũng.
 
 ### Chia PR đề xuất
@@ -144,8 +144,8 @@ Tên sau là ý nghĩa API cần thống nhất, chưa phải chữ ký Java b�
 | Giao kèo | Chủ trì | Người dùng | Nội dung tối thiểu |
 |---|---|---|---|
 | Người đang đăng nhập | Huy | Hoàng, Duy, Dũng | accountId, role, customerId/employeeId; kiểm tra quyền và chủ sở hữu |
-| Dữ liệu xe/biểu giá | Hoàng | Duy, Dũng | xeId, trạng thái, phiên bản và mức giá giờ, không chứa mật khẩu |
-| BaoGia yêu cầu nhiều xe | Duy | Hoàng, Dũng | từng chi tiết, giờ tính tiền, mức/đơn giá, tổng, cảnh báo giá |
+| Dữ liệu xe/biểu giá | Hoàng | Duy, Dũng | xeId, trạng thái, phiên bản và mức giá ngày, không chứa mật khẩu |
+| BaoGia yêu cầu nhiều xe | Duy | Hoàng, Dũng | từng chi tiết, ngày tính tiền, mức/đơn giá ngày, tỷ lệ giảm trả sớm đã chốt, tổng |
 | Khả dụng xe/tài xế | Duy | Hoàng, Huy | khoảng thời gian, đệm và danh sách xung đột; kiểm tra lại trong transaction xác nhận |
 | Xác nhận nhiều chi tiết | Duy | Dũng | ID đầu/chi tiết, trạng thái, ảnh chụp giá, kế hoạch, tài xế và cọc yêu cầu |
 | Giao/trả và tổng trạng thái | Dũng phối hợp Duy | View nhân viên/khách | không cập nhật mọi xe khi chỉ một xe trả; một nơi định nghĩa trạng thái |
@@ -163,3 +163,12 @@ M3: kiểm tra đồng thời, quyền khách A/B, biểu giá tại mốc, báo
 
 Mỗi người tự tạo file chức năng trong package đúng, không tạo project Maven riêng. main nhận PR đã kiểm tra; không merge vào một thư mục mang tên thành viên. File dùng chung có người điều phối; người khác đề nghị thay đổi qua PR. SQL trên server chung thay đổi ngay cho mọi nhánh, nên chỉ chạy script được thống nhất; pull Git không tự migration.
 PR phải ghi người phụ trách, yêu cầu/NV liên quan, trước/sau, màn hình khách/nhân viên nào, API/schema bị ảnh hưởng, dữ liệu/ca kiểm tra/kết quả thật và giới hạn còn lại. Tác giả tự chạy trước và giải thích được code. Review chéo: Huy xem Hoàng; Hoàng xem Huy; Duy/Dũng xem nhau; Hoàng kiểm tra tích hợp nhưng không thay tác giả chịu trách nhiệm.
+
+## Phối hợp đổi nghiệp vụ ngày 10/11/2026
+
+- **Hoàng:** chuyển thiết kế biểu giá sang MinDays/MaxDays/DailyRate, thêm giới hạn ưu đãi dài ngày và tỷ lệ giảm trả sớm theo phiên bản; chuẩn bị migration có review, không tự đổi nghĩa dữ liệu giá giờ đã có.
+- **Huy:** giữ hồ sơ/định danh; phối hợp dữ liệu tài xế và lịch phục vụ/nghỉ. Không mặc định tài xế làm D × 24 giờ khi xe thuê D ngày.
+- **Duy:** tính PlannedBilledDays từ khoảng dự kiến, giữ lịch theo giờ chính xác; lưu đơn giá/tỷ lệ giảm đã chốt, bàn giao giờ nhận/trả dự kiến và dữ liệu chi tiết cho Dũng. Đối chiếu code đang theo giờ trước khi tích hợp.
+- **Dũng:** tính ngày nguyên chưa dùng, khoản giảm theo từng xe, lưu kết quả/căn cứ nhận xe; quyết toán trừ khoản giảm rồi mới xác định phải thu/hoàn. Không ghi PAYMENT hoàn chỉ vì giảm nghĩa vụ và không giảm công tài xế/phụ phí theo tỷ lệ xe.
+
+Đợt này mới cập nhật tài liệu Markdown trên nhánh hiện tại; code, SQL và sơ đồ cần các thay đổi riêng. Không chờ cả bốn xong mới đối chiếu: thống nhất tên/đơn vị và dữ liệu chốt trước khi tiếp tục từng phần.
