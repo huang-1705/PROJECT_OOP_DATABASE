@@ -2,7 +2,9 @@
 
 ![ERD](../diagrams/erd.png)
 
-Hệ thống cho thuê ô tô và xe máy, tự lái hoặc có tài xế. Khách hàng gửi yêu cầu; nhân viên kiểm tra, xác nhận, giao/trả xe và ghi nhận tiền. Một booking có thể thuê nhiều xe. Chưa có chức năng admin.
+**Cập nhật nghiệp vụ ngày 10/11/2026:** phần mô tả dưới đây dùng giá thuê xe theo ngày 24 giờ. Ảnh trên và file draw.io chưa được sửa trong đợt cập nhật Markdown này; nếu còn tên thuộc tính giá giờ thì cần cập nhật bản vẽ, không coi ảnh cũ là bản đồng bộ cuối cùng.
+
+Hệ thống cho thuê ô tô và xe máy, tự lái hoặc có tài xế. Khách hàng gửi yêu cầu; nhân viên kiểm tra, xác nhận, giao/trả xe và ghi nhận tiền. Hướng tới khách du lịch thuê qua đêm/nhiều ngày; một ngày thuê là 24 giờ. Một booking có thể thuê nhiều xe. Chưa có chức năng admin.
 
 ## Thực thể
 
@@ -19,10 +21,10 @@ ERD có **17 thực thể**, **23 quan hệ hình thoi** và **2 chuyên biệt 
 | CAR | VehicleID kế thừa | SeatCapacity |
 | MOTORBIKE | VehicleID kế thừa | MotorbikeType, EngineCapacity |
 | LOCATION | LocationID | LocationName, DetailedAddress, ContactPhone, LocationStatus |
-| PRICE_SCHEDULE | ScheduleID | EffectiveFrom, EffectiveTo, ScheduleStatus |
-| PRICE_TIER | TierID | MinHours, MaxHours, HourlyRate |
+| PRICE_SCHEDULE | ScheduleID | EffectiveFrom, EffectiveTo, ScheduleStatus, MaxLongRentalDiscountPercent, EarlyReturnRefundPercent |
+| PRICE_TIER | TierID | MinDays, MaxDays, DailyRate |
 | BOOKING | BookingID | CreatedAt, SubmittedAt, PlannedStart, PlannedEnd, RentalMode, BookingStatus, ConfirmedAt, RequiredDeposit, Note, RejectCancelReason |
-| BOOKING_DETAIL | DetailID | PlannedBilledHours, HourlyRateSnapshot, VehicleAmountSnapshot, DriverHourlyFeeSnapshot, DriverAmountSnapshot, LateHourlyFeeSnapshot, DetailStatus, Note |
+| BOOKING_DETAIL | DetailID | PlannedBilledDays, DailyRateSnapshot, VehicleAmountSnapshot, DriverPlannedServiceHoursSnapshot, DriverHourlyFeeSnapshot, DriverAmountSnapshot, LateHourlyFeeSnapshot, EarlyReturnRefundPercentSnapshot, UnusedWholeDays, EarlyReturnReductionAmount, DetailStatus, Note |
 | SELF_DRIVE_RECIPIENT | RecipientID | FullName, IdentityNumber, LicenseNumber, LicenseClass, LicenseExpiryDate, VerifiedAt |
 | HANDOVER_RECORD | RecordID | RecordType, ActualTime, AddressSnapshot, RepresentativeName, Odometer, VehicleCondition, Note |
 | SURCHARGE | SurchargeID | SurchargeType, Amount, Reason, RecordedAt |
@@ -66,7 +68,22 @@ Min–max đọc trên ảnh: (0,1) là có thể thiếu và tối đa một; (
 - Khách bắt buộc họ tên, điện thoại. CCCD có thể thiếu khi lập nhưng phải đủ trước xác nhận; không trùng khi cung cấp. Điện thoại không mặc định duy nhất.
 - Một booking dùng chung thời gian, hình thức thuê và địa điểm dự kiến; mỗi chi tiết là một xe, không lặp xe trong booking. Người nhận tự lái có nhân viên và thời điểm kiểm tra trước giao.
 - Lịch dùng khoảng [bắt đầu,kết thúc), đệm 0. Nháp/chờ duyệt chưa giữ lịch; xác nhận toàn bộ trong transaction, không xác nhận dở nếu có xe/tài xế bận. Xe chưa trả quá hạn không được giao lượt sau.
-- Biểu giá thuộc từng xe, các phiên bản công bố không chồng hiệu lực. Mức giờ bao phủ từ 1 đến vô hạn, không khuyết/chồng; giá dương, đơn giá không tăng và tổng tiền không giảm qua mốc.
-- Làm tròn giờ lên; mức đạt được áp cho toàn bộ giờ. Ví dụ 1–3 giờ giá 100.000, 4–7 giờ giá 90.000: 3h01 tính 4 × 90.000 = 360.000. Lưu giá chốt tại chi tiết, đổi giá niêm yết không sửa đơn cũ.
+- Biểu giá thuộc từng xe, các phiên bản công bố không chồng hiệu lực. Mức ngày bao phủ từ 1 đến vô hạn, không khuyết/chồng; đơn giá ngày dương, không tăng và tổng tiền không giảm qua mốc. Giới hạn ưu đãi dài ngày so với mức chứa 1 ngày được cấu hình tại biểu giá.
+- Số ngày tính tiền = ceil(thời lượng dự kiến / 24 giờ), tối thiểu 1; 25 giờ tính 2 ngày, nhưng lịch vẫn giữ đúng giờ đặt. Mức đạt được áp cho toàn bộ số ngày. Lưu ngày tính tiền, giá ngày và tỷ lệ giảm trả sớm tại chi tiết; đổi cấu hình không sửa đơn cũ.
+- Trả sớm chỉ xét các khối 24 giờ nguyên còn lại tới giờ kết thúc dự kiến thật, nhiều nhất D − 1 ngày. Giữ đơn giá dài ngày đã chốt, nhân số ngày được xét với đơn giá ngày và tỷ lệ đã chụp. Kết quả giảm ghi tại chi tiết khi quyết toán; không tự coi khoản giảm là PAYMENT hoàn. Ví dụ 72 giờ trả sau 30 giờ còn 1 ngày nguyên chưa dùng; 25 giờ trả sau 2 giờ không được giảm.
+- Tiền tài xế theo giờ phục vụ thỏa thuận và phụ phí muộn theo giờ vẫn riêng biệt. Xe thuê ngày không đồng nghĩa tài xế phục vụ 24 giờ; lịch phục vụ/nghỉ cần chốt trước xác nhận chuyến có tài xế nhiều ngày. Chưa đặt ngưỡng chuyển muộn thành thêm ngày.
 - Biên bản/phụ phí theo từng chi tiết xe; thu/hoàn theo booking. Không cộng tiền trực tiếp trên phép join làm nhân dòng. Cọc chỉ trừ một lần; chưa trả đủ xe hoặc tiền chưa cân bằng thì chưa hoàn tất.
 - Tiền dùng DECIMAL/BigDecimal, VND; thời gian Asia/Ho_Chi_Minh; văn bản tiếng Việt dùng NVARCHAR. Dữ liệu đã có lịch sử không xóa vật lý.
+
+## Đối chiếu thuộc tính khi cập nhật bản vẽ
+
+| Thuộc tính cũ của giá xe | Thiết kế theo ngày |
+|---|---|
+| PRICE_TIER.MinHours / MaxHours / HourlyRate | MinDays / MaxDays / DailyRate |
+| BOOKING_DETAIL.PlannedBilledHours / HourlyRateSnapshot | PlannedBilledDays / DailyRateSnapshot |
+| Chính sách chưa có | PRICE_SCHEDULE.MaxLongRentalDiscountPercent và EarlyReturnRefundPercent |
+| Điều kiện trả sớm chưa có | BOOKING_DETAIL.EarlyReturnRefundPercentSnapshot |
+| Kết quả giảm chưa có | BOOKING_DETAIL.UnusedWholeDays và EarlyReturnReductionAmount, có thể chưa ghi trước quyết toán |
+| Giờ phục vụ tài xế chưa tách rõ | BOOKING_DETAIL.DriverPlannedServiceHoursSnapshot |
+
+Giữ CurrentHourlyFee, DriverHourlyFeeSnapshot và LateHourlyFeeSnapshot vì đây là phí tài xế/giờ vượt, không phải đơn giá thuê xe cơ bản. Không đổi MinHours thành MinDays trên dữ liệu đã tồn tại mà không có chuyển đổi/phiên bản rõ ràng. Không thêm thực thể hoặc quan hệ chỉ để biểu diễn khoản giảm tiền; tổng phải trả suy ra đã trừ khoản giảm trước đối chiếu PAYMENT.

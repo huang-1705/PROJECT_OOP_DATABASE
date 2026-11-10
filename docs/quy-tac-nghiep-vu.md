@@ -1,12 +1,12 @@
 # Quy tắc nghiệp vụ hệ thống cho thuê xe
 
-Cập nhật ngày 28/10/2026 theo bản mô tả thiết kế và phạm vi EER nhóm đã chọn. Tài liệu này quy định điều kiện được thực hiện nghiệp vụ, cách chuyển trạng thái và cách tính tiền để cả nhóm triển khai thống nhất. [Mô tả thiết kế dữ liệu](noi_dung/mo-ta-thiet-ke-du-lieu.md) trình bày thực thể, thuộc tính, quan hệ; tài liệu này giải thích chúng vận hành như thế nào. Việc chốt thiết kế không có nghĩa các chức năng đã được lập trình hoặc kiểm thử.
+Cập nhật ngày 10/11/2026: phục vụ khách du lịch, giá thuê xe theo ngày 24 giờ và giảm tiền trả sớm theo nguyên ngày chưa sử dụng. Phương án này thay thế giá thuê xe theo giờ trong tài liệu cũ; code, SQL và hình ERD cần được cập nhật riêng. Tài liệu này quy định điều kiện được thực hiện nghiệp vụ, cách chuyển trạng thái và cách tính tiền để cả nhóm triển khai thống nhất. [Mô tả thiết kế dữ liệu](noi_dung/mo-ta-thiet-ke-du-lieu.md) trình bày thực thể, thuộc tính, quan hệ; tài liệu này giải thích chúng vận hành như thế nào. Việc chốt thiết kế không có nghĩa các chức năng đã được lập trình hoặc kiểm thử.
 
 Tên BOOKING chỉ hồ sơ thuê xuyên suốt từ yêu cầu đến quyết toán; BOOKING_DETAIL chỉ một xe trong hồ sơ đó. Những chỗ tài liệu cũ gọi HopDong/ChiTietHopDong tương ứng hai khái niệm này, chưa bổ sung một thực thể CONTRACT riêng. Tên lớp Java cụ thể phải được nhóm thống nhất khi triển khai.
 
 ## NV01 Phạm vi và hai giao diện
 
-Ứng dụng desktop có hai giao diện khách hàng và nhân viên văn phòng, cùng dùng một hệ thống dữ liệu và cùng quy tắc nghiệp vụ. Tài xế là nhân viên được phân công, chưa có giao diện riêng. Chưa có admin, website, ứng dụng di động, GPS, cổng thanh toán, lương hoặc đổi xe/tài xế giữa chuyến.
+Hướng tới khách du lịch thuê xe qua đêm hoặc nhiều ngày. Ứng dụng desktop có hai giao diện khách hàng và nhân viên văn phòng, cùng dùng một hệ thống dữ liệu và cùng quy tắc nghiệp vụ. Tài xế là nhân viên được phân công, chưa có giao diện riêng. Chưa có admin, website, ứng dụng di động, GPS, cổng thanh toán, lương hoặc đổi xe/tài xế giữa chuyến.
 
 | Nghiệp vụ | Khách hàng | Nhân viên văn phòng |
 |---|---|---|
@@ -62,7 +62,7 @@ Mỗi biên bản có đúng một địa điểm thực tế và địa chỉ t
 
 ## NV07 Thời gian và lịch giữ tài nguyên
 
-Kết thúc dự kiến phải sau bắt đầu. Khoảng giữ lịch là [bắt đầu, kết thúc), với khoảng đệm chuẩn bị bằng 0 trong phiên bản này. Hai lượt 08:00–10:00 và 10:00–12:00 không chồng lấn. Giờ giữ lịch khác số giờ làm tròn để tính tiền.
+Kết thúc dự kiến phải sau bắt đầu. Khoảng giữ lịch là [bắt đầu, kết thúc), với khoảng đệm chuẩn bị bằng 0 trong phiên bản này. Hai lượt 08:00–10:00 và 10:00–12:00 không chồng lấn. Lịch giữ theo ngày giờ chính xác đã đặt, khác số ngày làm tròn để tính tiền. Ví dụ đặt 25 giờ tính hai ngày tiền nhưng không tự giữ xe đủ 48 giờ.
 
 ```text
 TrungLich = BatDauMoi < KetThucCu AND KetThucMoi > BatDauCu
@@ -97,26 +97,30 @@ Luồng chính: NHAP → CHO_DUYET → DA_XAC_NHAN → DANG_THUE → DA_TRA_XE �
 
 Mỗi chi tiết có CHUA_GIAO → DANG_THUE → DA_TRA hoặc CHUA_GIAO → HUY_CHUA_GIAO. Nhận một xe không tự đánh dấu các xe khác đã trả. Trạng thái tổng được tổng hợp nhất quán từ chi tiết và tình trạng quyết toán, không cho sửa tùy ý thành hoàn tất.
 
-## NV10 Biểu giá theo phiên bản và mức giờ
+## NV10 Biểu giá theo phiên bản và mức ngày
 
-Mỗi PRICE_SCHEDULE thuộc đúng một xe. Các phiên bản đã công bố không chồng khoảng hiệu lực cho cùng xe. Biểu giá nháp có thể chưa có mức, khi công bố phải có mức bao phủ mọi số giờ nguyên từ 1 trở lên, không chồng/khuyết. MinHours/MaxHours là số giờ nguyên; mức cuối có thể không giới hạn. Giá giờ phải dương.
+Mỗi PRICE_SCHEDULE thuộc đúng một xe. Phiên bản công bố không chồng khoảng hiệu lực cho cùng xe. Biểu giá nháp có thể chưa có mức; khi công bố phải bao phủ mọi số ngày nguyên từ 1 trở lên, không khuyết/chồng. Mỗi PRICE_TIER có MinDays, MaxDays (có thể không giới hạn) và DailyRate dương. Đây là giá ngày đã áp dụng ưu đãi của mức, không tiếp tục trừ một lượt discount nữa.
 
-Mức giá được chọn phải thuộc biểu giá của **chính xe trong chi tiết**, có hiệu lực tại thời điểm gửi. Thời điểm gửi chọn phiên bản, không chia giá theo các ngày thuê trong cùng lượt. Phiên bản đã sử dụng không bị sửa/xóa làm đổi lịch sử; tạo phiên bản mới khi đổi giá.
+Mức được chọn thuộc biểu giá của chính xe trong chi tiết, có hiệu lực tại thời điểm gửi. Không chia lại giá theo các ngày lịch trong chuyến. Phiên bản đã sử dụng phải giữ lịch sử; thay giá tạo phiên bản mới.
 
 ```text
-N = max(1, ceil(thoiLuongDuKien / 1 gio))
-TienXe = N × DonGiaCuaMucChuaN
+D = max(1, ceil((PlannedEnd − PlannedStart) / 24 gio))
+TienXeKeHoach = D × DailyRateCuaMucChuaD
 ```
 
-Chọn mức bằng N sau làm tròn, áp đơn giá cho toàn bộ N. Thời lượng phải được tính đủ độ chính xác trước làm tròn, không cắt bỏ phần lẻ rồi mới tính. Với mức 1–3 giờ 100.000/giờ, 4–7 giờ 90.000/giờ, từ 8 giờ 80.000/giờ: 3 giờ = 300.000; 3 giờ 1 phút = 4 giờ = 360.000; 8 giờ = 640.000. Các con số chỉ minh họa.
+Một ngày là chu kỳ 24 giờ từ PlannedStart, không phải đổi ngày lúc 00:00. Khoảng đặt phải dương; 24 giờ tính 1 ngày, 24 giờ 1 phút hoặc 25 giờ tính 2 ngày. Tính đủ độ chính xác trước làm tròn. Khách chọn ngày giờ nhận/trả, hệ thống tính D và báo giá; không bắt khách bấm ghép các gói 3/5/12/24 giờ.
 
-Đơn giá không tăng khi lên mức dài hơn và tổng tiền không giảm khi tăng giờ. Ví dụ 3 × 100.000 > 4 × 70.000 thì không công bố bảng giá đó. Không tự đổi thuật toán thành lũy tiến để xử lý.
+Ví dụ minh họa: 1–2 ngày giá 900.000/ngày, 3–6 ngày giá 800.000/ngày, từ 7 ngày giá 750.000/ngày. Thuê 3 ngày là 2.400.000, không tính lũy tiến từng đoạn. Đơn giá không tăng khi lên mức dài hơn; tổng tiền không giảm khi tăng ngày. Kiểm tra các ranh giới trước công bố.
+
+Giới hạn ưu đãi dài ngày MaxLongRentalDiscountPercent nằm trong biểu giá, từ 0 đến dưới 100%. Lấy đơn giá mức chứa 1 ngày làm giá cơ sở; mọi mức phải thỏa DailyRate >= GiaCoSo × (1 − GioiHanUuDai / 100). Không có con số ưu đãi cố định trong tài liệu; thiếu giới hạn thì chưa công bố. Tỷ lệ này là giới hạn kiểm tra dữ liệu, không phải khoản trừ thêm vào DailyRate.
+
+Biểu giá còn chứa EarlyReturnRefundPercent từ 0 đến 100%, áp dụng phần nguyên ngày chưa dùng theo NV14. Giá trị 0 nghĩa không giảm; không được ngầm coi thiếu giá trị là 0. Khi gửi phải có tỷ lệ để chụp cùng giá xe và thông báo khách. 80% trong ví dụ chỉ là dữ liệu giả.
 
 ## NV11 Giá đã chốt và tiền tài xế
 
-Khi gửi, lưu mức giá, số giờ, đơn giá xe và tiền xe cho từng chi tiết. Khi xác nhận giữ giá xe đã gửi; thay giá niêm yết không sửa đơn chờ hoặc đơn cũ. Nháp được tính lại. Thay nội dung xe/thời gian/hình thức sau gửi xử lý theo NV12, không ghi đè thỏa thuận.
+Khi gửi, lưu mức giá, PlannedBilledDays, DailyRateSnapshot, VehicleAmountSnapshot và EarlyReturnRefundPercentSnapshot cho từng chi tiết. Khi xác nhận giữ giá xe đã gửi; thay giá niêm yết không sửa đơn chờ hoặc đơn cũ. Nháp được tính lại. Thay nội dung xe/thời gian/hình thức sau gửi xử lý theo NV12, không ghi đè thỏa thuận.
 
-Tiền tài xế = số giờ kế hoạch × đơn giá giờ tài xế được khách chấp thuận trước xác nhận cuối. Lưu đơn giá và thành tiền tại chi tiết; giá tài xế hiện hành đổi không tác động lần thuê cũ. SELF_DRIVE không tính khoản này. Không tự áp mức giảm giá xe cho tài xế.
+Tiền tài xế = số giờ phục vụ kế hoạch đã thỏa thuận × đơn giá giờ tài xế được khách chấp thuận trước xác nhận cuối. Lưu đơn giá và thành tiền tại chi tiết; giá tài xế hiện hành đổi không tác động lần thuê cũ. SELF_DRIVE không tính khoản này. Không tự áp mức giảm giá xe hoặc tỷ lệ giảm tiền trả sớm cho tài xế. DriverPlannedServiceHoursSnapshot lưu riêng số giờ phục vụ đã thỏa thuận; không mặc định D × 24 là số giờ làm việc. Booking có tài xế nhiều ngày phải có lịch phục vụ/nghỉ và giới hạn giờ phục vụ được nhóm xác định trước khi mở nhận chuyến; nếu chưa có lịch phù hợp thì không xác nhận. Chưa tự bổ sung nhiều ca/đổi tài xế hoặc một giới hạn giờ cụ thể chưa được duyệt.
 
 LateHourlyFeeSnapshot là mức phí muộn mỗi giờ đã thỏa thuận, không âm; RequiredDeposit là cọc toàn booking. Cả hai phải được ghi nhận và khách chấp thuận trước xác nhận. Giá trị tiền cụ thể do cửa hàng nhập, không lấy ví dụ trong tài liệu làm bảng giá thật.
 
@@ -145,7 +149,26 @@ GioMuon = max(0, ceil((GioNhanThucTe − GioKetThucDuKien) / 1 gio))
 PhiMuon = GioMuon × LateHourlyFeeSnapshot
 ```
 
-Không muộn thì bằng 0. Không tính lại toàn bộ lượt sang mức dài hơn khi trả muộn, không thu hai lần cho cùng phần giờ. Trả sớm không tự giảm tiền kế hoạch. Cách xử lý giao trễ do cửa hàng phải có thỏa thuận và dấu vết, không tự ý thay công thức tiền đã chốt.
+Không muộn thì bằng 0. Tạm giữ cách tính phụ phí muộn theo giờ đã có; chưa đặt ngưỡng tự chuyển khoản vượt thành thêm ngày vì nhóm chưa chốt ngưỡng. Không vừa thu phí giờ vừa cộng ngày cho cùng thời gian. Trả muộn không tính lại giá toàn chuyến hay hưởng mức ngày dài hơn. Giao trễ do cửa hàng phải có thỏa thuận và dấu vết xử lý, không dùng để tự tăng tiền hoặc mặc định số giờ giao trễ là thời gian khách được giảm.
+
+### Trả sớm và khoản giảm tiền thuê xe
+
+Chỉ xét chi tiết đã giao, có biên bản nhận lại hợp lệ, thời gian nhận không trước giao và nhận trước PlannedEnd. Nhân viên kiểm tra, ghi kết quả theo từng xe. Phần giờ lẻ chưa dùng không được hoàn theo tỷ lệ giờ.
+
+```text
+ThoiGianConLai = max(0, PlannedEnd − max(ActualReturn, PlannedStart))
+NgayChuaDung = min(floor(ThoiGianConLai / 24 gio), PlannedBilledDays − 1)
+GiamTraSom = NgayChuaDung × DailyRateSnapshot × EarlyReturnRefundPercentSnapshot / 100
+TienXeSauGiam = VehicleAmountSnapshot − GiamTraSom
+```
+
+Mức tính tiền tối thiểu là một ngày. Phần thời gian chưa dùng đo tới giờ trả dự kiến thật, không đo tới mốc làm tròn tiền: đặt 25 giờ và trả sau 2 giờ chỉ còn 23 giờ nên không có ngày nguyên chưa dùng. Tỷ lệ và đơn giá lấy ảnh chụp lúc gửi, không lấy cấu hình mới, không chọn lại mức ngắn ngày. Khoản giảm không âm, không vượt tiền xe đã chốt và không áp cho tài xế/phụ phí. Không có khoản giảm thứ hai cho cùng ngày chưa dùng.
+
+Giữ đơn giá dài ngày đã chốt khi trả sớm là lựa chọn nhóm chấp nhận để đơn giản hóa; khách có thể hưởng giá dài ngày dù thực dùng ít hơn. Giới hạn ưu đãi và mức tính tiền tối thiểu giúp giới hạn tác động, không loại bỏ hoàn toàn khả năng này. Nếu thay chính sách tính lại đơn giá phải sửa mô tả, báo giá và quyết toán cùng lúc.
+
+Ví dụ: đặt 72 giờ, 3 ngày × 800.000 = 2.400.000; nhận lại sau 30 giờ còn 42 giờ, có 1 ngày nguyên chưa dùng. Nếu tỷ lệ đã chốt là 80%, giảm 640.000, tiền xe còn 1.760.000. Nếu chỉ mới cọc 1.000.000 thì vẫn còn thu 760.000, không tạo PAYMENT hoàn 640.000. Nếu đã thu đủ 2.400.000 và không còn khoản khác thì mới phát sinh nghĩa vụ hoàn 640.000. Các số tiền/tỷ lệ đều là minh họa.
+
+Lưu kết quả NgayChuaDung và GiamTraSom khi chốt quyết toán, cùng căn cứ biên bản nhận; không sửa VehicleAmountSnapshot. Nhận từng xe có thể tạm tính giảm của xe đó; thu/hoàn cuối vẫn ở cấp booking sau khi mọi xe được xử lý. Lịch giữ khi trả sớm vẫn theo NV07, chưa bổ sung tự động giải phóng phần lịch còn lại. Hủy trước giao dùng NV12, không đồng thời hưởng giảm trả sớm.
 
 ## NV15 Cọc và giao dịch thu/hoàn
 
@@ -161,12 +184,13 @@ Giao dịch điều chỉnh tham chiếu đúng một giao dịch gốc cùng bo
 
 ```text
 TienKeHoach = tong(TienXeSnapshot + TienTaiXeSnapshot) cua chi tiet khong huy
-TongPhaiTra = TienKeHoach + tong phu phi hop le
+TongGiamTraSom = tong GiamTraSom cua chi tiet da tra du dieu kien
+TongPhaiTra = TienKeHoach − TongGiamTraSom + tong phu phi hop le
 ThucThuRong = tong PAYMENT THU − tong PAYMENT HOAN
 ConPhaiThu = TongPhaiTra − ThucThuRong
 ```
 
-ConPhaiThu > 0 thì còn thu; < 0 thì còn hoàn; = 0 thì tiền cân bằng. Cọc đã nằm trong PAYMENT THU, chỉ tính một lần. Không có giảm giá thủ công ngoài biểu giá theo mức trong bản đầu. Các tổng suy ra phải nhất quán với chi tiết và giao dịch, không có hai tổng độc lập mâu thuẫn.
+ConPhaiThu > 0 thì còn thu; < 0 thì còn hoàn; = 0 thì tiền cân bằng. Cọc đã nằm trong PAYMENT THU, chỉ tính một lần. Không có giảm giá thủ công; chỉ có giá ngày theo mức đã chốt và khoản giảm trả sớm theo NV14. Khoản giảm nghĩa vụ không phải PAYMENT; chỉ ghi HOAN khi tiền thật đã được hoàn sau đối soát. Các tổng suy ra phải nhất quán với chi tiết và giao dịch, không có hai tổng độc lập mâu thuẫn.
 
 Ví dụ hai xe có tiền đã chốt 800.000 và 600.000, đã thu cọc 1.000.000, không phụ phí thì còn thu 400.000. Nếu tổng phải trả 900.000 và đã thu 1.000.000 thì còn hoàn 100.000. Không trừ 1.000.000 riêng cho cả hai xe.
 
@@ -200,7 +224,7 @@ Hai màn hình dùng cùng service và dữ liệu đã chốt. Hoàng quản l�
 | T04 | Hai phiên cùng xác nhận một xe trùng giờ | Tối đa một phiên thành công |
 | T05 | Một tài xế/người lái nhận hai xe trùng thời gian | Bị từ chối |
 | T06 | Chi tiết xe A chọn mức của xe B | Bị từ chối |
-| T07 | Thuê 3 giờ 1 phút với bảng giá ví dụ NV10 | 4 giờ, tiền xe 360.000 |
+| T07 | Thuê 24 giờ / 24 giờ 1 phút / 25 giờ | Lần lượt 1 / 2 / 2 ngày tính tiền; lịch vẫn theo giờ đặt |
 | T08 | Giá tổng giảm tại ranh giới mức | Không công bố biểu giá |
 | T09 | Thay giá niêm yết sau khi khách gửi | Không đổi giá xe đã gửi |
 | T10 | Lịch 08:00–10:00 rồi 10:00–12:00 | Không trùng dự kiến; vẫn kiểm tra thực tế trước giao |
@@ -216,9 +240,23 @@ Hai màn hình dùng cùng service và dữ liệu đã chốt. Hoàng quản l�
 | T20 | Quyết toán ví dụ hai xe ở NV16 | Còn thu 400.000, không trừ cọc hai lần |
 | T21 | Ba xe, hai giao dịch trên một booking | Báo cáo không nhân tiền theo số xe |
 | T22 | Đã nhận đủ xe nhưng còn phải hoàn tiền | Chưa HOAN_TAT |
+| T23 | Đặt 72 giờ, trả sau 30 giờ, giá 800.000/ngày và tỷ lệ 80% | 1 ngày nguyên chưa dùng, giảm 640.000; tiền xe còn 1.760.000 |
+| T24 | Đặt 25 giờ, trả sau 2 giờ | Còn 23 giờ; không giảm trả sớm |
+| T25 | Ví dụ T23 nhưng mới cọc 1.000.000 | Còn thu 760.000, không tự ghi hoàn 640.000 |
+| T26 | Thay tỷ lệ giảm hoặc giá hiện hành sau gửi | Dùng tỷ lệ/giá đã chụp, không đổi đơn cũ |
+| T27 | Trả ngay đầu chuyến sau khi đã nhận xe | Giảm nhiều nhất D − 1 ngày, còn tối thiểu một ngày tiền xe |
+| T28 | Đơn giá vi phạm giới hạn ưu đãi dài ngày | Không công bố biểu giá |
+| T29 | Tỷ lệ 0% hoặc 100% | Không giảm hoặc giảm đủ phần nguyên ngày được phép; không âm tổng |
+| T30 | Cùng booking hai xe nhận lại khác giờ | Tính ngày chưa dùng/giảm riêng từng xe; cộng vào quyết toán một lần |
 
 ## Các giá trị cấu hình và giới hạn cần nhớ
 
-Nhóm đã có phương án nghiệp vụ để triển khai; không còn để các lựa chọn nền như nhiều xe, làm tròn giờ, cọc toàn booking hay hủy từng xe ở trạng thái “chưa biết dùng cách nào”. Tuy nhiên giá thật, mốc giờ thật, cọc yêu cầu và phí muộn của mỗi lần thuê vẫn là dữ liệu phải nhập/thỏa thuận, không được tự lấy số minh họa làm giá cố định.
+Nhóm đã có phương án nghiệp vụ để triển khai; không còn để các lựa chọn nền như nhiều xe, làm tròn ngày 24 giờ, cọc toàn booking hay hủy từng xe ở trạng thái “chưa biết dùng cách nào”. Tuy nhiên tỷ lệ giảm trả sớm, giới hạn ưu đãi dài ngày, giá thật, mốc ngày thật, cọc yêu cầu và phí muộn của mỗi lần thuê vẫn là dữ liệu phải nhập/thỏa thuận, không được tự lấy số minh họa làm giá cố định.
 
 Một số yêu cầu không được biểu diễn đầy đủ chỉ bằng min–max: trạng thái nháp/đã gửi, ACCOUNT chọn đúng một chủ sở hữu, mức giá đúng xe, lịch không chồng, một GIAO và một NHAN, kiểm tra trước bàn giao và tiền cân bằng trước hoàn tất. Giữ các ghi chú này cùng sơ đồ. Sơ đồ hiện cần đối chiếu quan hệ kiểm tra người lái: mô tả chọn đúng một nhân viên khi hồ sơ đã được ghi nhận, trong khi bản Mermaid cũ còn cho phép chưa có người kiểm tra. Tài liệu này không tự sửa bản vẽ của nhóm hoặc tạo bảng SQL.
+
+## Đồng bộ thiết kế và triển khai khi đổi sang ngày
+
+Đây là thay đổi tài liệu ngày 10/11/2026, không tự đổi đơn vị của dữ liệu đang có. BieuGia.java, ChiTietHopDong.java và các script SQL hiện cần đối chiếu/chuyển đổi riêng: MinHours/MaxHours/HourlyRate chuyển sang MinDays/MaxDays/DailyRate; PlannedBilledHours/HourlyRateSnapshot chuyển sang PlannedBilledDays/DailyRateSnapshot. Thêm dữ liệu chính sách và ảnh chụp/kết quả trả sớm theo mô tả. Không đơn thuần đổi nhãn giao diện hoặc hiểu giá 100.000/giờ cũ thành 100.000/ngày. Đơn cũ giữ đơn vị/chính sách đã thỏa thuận; kế hoạch migration cần được review trước khi chạy.
+
+Phí tài xế theo giờ phục vụ và phụ phí muộn theo giờ là các khoản riêng vẫn được giữ, không thuộc giá thuê xe theo giờ đã bỏ. Chưa đổi ảnh/source draw.io trong lần sửa Markdown này; cập nhật các thuộc tính trên bản vẽ trước khi coi nó đồng bộ hoàn toàn.

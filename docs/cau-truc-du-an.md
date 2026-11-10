@@ -4,7 +4,7 @@
 
 Toàn bộ thư mục này là MỘT dự án JavaFX dùng chung cho Hoàng, Huy, Duy và Dũng. Không tạo bốn project Maven hoặc bốn thư mục main theo tên người. Mỗi người tạo file thuộc chức năng của mình trong các thư mục có sẵn, trên nhánh Git của mình.
 
-Phạm vi đã chốt: hai giao diện khách hàng/nhân viên, một hợp đồng nhiều xe, giá theo giờ có mức áp cho cả lượt. Chi tiết phạm vi và cách vận hành nằm trong [yêu cầu](noi_dung/mo-ta-thiet-ke-du-lieu.md) và [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md); trách nhiệm từng người nằm trong [phân công](phan-cong.md).
+Phạm vi đã chốt: hai giao diện khách hàng/nhân viên, một hợp đồng nhiều xe, giá thuê xe theo ngày 24 giờ có mức áp cho cả lượt và giảm tiền trả sớm theo nguyên ngày chưa dùng. Chi tiết phạm vi và cách vận hành nằm trong [yêu cầu](noi_dung/mo-ta-thiet-ke-du-lieu.md) và [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md); trách nhiệm từng người nằm trong [phân công](phan-cong.md).
 
 ### Sơ đồ kiến trúc bên trong ứng dụng
 
@@ -229,3 +229,7 @@ SQL Server host qua Tailscale: 100.117.170.89, cổng 1433 theo cấu hình hi�
 ## 12 Tài liệu liên quan
 
 Quyền của hai giao diện và quy tắc dùng chung nằm tại [quy-tac-nghiep-vu.md](quy-tac-nghiep-vu.md), mục NV01 và NV18. Phạm vi bàn giao, người phụ trách và phần phối hợp nằm tại [phan-cong.md](phan-cong.md). Thực thể và quan hệ được mô tả trong [mo-ta-thiet-ke-du-lieu.md](noi_dung/mo-ta-thiet-ke-du-lieu.md).
+
+## Lưu ý đơn vị giá khi triển khai
+
+Từ 10/11/2026, giá xe chuyển sang ngày 24 giờ; xem NV10/NV14/NV16 trong [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md). Lịch và biên bản vẫn lưu ngày giờ chính xác. Các lớp và script hiện còn trường giá giờ cần được chuyển đổi qua thay đổi riêng; sửa Markdown không tự cập nhật Java/SQL. Tiền tài xế và phụ phí muộn theo giờ vẫn là khoản riêng. Không đổi đồng loạt mọi tên chứa “giờ” sang “ngày”.
