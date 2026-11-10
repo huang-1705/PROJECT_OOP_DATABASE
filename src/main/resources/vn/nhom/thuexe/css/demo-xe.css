@@ -1,0 +1,7 @@
+.root { -fx-font-family: "Segoe UI"; -fx-font-size: 14px; -fx-background-color: #f5f7f5; -fx-text-fill: #24362c; }
+.label { -fx-text-fill: #24362c; }
+.muted { -fx-text-fill: #6e7c73; }
+.button, .toggle-button { -fx-background-color: white; -fx-text-fill: #344c3f; -fx-border-color: #d8e2db; -fx-border-radius: 7; -fx-background-radius: 7; -fx-padding: 9 17; -fx-cursor: hand; }
+.button:hover, .toggle-button:hover { -fx-background-color: #eef5ef; }
+.toggle-button:selected, .selected { -fx-background-color: #e0f1e6; -fx-border-color: #63a97c; -fx-text-fill: #21633f; }
+.button:focused, .toggle-button:focused { -fx-border-color: #25865b; }
