@@ -3,39 +3,37 @@ package vn.nhom.thuexe.model;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
-import vn.nhom.thuexe.model.BieuGia.MucGia;
 import vn.nhom.thuexe.model.enums.TrangThaiXe;
 
-/** Thông tin xe và biểu giá giả lập để chạy nghiệp vụ không cần database. */
-public record XeChoThue(long maXe, String tenXe, TrangThaiXe trangThai, List<MucGia> mucGia) {
+/** Snapshot xe và mức giá mẫu trong RAM, chờ tích hợp repository của danh mục xe. */
+public record XeChoThue(long maXe, String tenXe, TrangThaiXe trangThai, long maBieuGia, List<BaoGia.MucGiaNgay> mucGia,
+                        BigDecimal tyLeGiamTraSom) {
     public XeChoThue {
-        if (maXe <= 0) throw new IllegalArgumentException("Mã xe phải dương");
+        if (maXe <= 0 || maBieuGia <= 0) throw new IllegalArgumentException("Mã xe/biểu giá phải dương");
         tenXe = Objects.requireNonNull(tenXe).trim();
         if (tenXe.isEmpty()) throw new IllegalArgumentException("Tên xe không được trống");
         Objects.requireNonNull(trangThai, "Thiếu trạng thái xe");
         mucGia = List.copyOf(mucGia);
-        if (mucGia.isEmpty()) throw new IllegalArgumentException("Xe phải có biểu giá");
-        int expected = 1;
+        Objects.requireNonNull(tyLeGiamTraSom, "Thiếu tỷ lệ giảm trả sớm");
+        if (tyLeGiamTraSom.signum() < 0 || tyLeGiamTraSom.compareTo(BigDecimal.valueOf(100)) > 0)
+            throw new IllegalArgumentException("Tỷ lệ giảm trả sớm phải từ 0 đến 100");
+        if (mucGia.isEmpty() || mucGia.getFirst().ngayToiThieu() != 1 || mucGia.getLast().ngayToiDa() != null)
+            throw new IllegalArgumentException("Biểu giá phải bao phủ từ 1 ngày trở lên");
+        BigDecimal giaTruoc = null, tongTruoc = null;
         for (int i = 0; i < mucGia.size(); i++) {
-            MucGia tier = mucGia.get(i);
-            if (tier.gioTu() != expected) throw new IllegalArgumentException("Biểu giá bị hở hoặc chồng mức giờ");
-            if (i < mucGia.size() - 1 && tier.gioDen() == null) throw new IllegalArgumentException("Chỉ mức cuối được không giới hạn giờ");
-            if (i < mucGia.size() - 1) {
-                if (tier.gioDen() == Integer.MAX_VALUE) throw new IllegalArgumentException("Khoảng giờ vượt giới hạn");
-                expected = tier.gioDen() + 1;
+            BaoGia.MucGiaNgay tier = mucGia.get(i);
+            if (i > 0) {
+                BaoGia.MucGiaNgay previous = mucGia.get(i - 1);
+                if (previous.ngayToiDa() == null || (long) previous.ngayToiDa() + 1 != tier.ngayToiThieu())
+                    throw new IllegalArgumentException("Biểu giá bị hở hoặc chồng mức ngày");
+                if (tier.donGiaNgay().compareTo(giaTruoc) > 0 || tier.donGiaNgay().multiply(BigDecimal.valueOf(tier.ngayToiThieu())).compareTo(tongTruoc) < 0)
+                    throw new IllegalArgumentException("Biểu giá giảm tổng tiền qua mốc");
             }
-        }
-        if (mucGia.get(mucGia.size() - 1).gioDen() != null) throw new IllegalArgumentException("Mức cuối phải không giới hạn trên");
-        BigDecimal previousMaxTotal = BigDecimal.ZERO;
-        BigDecimal previousHourlyRate = null;
-        for (MucGia tier : mucGia) {
-            if (previousHourlyRate != null && tier.donGiaGio().compareTo(previousHourlyRate) > 0)
-                throw new IllegalArgumentException("Đơn giá giờ không được tăng ở mốc dài hơn");
-            if (tier.gioTu() > 1 && tier.donGiaGio().multiply(BigDecimal.valueOf(tier.gioTu())).compareTo(previousMaxTotal) < 0)
-                throw new IllegalArgumentException("Tổng tiền không được giảm khi tăng số giờ");
-            previousHourlyRate = tier.donGiaGio();
-            if (tier.gioDen() != null) previousMaxTotal = tier.donGiaGio().multiply(BigDecimal.valueOf(tier.gioDen()));
+            giaTruoc = tier.donGiaNgay();
+            if (tier.ngayToiDa() != null) tongTruoc = tier.donGiaNgay().multiply(BigDecimal.valueOf(tier.ngayToiDa()));
         }
     }
-    public MucGia mucGiaCho(int gio) { return mucGia.stream().filter(m -> m.apDung(gio)).findFirst().orElseThrow(); }
+    public BaoGia.MucGiaNgay mucGiaCho(int soNgay) {
+        return mucGia.stream().filter(m -> m.apDung(soNgay)).findFirst().orElseThrow(() -> new IllegalStateException("Không tìm thấy mức giá cho " + soNgay + " ngày"));
+    }
 }
