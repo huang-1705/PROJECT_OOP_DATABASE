@@ -16,13 +16,13 @@ WHERE a.ScheduleStatus = 'DA_CONG_BO' AND b.ScheduleStatus = 'DA_CONG_BO'
 SELECT a.ScheduleID, a.TierID AS MucGia1, b.TierID AS MucGia2
 FROM dbo.PRICE_TIER a
 JOIN dbo.PRICE_TIER b ON a.ScheduleID = b.ScheduleID AND a.TierID < b.TierID
-WHERE (b.MaxHours IS NULL OR a.MinHours <= b.MaxHours)
-  AND (a.MaxHours IS NULL OR b.MinHours <= a.MaxHours);
+WHERE (b.MaxDays IS NULL OR a.MinDays <= b.MaxDays)
+  AND (a.MaxDays IS NULL OR b.MinDays <= a.MaxDays);
 
 WITH CacMuc AS (
-    SELECT t.*, ROW_NUMBER() OVER (PARTITION BY ScheduleID ORDER BY MinHours) AS ThuTu,
-           LAG(MaxHours) OVER (PARTITION BY ScheduleID ORDER BY MinHours) AS GioCuoiTruoc,
-           LEAD(TierID) OVER (PARTITION BY ScheduleID ORDER BY MinHours) AS MucTiepTheo
+    SELECT t.*, ROW_NUMBER() OVER (PARTITION BY ScheduleID ORDER BY MinDays) AS ThuTu,
+           LAG(MaxDays) OVER (PARTITION BY ScheduleID ORDER BY MinDays) AS NgayCuoiTruoc,
+           LEAD(TierID) OVER (PARTITION BY ScheduleID ORDER BY MinDays) AS MucTiepTheo
     FROM dbo.PRICE_TIER t
 )
 SELECT s.ScheduleID, m.TierID
@@ -30,17 +30,23 @@ FROM dbo.PRICE_SCHEDULE s
 LEFT JOIN CacMuc m ON m.ScheduleID = s.ScheduleID
 WHERE s.ScheduleStatus = 'DA_CONG_BO'
   AND (m.TierID IS NULL
-    OR (m.ThuTu = 1 AND m.MinHours <> 1)
-    OR (m.ThuTu > 1 AND (m.GioCuoiTruoc IS NULL OR CAST(m.GioCuoiTruoc AS BIGINT) + 1 <> m.MinHours))
-    OR (m.MucTiepTheo IS NULL AND m.MaxHours IS NOT NULL));
+    OR (m.ThuTu = 1 AND m.MinDays <> 1)
+    OR (m.ThuTu > 1 AND (m.NgayCuoiTruoc IS NULL OR CAST(m.NgayCuoiTruoc AS BIGINT) + 1 <> m.MinDays))
+    OR (m.MucTiepTheo IS NULL AND m.MaxDays IS NOT NULL));
 
 WITH CacMuc AS (
-    SELECT *, LAG(HourlyRate) OVER (PARTITION BY ScheduleID ORDER BY MinHours) AS GiaTruoc,
-           LAG(MaxHours) OVER (PARTITION BY ScheduleID ORDER BY MinHours) AS GioCuoiTruoc
+    SELECT *, LAG(DailyRate) OVER (PARTITION BY ScheduleID ORDER BY MinDays) AS GiaTruoc,
+           LAG(MaxDays) OVER (PARTITION BY ScheduleID ORDER BY MinDays) AS NgayCuoiTruoc
     FROM dbo.PRICE_TIER
 )
-SELECT ScheduleID, TierID, HourlyRate, GiaTruoc
+SELECT ScheduleID, TierID, DailyRate, GiaTruoc
 FROM CacMuc
-WHERE HourlyRate > GiaTruoc
-   OR HourlyRate * CAST(MinHours AS DECIMAL(10,0))
-      < GiaTruoc * CAST(GioCuoiTruoc AS DECIMAL(10,0));
+WHERE DailyRate > GiaTruoc
+   OR DailyRate * CAST(MinDays AS DECIMAL(10,0))
+      < GiaTruoc * CAST(NgayCuoiTruoc AS DECIMAL(10,0));
+
+SELECT s.ScheduleID, t.TierID, t.DailyRate
+FROM dbo.PRICE_SCHEDULE s
+JOIN dbo.PRICE_TIER t ON t.ScheduleID = s.ScheduleID
+JOIN dbo.PRICE_TIER g ON g.ScheduleID = s.ScheduleID AND g.MinDays = 1
+WHERE t.DailyRate * 100 < g.DailyRate * (100 - s.MaxLongRentalDiscountPercent);
