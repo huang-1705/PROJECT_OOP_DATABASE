@@ -232,4 +232,4 @@ Quyền của hai giao diện và quy tắc dùng chung nằm tại [quy-tac-ngh
 
 ## Lưu ý đơn vị giá khi triển khai
 
-Từ 10/11/2026, giá xe chuyển sang ngày 24 giờ; xem NV10/NV14/NV16 trong [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md). Lịch và biên bản vẫn lưu ngày giờ chính xác. Các lớp và script hiện còn trường giá giờ cần được chuyển đổi qua thay đổi riêng; sửa Markdown không tự cập nhật Java/SQL. Tiền tài xế và phụ phí muộn theo giờ vẫn là khoản riêng. Không đổi đồng loạt mọi tên chứa “giờ” sang “ngày”.
+Từ 10/11/2026, giá xe chuyển sang ngày 24 giờ; xem NV10/NV14/NV16 trong [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md). Lịch và biên bản vẫn lưu ngày giờ chính xác. Các lớp và script hiện còn trường giá giờ cần được chuyển đổi qua thay đổi riêng; sửa Markdown không tự cập nhật Java/SQL. Phụ thu có tài xế bằng 20% tiền xe, không tính theo giờ phục vụ; phụ phí muộn theo giờ vẫn riêng. Chính sách mới cần đồng bộ snapshot Java/SQL; không tự áp lại cho đơn cũ. Không đổi đồng loạt mọi tên chứa “giờ” sang “ngày”.
