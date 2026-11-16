@@ -47,9 +47,8 @@ public class DemoDanhSachXe {
         private final DatePicker ngayNhan = new DatePicker(LocalDate.now().plusDays(1));
         private final DatePicker ngayTra = new DatePicker(LocalDate.now().plusDays(1));
         private final ComboBox<LocalTime> gioNhan = new ComboBox<>(), gioTra = new ComboBox<>();
-        private final ComboBox<String> diaDiemNhan = new ComboBox<>(), diaDiemTra = new ComboBox<>();
+        private final TextField diaChiNhan = new TextField();
         private final ComboBox<HinhThucThue> hinhThuc = new ComboBox<>();
-        private final Spinner<Integer> gioTaiXe = new Spinner<>(1, 24, 8);
         private String loaiDangLoc = "Tất cả";
         private boolean chiXeTrongLich;
 
@@ -85,31 +84,30 @@ public class DemoDanhSachXe {
                 }
             gioNhan.setValue(LocalTime.of(8, 0));
             gioTra.setValue(LocalTime.of(8, 0));
-            diaDiemNhan.getItems().setAll("Cửa hàng trung tâm", "Chi nhánh sân bay");
-            diaDiemNhan.setValue(diaDiemNhan.getItems().getFirst());
-            diaDiemTra.getItems().setAll(diaDiemNhan.getItems());
-            diaDiemTra.setValue(diaDiemTra.getItems().getFirst());
+            diaChiNhan.setPromptText("Nhập địa chỉ nhận xe");
+            diaChiNhan.setPrefColumnCount(24);
             hinhThuc.getItems().setAll(HinhThucThue.values());
             hinhThuc.setValue(HinhThucThue.TU_LAI);
+            hinhThuc.setPrefWidth(210);
+            hinhThuc.setStyle("-fx-font-family:'Segoe UI';-fx-font-size:15px;");
+            hinhThuc.setButtonCell(taoOChonHinhThuc());
+            hinhThuc.setCellFactory(list -> taoOChonHinhThuc());
             Button timXe = new Button("Tìm xe sẵn sàng");
             timXe.getStyleClass().add("selected");
             timXe.setOnAction(e -> {
-                chiXeTrongLich = true;
-                loc(loaiDangLoc);
+                apDungBoLoc(loaiDangLoc);
             });
-            gioTaiXe.setEditable(true);
-            gioTaiXe.setDisable(true);
-            hinhThuc.valueProperty()
-                    .addListener((o, oldValue, newValue) -> gioTaiXe.setDisable(newValue != HinhThucThue.CO_TAI_XE));
             GridPane filters = new GridPane();
             filters.setHgap(10);
             filters.setVgap(8);
-            filters.addRow(0, new Label("Ngày nhận"), ngayNhan, new Label("Giờ nhận"), gioNhan,
-                    new Label("Địa điểm nhận"), diaDiemNhan);
-            filters.addRow(1, new Label("Ngày trả"), ngayTra, new Label("Giờ trả"), gioTra, new Label("Địa điểm trả"),
-                    diaDiemTra);
-            filters.addRow(2, new Label("Hình thức thuê"), hinhThuc, new Label("Giờ tài xế dự kiến/xe"), gioTaiXe,
-                    timXe);
+            filters.addRow(0, new Label("Ngày nhận"), ngayNhan, new Label("Giờ nhận"), gioNhan);
+            filters.addRow(1, new Label("Ngày trả"), ngayTra, new Label("Giờ trả"), gioTra);
+            filters.addRow(2, new Label("Địa chỉ nhận xe"), diaChiNhan);
+            Label nhanHinhThuc = new Label("Hình thức thuê");
+            nhanHinhThuc.setStyle("-fx-font-family:'Segoe UI';-fx-font-size:14px;-fx-font-weight:bold;");
+            filters.addRow(3, nhanHinhThuc, hinhThuc, timXe);
+            Label diaDiemNote = new Label("Xe được trả tại địa chỉ nhận xe.");
+            diaDiemNote.getStyleClass().add("muted");
             ToggleGroup group = new ToggleGroup();
             HBox filtersType = new HBox(8);
             for (String type : List.of("Tất cả", "Ô tô", "Xe máy")) {
@@ -117,17 +115,16 @@ public class DemoDanhSachXe {
                 b.setToggleGroup(group);
                 b.setSelected(type.equals("Tất cả"));
                 b.setOnAction(e -> {
-                    loaiDangLoc = type;
-                    loc(type);
+                    apDungBoLoc(type);
                 });
                 filtersType.getChildren().add(b);
             }
             HBox cart = new HBox(12, gioHang, new Region());
             HBox.setHgrow(cart.getChildren().get(1), Priority.ALWAYS);
             Button xemHopDong = new Button("Xem hợp đồng / gửi yêu cầu");
-            xemHopDong.setOnAction(e -> taoHopDong(stage));
+            xemHopDong.setOnAction(e -> taoHopDong());
             cart.getChildren().add(xemHopDong);
-            VBox header = new VBox(12, title, desc, filters, filtersType, soLuong, cart);
+            VBox header = new VBox(12, title, desc, filters, diaDiemNote, filtersType, soLuong, cart);
             header.setPadding(new Insets(26, 32, 18, 32));
             danhSach.setPadding(new Insets(6, 32, 32, 32));
             danhSach.setPrefTileWidth(280);
@@ -230,13 +227,28 @@ public class DemoDanhSachXe {
             gioHang.setText("Đã chọn " + daChon.size() + " xe");
         }
 
-        private void taoHopDong(Stage owner) {
+        /** Khi áp dụng lọc mới, xóa các xe đang chọn để giỏ không giữ lựa chọn ẩn trong kết quả. */
+        private void apDungBoLoc(String loai) {
+            if (!daChon.isEmpty()) {
+                daChon.clear();
+            }
+            loaiDangLoc = loai;
+            chiXeTrongLich = true;
+            loc(loai);
+        }
+
+        private void taoHopDong() {
             if (daChon.isEmpty()) {
                 canhBao("Hãy thêm ít nhất một xe.");
                 return;
             }
             if (!khoangThoiGianHopLe()) {
                 canhBao("Thời gian trả phải sau thời gian nhận.");
+                return;
+            }
+            if (diaChiNhan.getText() == null || diaChiNhan.getText().isBlank()) {
+                canhBao("Vui lòng nhập địa chỉ nhận xe.");
+                diaChiNhan.requestFocus();
                 return;
             }
             TextInputDialog nameDialog = new TextInputDialog();
@@ -254,9 +266,6 @@ public class DemoDanhSachXe {
                 String cars = danhMuc.stream().filter(x -> daChon.contains(x.id())).map(XeHienThi::ten)
                         .reduce((a, b) -> a + "\n• " + b).orElse("");
                 int days = ChiTietHopDong.soNgayTinhTien(layNhan(), layTra());
-                BigDecimal driverRate = hinhThuc.getValue() == HinhThucThue.CO_TAI_XE ? new BigDecimal("150000")
-                        : BigDecimal.ZERO;
-                int driverHours = hinhThuc.getValue() == HinhThucThue.CO_TAI_XE ? gioTaiXe.getValue() : 0;
                 BigDecimal total = BigDecimal.ZERO;
                 StringBuilder quotes = new StringBuilder();
                 for (XeHienThi item : danhMuc)
@@ -264,22 +273,23 @@ public class DemoDanhSachXe {
                         XeChoThue car = khoXe.tim(item.id()).orElseThrow();
                         BaoGia.MucGiaNgay tier = car.mucGiaCho(days);
                         BigDecimal carAmount = tier.donGiaNgay().multiply(BigDecimal.valueOf(days));
-                        BigDecimal driverAmount = driverRate.multiply(BigDecimal.valueOf(driverHours));
-                        total = total.add(carAmount).add(driverAmount);
+                        total = total.add(carAmount);
                         quotes.append("\n• ").append(item.ten()).append(": xe ").append(tien(carAmount));
-                        if (driverHours > 0)
-                            quotes.append(" + tài xế ").append(tien(driverAmount));
                     }
-                confirm.setContentText("Khách hàng: " + name.trim() + "\nXe và báo giá:" + quotes + "\nTổng dự kiến: "
+                String taiXeNote = hinhThuc.getValue() == HinhThucThue.CO_TAI_XE
+                        ? "\nPhí và thời gian phục vụ tài xế sẽ được nhân viên trao đổi trước khi xác nhận."
+                        : "";
+                confirm.setContentText("Khách hàng: " + name.trim() + "\nXe và báo giá:" + quotes + "\nTổng tiền xe dự kiến: "
                         + tien(total) + "\nThời gian: " + layNhan().format(DATE_TIME) + " đến "
                         + layTra().format(DATE_TIME) + " (" + days + " ngày tính tiền)\nHình thức: "
-                        + hinhThuc.getValue() + "\nNhận: " + diaDiemNhan.getValue() + "\nTrả: " + diaDiemTra.getValue()
-                        + "\n\nBiểu giá, phí tài xế và địa điểm là dữ liệu mẫu; chưa phát sinh thanh toán. Nhấn OK để ký tên và gửi yêu cầu.");
+                        + tenHinhThuc(hinhThuc.getValue()) + "\nĐịa chỉ nhận và trả xe: " + diaChiNhan.getText().trim()
+                        + taiXeNote
+                        + "\n\nBiểu giá là dữ liệu mẫu; chưa phát sinh thanh toán. Nhấn OK để ký tên và gửi yêu cầu.");
                 confirm.showAndWait().filter(b -> b == ButtonType.OK).ifPresent(b -> {
                     try {
                         HopDong contract = dichVu.guiYeuCau(1, new ArrayList<>(daChon), layNhan(), layTra(),
-                                hinhThuc.getValue(), diaDiemNhan.getValue(), diaDiemTra.getValue(), driverRate,
-                                driverHours, BigDecimal.ZERO, BigDecimal.ZERO, name.trim());
+                                hinhThuc.getValue(), diaChiNhan.getText().trim(), diaChiNhan.getText().trim(),
+                                BigDecimal.ZERO, 0, BigDecimal.ZERO, BigDecimal.ZERO, name.trim());
                         daChon.clear();
                         loc(loaiDangLoc);
                         new Alert(Alert.AlertType.INFORMATION, "Đã gửi hợp đồng #" + contract.getMaHopDong()
@@ -315,6 +325,24 @@ public class DemoDanhSachXe {
 
         private String tien(BigDecimal amount) {
             return String.format("%,.0f đ", amount);
+        }
+
+        private ListCell<HinhThucThue> taoOChonHinhThuc() {
+            return new ListCell<>() {
+                @Override
+                protected void updateItem(HinhThucThue item, boolean empty) {
+                    super.updateItem(item, empty);
+                    setText(empty || item == null ? null : tenHinhThuc(item));
+                    setStyle("-fx-font-family:'Segoe UI';-fx-font-size:15px;");
+                }
+            };
+        }
+
+        private String tenHinhThuc(HinhThucThue value) {
+            return switch (value) {
+                case TU_LAI -> "Tự lái";
+                case CO_TAI_XE -> "Có tài xế";
+            };
         }
     }
 }

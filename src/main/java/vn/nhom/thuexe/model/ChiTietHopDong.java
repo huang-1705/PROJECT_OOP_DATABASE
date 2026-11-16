@@ -23,7 +23,9 @@ public record ChiTietHopDong(long maXe, String tenXe, long maBieuGia, long maMuc
         BaoGia.MucGiaNgay tier = xe.mucGiaCho(days);
         BigDecimal driverRate = coTaiXe ? Objects.requireNonNull(giaTaiXeGio, "Thiếu đơn giá giờ tài xế") : BigDecimal.ZERO;
         if (driverRate.signum() < 0) throw new IllegalArgumentException("Đơn giá tài xế không được âm");
-        if (coTaiXe && gioTaiXeDuKien <= 0) throw new IllegalArgumentException("Giờ phục vụ tài xế dự kiến phải dương");
+        // Khi khách gửi yêu cầu CO_TAI_XE, lịch phục vụ và giá tài xế được nhân viên thỏa thuận sau.
+        if (coTaiXe && gioTaiXeDuKien == 0 && driverRate.signum() != 0)
+            throw new IllegalArgumentException("Chưa thể ghi giá tài xế khi chưa có số giờ phục vụ");
         if (!coTaiXe && gioTaiXeDuKien != 0) throw new IllegalArgumentException("Thuê tự lái không có giờ tài xế");
         BigDecimal vehicleAmount = tier.donGiaNgay().multiply(BigDecimal.valueOf(days));
         return new ChiTietHopDong(xe.maXe(), xe.tenXe(), xe.maBieuGia(), tier.maMucGia(), days, tier.donGiaNgay(),
