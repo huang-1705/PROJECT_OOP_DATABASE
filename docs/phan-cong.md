@@ -2,7 +2,7 @@
 
 ## 1 Cơ sở phân công và cách sử dụng
 
-Cập nhật ngày 10 tháng 11 năm 2026 theo phạm vi hai view khách hàng/nhân viên, một hợp đồng nhiều xe, giá ngày 24 giờ theo mức và giảm tiền trả sớm theo nguyên ngày chưa dùng. Đọc noi_dung/mo-ta-thiet-ke-du-lieu.md và quy-tac-nghiep-vu.md trước khi tạo lớp/bảng. Admin để sau. Đây là phân công đề xuất; chưa có deadline hay đánh giá năng lực từng người.
+Cập nhật ngày 10 tháng 11 năm 2026 theo phạm vi hai view khách hàng/nhân viên, một hợp đồng nhiều xe, giá ngày 24 giờ theo mức và giảm tiền trả sớm theo nguyên ngày chưa dùng. Đọc diagrams/mo-ta-thiet-ke-du-lieu.md và quy-tac-nghiep-vu.md trước khi tạo lớp/bảng. Admin để sau. Đây là phân công đề xuất; chưa có deadline hay đánh giá năng lực từng người.
 Mỗi người làm trọn chức năng: FXML/CSS liên quan, Controller, Model, Service, Repository, SQL/migration phần mình và ca kiểm tra. Hai view không giao toàn bộ khách hàng cho một người và toàn bộ nhân viên cho người khác; mỗi chủ chức năng làm màn hình của cả hai vai trò khi cần. Chưa viết sẵn code nghiệp vụ qua tài liệu này.
 
 | Người | Trách nhiệm chính | Nhánh ví dụ |
@@ -169,6 +169,10 @@ PR phải ghi người phụ trách, yêu cầu/NV liên quan, trước/sau, mà
 - **Hoàng:** chuyển thiết kế biểu giá sang MinDays/MaxDays/DailyRate, thêm giới hạn ưu đãi dài ngày và tỷ lệ giảm trả sớm theo phiên bản; chuẩn bị migration có review, không tự đổi nghĩa dữ liệu giá giờ đã có.
 - **Huy:** giữ hồ sơ/định danh; phối hợp dữ liệu tài xế và lịch phục vụ/nghỉ. Không mặc định tài xế làm D × 24 giờ khi xe thuê D ngày.
 - **Duy:** tính PlannedBilledDays từ khoảng dự kiến, giữ lịch theo giờ chính xác; lưu đơn giá/tỷ lệ giảm đã chốt, bàn giao giờ nhận/trả dự kiến và dữ liệu chi tiết cho Dũng. Đối chiếu code đang theo giờ trước khi tích hợp.
-- **Dũng:** tính ngày nguyên chưa dùng, khoản giảm theo từng xe, lưu kết quả/căn cứ nhận xe; quyết toán trừ khoản giảm rồi mới xác định phải thu/hoàn. Không ghi PAYMENT hoàn chỉ vì giảm nghĩa vụ và không giảm công tài xế/phụ phí theo tỷ lệ xe.
+- **Dũng:** tính ngày nguyên chưa dùng, khoản giảm theo từng xe, lưu kết quả/căn cứ nhận xe; quyết toán trừ khoản giảm rồi mới xác định phải thu/hoàn. Không ghi PAYMENT hoàn chỉ vì giảm nghĩa vụ và giảm cả tiền xe và phụ thu tài xế tương ứng, không giảm phụ phí khác.
 
 Đợt này mới cập nhật tài liệu Markdown trên nhánh hiện tại; code, SQL và sơ đồ cần các thay đổi riêng. Không chờ cả bốn xong mới đối chiếu: thống nhất tên/đơn vị và dữ liệu chốt trước khi tiếp tục từng phần.
+
+Chính sách phụ thu có tài xế: Hoàng quản lý DriverSurchargePercent tại phiên bản biểu giá (bản đầu 20%); Huy bỏ đơn giá giờ tài xế khỏi thiết kế hồ sơ, quản lý lương ngoài phạm vi; Duy bỏ nhập giờ/đơn giá phục vụ, chốt tỷ lệ và số tiền phụ thu ở từng chi tiết khi gửi; Dũng tính giảm trả sớm trên cả tiền xe và phụ thu tương ứng theo nguyên ngày chưa dùng. Cả nhóm vẫn kiểm tra điều kiện và lịch tài xế.
+
+Chuyển sang tự lái một lần (NV12A): Huy kiểm tra hồ sơ người nhận tự lái; Duy quản lý đề nghị/duyệt theo từng chi tiết, người duyệt, mốc phục vụ và cập nhật lịch tài xế; Dũng ghi bàn giao chuyển với km/tình trạng, tính DriverModeReductionAmount và giảm trả sớm không trùng; Hoàng tích hợp màn hình và thuộc tính ERD. Không sửa hình thức ban đầu, không thêm nhiều chặng, không tự hủy đơn đã giao.

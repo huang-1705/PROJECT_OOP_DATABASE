@@ -1,30 +1,30 @@
 # Quản lý cho thuê xe
 
-![ERD](../diagrams/erd.png)
+![ERD](erd.png)
 
-**Cập nhật nghiệp vụ ngày 10/11/2026:** phần mô tả dưới đây dùng giá thuê xe theo ngày 24 giờ. Ảnh trên và file draw.io chưa được sửa trong đợt cập nhật Markdown này; nếu còn tên thuộc tính giá giờ thì cần cập nhật bản vẽ, không coi ảnh cũ là bản đồng bộ cuối cùng.
+Ảnh trên được xuất từ trang ERD_V2 trong file quan-ly-thue-xe-ERD.drawio.svg, theo giá ngày và chính sách tài xế mới. Trang Page-1 trong file nguồn giữ bản cũ để đối chiếu. Java và SQL cần cập nhật riêng theo các thay đổi thiết kế.
 
 Hệ thống cho thuê ô tô và xe máy, tự lái hoặc có tài xế. Khách hàng gửi yêu cầu; nhân viên kiểm tra, xác nhận, giao/trả xe và ghi nhận tiền. Hướng tới khách du lịch thuê qua đêm/nhiều ngày; một ngày thuê là 24 giờ. Một booking có thể thuê nhiều xe. Chưa có chức năng admin.
 
 ## Thực thể
 
-ERD có **17 thực thể**, **23 quan hệ hình thoi** và **2 chuyên biệt hóa toàn phần, loại trừ**. Hai nhóm chuyên biệt hóa không tính vào 23 quan hệ hình thoi.
+ERD có **17 thực thể**, **24 quan hệ hình thoi** và **2 chuyên biệt hóa toàn phần, loại trừ**. Hai nhóm chuyên biệt hóa không tính vào 24 quan hệ hình thoi.
 
 | Thực thể | Khóa chính | Thuộc tính chính ngoài khóa |
 |---|---|---|
 | CUSTOMER | CustomerID | FullName, DateOfBirth, Phone, Email, Address, CCCD, CreatedAt, CustomerStatus |
 | EMPLOYEE | EmployeeID | FullName, DateOfBirth, Phone, Email, Address, HireDate, EmployeeStatus |
-| DRIVER | EmployeeID kế thừa | LicenseNumber, LicenseClass, LicenseExpiryDate, ExperienceYears, CurrentHourlyFee |
+| DRIVER | EmployeeID kế thừa | LicenseNumber, LicenseClass, LicenseExpiryDate, ExperienceYears |
 | OFFICE_EMPLOYEE | EmployeeID kế thừa | Position |
 | ACCOUNT | AccountID | Username, PasswordHash, AccountStatus, CreatedAt |
 | VEHICLE | VehicleID | LicensePlate, Brand, Model, ManufactureYear, Color, EnergyType, VehicleStatus, MotorPower |
 | CAR | VehicleID kế thừa | SeatCapacity |
 | MOTORBIKE | VehicleID kế thừa | MotorbikeType, EngineCapacity |
 | LOCATION | LocationID | LocationName, DetailedAddress, ContactPhone, LocationStatus |
-| PRICE_SCHEDULE | ScheduleID | EffectiveFrom, EffectiveTo, ScheduleStatus, MaxLongRentalDiscountPercent, EarlyReturnRefundPercent |
+| PRICE_SCHEDULE | ScheduleID | EffectiveFrom, EffectiveTo, ScheduleStatus, MaxLongRentalDiscountPercent, EarlyReturnRefundPercent, DriverSurchargePercent |
 | PRICE_TIER | TierID | MinDays, MaxDays, DailyRate |
 | BOOKING | BookingID | CreatedAt, SubmittedAt, PlannedStart, PlannedEnd, RentalMode, BookingStatus, ConfirmedAt, RequiredDeposit, Note, RejectCancelReason |
-| BOOKING_DETAIL | DetailID | PlannedBilledDays, DailyRateSnapshot, VehicleAmountSnapshot, DriverPlannedServiceHoursSnapshot, DriverHourlyFeeSnapshot, DriverAmountSnapshot, LateHourlyFeeSnapshot, EarlyReturnRefundPercentSnapshot, UnusedWholeDays, EarlyReturnReductionAmount, DetailStatus, Note |
+| BOOKING_DETAIL | DetailID | PlannedBilledDays, DailyRateSnapshot, VehicleAmountSnapshot, DriverSurchargePercentSnapshot, DriverAmountSnapshot, LateHourlyFeeSnapshot, EarlyReturnRefundPercentSnapshot, UnusedWholeDays, EarlyReturnReductionAmount, SelfDriveStartedAt, ModeChangeApprovedAt, ModeChangeReason, ModeChangeOdometer, ModeChangeVehicleCondition, DriverModeReductionAmount, DetailStatus, Note |
 | SELF_DRIVE_RECIPIENT | RecipientID | FullName, IdentityNumber, LicenseNumber, LicenseClass, LicenseExpiryDate, VerifiedAt |
 | HANDOVER_RECORD | RecordID | RecordType, ActualTime, AddressSnapshot, RepresentativeName, Odometer, VehicleCondition, Note |
 | SURCHARGE | SurchargeID | SurchargeType, Amount, Reason, RecordedAt |
@@ -59,6 +59,7 @@ EMPLOYEE chia thành DRIVER hoặc OFFICE_EMPLOYEE. VEHICLE chia thành CAR ho�
 | 21 | CO_GIAO_DICH | BOOKING – PAYMENT |
 | 22 | GHI_GIAO_DICH | OFFICE_EMPLOYEE – PAYMENT |
 | 23 | DIEU_CHINH | PAYMENT – PAYMENT |
+| 24 | DUYET_CHUYEN_TU_LAI | OFFICE_EMPLOYEE – BOOKING_DETAIL |
 
 Min–max đọc trên ảnh: (0,1) là có thể thiếu và tối đa một; (1,1) bắt buộc đúng một; (0,N) có thể chưa có hoặc có nhiều. FK được thêm khi chuyển quan hệ sang bảng.
 
@@ -71,7 +72,7 @@ Min–max đọc trên ảnh: (0,1) là có thể thiếu và tối đa một; (
 - Biểu giá thuộc từng xe, các phiên bản công bố không chồng hiệu lực. Mức ngày bao phủ từ 1 đến vô hạn, không khuyết/chồng; đơn giá ngày dương, không tăng và tổng tiền không giảm qua mốc. Giới hạn ưu đãi dài ngày so với mức chứa 1 ngày được cấu hình tại biểu giá.
 - Số ngày tính tiền = ceil(thời lượng dự kiến / 24 giờ), tối thiểu 1; 25 giờ tính 2 ngày, nhưng lịch vẫn giữ đúng giờ đặt. Mức đạt được áp cho toàn bộ số ngày. Lưu ngày tính tiền, giá ngày và tỷ lệ giảm trả sớm tại chi tiết; đổi cấu hình không sửa đơn cũ.
 - Trả sớm chỉ xét các khối 24 giờ nguyên còn lại tới giờ kết thúc dự kiến thật, nhiều nhất D − 1 ngày. Giữ đơn giá dài ngày đã chốt, nhân số ngày được xét với đơn giá ngày và tỷ lệ đã chụp. Kết quả giảm ghi tại chi tiết khi quyết toán; không tự coi khoản giảm là PAYMENT hoàn. Ví dụ 72 giờ trả sau 30 giờ còn 1 ngày nguyên chưa dùng; 25 giờ trả sau 2 giờ không được giảm.
-- Tiền tài xế theo giờ phục vụ thỏa thuận và phụ phí muộn theo giờ vẫn riêng biệt. Xe thuê ngày không đồng nghĩa tài xế phục vụ 24 giờ; lịch phục vụ/nghỉ cần chốt trước xác nhận chuyến có tài xế nhiều ngày. Chưa đặt ngưỡng chuyển muộn thành thêm ngày.
+- Có tài xế cộng 20% tiền xe sau mức giá ngày, tự lái cộng 0. Lưu tỷ lệ và tiền phụ thu tại chi tiết; tài xế hưởng lương cố định, không tính phí giờ phục vụ. Trả sớm giảm cả tiền xe và phụ thu tài xế tương ứng theo nguyên ngày chưa dùng; không giảm các phụ phí khác. Vẫn kiểm tra lịch và điều kiện tài xế.
 - Biên bản/phụ phí theo từng chi tiết xe; thu/hoàn theo booking. Không cộng tiền trực tiếp trên phép join làm nhân dòng. Cọc chỉ trừ một lần; chưa trả đủ xe hoặc tiền chưa cân bằng thì chưa hoàn tất.
 - Tiền dùng DECIMAL/BigDecimal, VND; thời gian Asia/Ho_Chi_Minh; văn bản tiếng Việt dùng NVARCHAR. Dữ liệu đã có lịch sử không xóa vật lý.
 
@@ -81,9 +82,15 @@ Min–max đọc trên ảnh: (0,1) là có thể thiếu và tối đa một; (
 |---|---|
 | PRICE_TIER.MinHours / MaxHours / HourlyRate | MinDays / MaxDays / DailyRate |
 | BOOKING_DETAIL.PlannedBilledHours / HourlyRateSnapshot | PlannedBilledDays / DailyRateSnapshot |
-| Chính sách chưa có | PRICE_SCHEDULE.MaxLongRentalDiscountPercent và EarlyReturnRefundPercent |
+| Chính sách chưa có | PRICE_SCHEDULE.MaxLongRentalDiscountPercent và EarlyReturnRefundPercent, DriverSurchargePercent |
 | Điều kiện trả sớm chưa có | BOOKING_DETAIL.EarlyReturnRefundPercentSnapshot |
 | Kết quả giảm chưa có | BOOKING_DETAIL.UnusedWholeDays và EarlyReturnReductionAmount, có thể chưa ghi trước quyết toán |
-| Giờ phục vụ tài xế chưa tách rõ | BOOKING_DETAIL.DriverPlannedServiceHoursSnapshot |
+| Phí giờ tài xế | Bỏ DRIVER.CurrentHourlyFee, BOOKING_DETAIL.DriverPlannedServiceHoursSnapshot và DriverHourlyFeeSnapshot; thêm PRICE_SCHEDULE.DriverSurchargePercent và BOOKING_DETAIL.DriverSurchargePercentSnapshot; giữ DriverAmountSnapshot |
 
-Giữ CurrentHourlyFee, DriverHourlyFeeSnapshot và LateHourlyFeeSnapshot vì đây là phí tài xế/giờ vượt, không phải đơn giá thuê xe cơ bản. Không đổi MinHours thành MinDays trên dữ liệu đã tồn tại mà không có chuyển đổi/phiên bản rõ ràng. Không thêm thực thể hoặc quan hệ chỉ để biểu diễn khoản giảm tiền; tổng phải trả suy ra đã trừ khoản giảm trước đối chiếu PAYMENT.
+Giữ LateHourlyFeeSnapshot cho phí trả muộn; không giữ đơn giá giờ tài xế. Bản vẽ cần sửa các thuộc tính theo bảng trên; Markdown không tự cập nhật ảnh hoặc file draw.io. Phụ thu 20% không cần tạo thực thể mới.
+
+## Ngoại lệ chuyển sang tự lái
+
+RentalMode là hình thức ban đầu, không ghi đè. Mỗi chi tiết ban đầu có tài xế được nhân viên duyệt chuyển sang tự lái một lần, không chuyển ngược. SELF_DRIVE_RECIPIENT có thể xuất hiện sau chuyển; giữ DRIVER cũ làm lịch sử, hai người phục vụ ở hai khoảng thời gian khác nhau. Quan hệ DUYET_CHUYEN_TU_LAI: OFFICE_EMPLOYEE (0,N), BOOKING_DETAIL (0,1); khi có SelfDriveStartedAt bắt buộc có một người duyệt và người tự lái đã xác minh.
+
+Bản ERD_V2 và ảnh PNG đã có các thuộc tính chuyển hình thức ở BOOKING_DETAIL theo bảng thực thể và quan hệ số 24. Vẫn 17 thực thể, không thêm bảng chặng trong bản đầu. Không dùng biên bản GIAO/NHAN lần thứ ba để ghi việc chuyển. Chi tiết công thức giảm phụ thu và chống trùng giảm trả sớm xem NV12A/NV14.
