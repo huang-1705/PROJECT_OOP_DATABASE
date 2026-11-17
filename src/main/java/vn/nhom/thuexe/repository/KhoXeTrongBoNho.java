@@ -18,7 +18,7 @@ public class KhoXeTrongBoNho {
 
     public synchronized void capNhatTrangThai(long maXe, TrangThaiXe trangThai) {
         XeChoThue hienTai = tim(maXe).orElseThrow(() -> new NoSuchElementException("Không tìm thấy xe " + maXe));
-        xe.put(maXe, new XeChoThue(hienTai.maXe(), hienTai.tenXe(), trangThai, hienTai.mucGia()));
+        xe.put(maXe, new XeChoThue(hienTai.maXe(), hienTai.tenXe(), trangThai, hienTai.maBieuGia(), hienTai.mucGia(), hienTai.tyLeGiamTraSom()));
     }
 
     public synchronized List<XeChoThue> tatCa() { return List.copyOf(xe.values()); }

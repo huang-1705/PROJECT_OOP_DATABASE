@@ -21,7 +21,8 @@ public class DichVuHopDong {
 
     public HopDong guiYeuCau(long maKhachHang, List<Long> maXeChon, LocalDateTime batDau,
             LocalDateTime ketThuc, HinhThucThue hinhThuc, String diaDiemNhan, String diaDiemTra,
-            BigDecimal donGiaTaiXeGio, BigDecimal cocYeuCau, BigDecimal phiMuonMoiGio) {
+            BigDecimal donGiaTaiXeGio, int gioTaiXeDuKien, BigDecimal cocYeuCau, BigDecimal phiMuonMoiGio,
+            String tenKhachKy) {
         Objects.requireNonNull(maXeChon); Objects.requireNonNull(batDau); Objects.requireNonNull(ketThuc);
         Objects.requireNonNull(hinhThuc, "Thiếu hình thức thuê");
         if (!ketThuc.isAfter(batDau)) throw new IllegalArgumentException("Thời điểm trả phải sau thời điểm nhận");
@@ -38,9 +39,10 @@ public class DichVuHopDong {
                 if (!khongDat.isEmpty()) throw loiKiemTraLich(khongDat);
 
                 List<ChiTietHopDong> details = xeChon.stream().map(x -> ChiTietHopDong.tao(x, batDau, ketThuc,
-                        hinhThuc == HinhThucThue.CO_TAI_XE, donGiaTaiXeGio)).toList();
+                        hinhThuc == HinhThucThue.CO_TAI_XE, hinhThuc == HinhThucThue.CO_TAI_XE ? gioTaiXeDuKien : 0,
+                        donGiaTaiXeGio)).toList();
                 HopDong hopDong = new HopDong(kho.capMaHopDong(), maKhachHang, batDau, ketThuc, hinhThuc,
-                        diaDiemNhan, diaDiemTra, details, cocYeuCau, phiMuonMoiGio);
+                        diaDiemNhan, diaDiemTra, details, cocYeuCau, phiMuonMoiGio, tenKhachKy);
                 kho.them(hopDong);
                 return hopDong;
             }
@@ -66,6 +68,10 @@ public class DichVuHopDong {
     public void tuChoi(long maHopDong, String lyDo) { lay(maHopDong).tuChoi(lyDo); }
     public KetQuaKiemTraLich kiemTraLich(long maXe, LocalDateTime batDau, LocalDateTime ketThuc) {
         return dichVuLich.kiemTra(maXe, batDau, ketThuc);
+    }
+    /** Trả danh sách xe đang sẵn sàng và trống trong khoảng đã chọn để giao diện lọc lại. */
+    public List<XeChoThue> xeKhaDung(LocalDateTime batDau, LocalDateTime ketThuc) {
+        return khoXe.tatCa().stream().filter(x -> dichVuLich.kiemTra(x.maXe(), batDau, ketThuc).khaDung()).toList();
     }
     public Optional<HopDong> tim(long maHopDong) { return kho.tim(maHopDong); }
     public List<HopDong> tatCa() { return kho.tatCa(); }
