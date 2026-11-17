@@ -2,7 +2,7 @@
 
 ![ERD](../diagrams/erd.png)
 
-**Cập nhật nghiệp vụ ngày 10/11/2026:** phần mô tả dưới đây dùng giá thuê xe theo ngày 24 giờ. Ảnh trên và file draw.io chưa được sửa trong đợt cập nhật Markdown này; nếu còn tên thuộc tính giá giờ thì cần cập nhật bản vẽ, không coi ảnh cũ là bản đồng bộ cuối cùng.
+Ảnh trên được xuất từ trang ERD_V2 trong file quan-ly-thue-xe-ERD.drawio.svg, theo giá ngày và chính sách tài xế mới. Trang Page-1 trong file nguồn giữ bản cũ để đối chiếu. Java và SQL cần cập nhật riêng theo các thay đổi thiết kế.
 
 Hệ thống cho thuê ô tô và xe máy, tự lái hoặc có tài xế. Khách hàng gửi yêu cầu; nhân viên kiểm tra, xác nhận, giao/trả xe và ghi nhận tiền. Hướng tới khách du lịch thuê qua đêm/nhiều ngày; một ngày thuê là 24 giờ. Một booking có thể thuê nhiều xe. Chưa có chức năng admin.
 
@@ -93,4 +93,4 @@ Giữ LateHourlyFeeSnapshot cho phí trả muộn; không giữ đơn giá giờ
 
 RentalMode là hình thức ban đầu, không ghi đè. Mỗi chi tiết ban đầu có tài xế được nhân viên duyệt chuyển sang tự lái một lần, không chuyển ngược. SELF_DRIVE_RECIPIENT có thể xuất hiện sau chuyển; giữ DRIVER cũ làm lịch sử, hai người phục vụ ở hai khoảng thời gian khác nhau. Quan hệ DUYET_CHUYEN_TU_LAI: OFFICE_EMPLOYEE (0,N), BOOKING_DETAIL (0,1); khi có SelfDriveStartedAt bắt buộc có một người duyệt và người tự lái đã xác minh.
 
-Cần thêm các thuộc tính chuyển hình thức ở BOOKING_DETAIL theo bảng thực thể và quan hệ số 24 vào bản vẽ. Vẫn 17 thực thể, không thêm bảng chặng trong bản đầu; ảnh PNG/draw.io chưa tự cập nhật. Không dùng biên bản GIAO/NHAN lần thứ ba để ghi việc chuyển. Chi tiết công thức giảm phụ thu và chống trùng giảm trả sớm xem NV12A/NV14.
+Bản ERD_V2 và ảnh PNG đã có các thuộc tính chuyển hình thức ở BOOKING_DETAIL theo bảng thực thể và quan hệ số 24. Vẫn 17 thực thể, không thêm bảng chặng trong bản đầu. Không dùng biên bản GIAO/NHAN lần thứ ba để ghi việc chuyển. Chi tiết công thức giảm phụ thu và chống trùng giảm trả sớm xem NV12A/NV14.
