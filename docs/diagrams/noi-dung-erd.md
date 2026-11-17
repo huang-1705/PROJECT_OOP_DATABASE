@@ -1,6 +1,6 @@
 # Quản lý cho thuê xe
 
-![ERD](../diagrams/erd.png)
+![ERD](erd.png)
 
 Ảnh trên được xuất từ trang ERD_V2 trong file quan-ly-thue-xe-ERD.drawio.svg, theo giá ngày và chính sách tài xế mới. Trang Page-1 trong file nguồn giữ bản cũ để đối chiếu. Java và SQL cần cập nhật riêng theo các thay đổi thiết kế.
 
