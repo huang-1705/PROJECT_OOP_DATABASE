@@ -11,6 +11,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import vn.nhom.thuexe.model.*;
+import vn.nhom.thuexe.model.enums.LoaiNangLuong;
 import vn.nhom.thuexe.repository.XeRepository;
 
 public class DemoXeDatabase {
@@ -93,13 +94,17 @@ public class DemoXeDatabase {
                 Label name = new Label(nameText);
                 name.setWrapText(true); name.setStyle("-fx-font-size:17;-fx-font-weight:bold;");
                 String detail = car ? ((OTo) xe).getSoCho() + " chỗ" : ((XeMay) xe).getKieuXeMay();
-                Label info = new Label(detail + " • " + xe.getLoaiNangLuong());
+                Label info = new Label(detail + " • " + tenNangLuong(xe));
                 Button more = new Button("Xem chi tiết"); more.setMaxWidth(Double.MAX_VALUE);
                 more.setOnAction(e -> {
-                    Alert alert = new Alert(Alert.AlertType.INFORMATION, xe.toString());
-                    alert.setHeaderText(name.getText()); alert.setTitle("Thông tin xe"); alert.showAndWait();
+                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                    alert.initOwner(cards.getScene().getWindow());
+                    alert.setHeaderText(name.getText()); alert.setTitle("Thông tin xe");
+                    alert.getDialogPane().setContent(bangChiTiet(xe));
+                    alert.getDialogPane().setMinWidth(440);
+                    alert.showAndWait();
                 });
-                VBox card = new VBox(12, image, name, info, new Label(xe.getBienSo()), new Label(xe.getTrangThai().name()), more);
+                VBox card = new VBox(12, image, name, info, new Label(xe.getBienSo()), new Label(tenTrangThai(xe)), more);
                 card.setMinWidth(280); card.setMaxWidth(280); card.setPrefWidth(280); card.setPadding(new Insets(16));
                 card.setStyle("-fx-background-color:white;-fx-background-radius:12;-fx-border-radius:12;-fx-border-color:#dfe6e0;");
                 cards.getChildren().add(card);
@@ -107,6 +112,56 @@ public class DemoXeDatabase {
             message.setText(vehicles.isEmpty() ? "Database chưa có xe."
                     : cards.getChildren().isEmpty() ? "Không có xe phù hợp."
                     : cards.getChildren().size() + " xe hiển thị từ SQL Server");
+        }
+
+        private String tenNangLuong(Xe xe) {
+            return switch (xe.getLoaiNangLuong()) {
+                case XANG -> "Xăng";
+                case DIEN -> "Điện";
+            };
+        }
+
+        private String tenTrangThai(Xe xe) {
+            return switch (xe.getTrangThai()) {
+                case SAN_SANG -> "Sẵn sàng";
+                case BAO_TRI -> "Bảo trì";
+                case NGUNG_PHUC_VU -> "Ngừng phục vụ";
+            };
+        }
+
+        private String thongSo(Double value, String unit) {
+            return value == null ? "Chưa có thông tin"
+                    : java.text.NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).format(value) + " " + unit;
+        }
+
+        private GridPane bangChiTiet(Xe xe) {
+            GridPane grid = new GridPane();
+            grid.setHgap(24); grid.setVgap(10); grid.setPadding(new Insets(8));
+            themDong(grid, "Mã xe", Long.toString(xe.getMaXe()));
+            themDong(grid, "Biển số", xe.getBienSo());
+            themDong(grid, "Loại xe", xe instanceof OTo ? "Ô tô" : "Xe máy");
+            themDong(grid, "Hãng", xe.getHang());
+            themDong(grid, "Dòng xe", xe.getDongXe());
+            themDong(grid, "Năm sản xuất", Integer.toString(xe.getNamSanXuat()));
+            themDong(grid, "Màu sắc", xe.getMauSac());
+            themDong(grid, "Năng lượng", tenNangLuong(xe));
+            themDong(grid, "Tình trạng vận hành", tenTrangThai(xe));
+            themDong(grid, "Công suất động cơ", thongSo(xe.getCongSuatDongCo(), "kW"));
+            if (xe instanceof OTo car) {
+                themDong(grid, "Số chỗ", car.getSoCho() + " chỗ");
+            } else if (xe instanceof XeMay bike) {
+                themDong(grid, "Kiểu xe máy", bike.getKieuXeMay());
+                themDong(grid, "Dung tích xi-lanh", xe.getLoaiNangLuong() == LoaiNangLuong.DIEN
+                        ? "Không áp dụng" : thongSo(bike.getDungTichXiLanh(), "cc"));
+            }
+            return grid;
+        }
+
+        private void themDong(GridPane grid, String field, String value) {
+            Label label = new Label(field);
+            label.setStyle("-fx-text-fill:#6e7c73;");
+            Label content = new Label(value); content.setWrapText(true); content.setMaxWidth(280);
+            grid.addRow(grid.getRowCount(), label, content);
         }
     }
 }
