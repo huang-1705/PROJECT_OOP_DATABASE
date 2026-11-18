@@ -1,6 +1,7 @@
 package vn.nhom.thuexe.tools;
 
 import java.util.List;
+import java.util.Locale;
 import javafx.application.Application;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
@@ -22,6 +23,7 @@ public class DemoXeDatabase {
         private final TilePane cards = new TilePane(20, 20);
         private final Label message = new Label();
         private final Button reload = new Button("Nạp lại dữ liệu");
+        private final TextField search = new TextField();
         private List<Xe> vehicles = List.of();
         private String selected = "Tất cả";
         private boolean loaded;
@@ -41,7 +43,9 @@ public class DemoXeDatabase {
             }
             Region space = new Region(); HBox.setHgrow(space, Priority.ALWAYS);
             filters.getChildren().addAll(space, reload);
-            VBox top = new VBox(14, title, filters, message);
+            search.setPromptText("Tìm tên xe hoặc biển số");
+            search.textProperty().addListener((o, oldValue, newValue) -> { if (loaded) hienXe(); });
+            VBox top = new VBox(14, title, search, filters, message);
             top.setPadding(new Insets(28, 32, 20, 32));
             cards.setPadding(new Insets(4, 32, 32, 32));
             cards.setAlignment(Pos.TOP_LEFT);
@@ -77,13 +81,16 @@ public class DemoXeDatabase {
 
         private void hienXe() {
             cards.getChildren().clear();
+            String keyword = search.getText().strip().toLowerCase(Locale.ROOT);
             for (Xe xe : vehicles) {
                 boolean car = xe instanceof OTo;
                 if (selected.equals("Ô tô") && !car || selected.equals("Xe máy") && car) continue;
+                String nameText = xe.getHang() + " " + xe.getDongXe() + " " + xe.getNamSanXuat();
+                if (!(nameText + " " + xe.getBienSo()).toLowerCase(Locale.ROOT).contains(keyword)) continue;
                 Label image = new Label(car ? "Ảnh ô tô" : "Ảnh xe máy");
                 image.setAlignment(Pos.CENTER); image.setMaxWidth(Double.MAX_VALUE); image.setPrefHeight(150);
                 image.setStyle("-fx-background-color:#eaf0ec;-fx-text-fill:#728478;-fx-background-radius:8;");
-                Label name = new Label(xe.getHang() + " " + xe.getDongXe() + " " + xe.getNamSanXuat());
+                Label name = new Label(nameText);
                 name.setWrapText(true); name.setStyle("-fx-font-size:17;-fx-font-weight:bold;");
                 String detail = car ? ((OTo) xe).getSoCho() + " chỗ" : ((XeMay) xe).getKieuXeMay();
                 Label info = new Label(detail + " • " + xe.getLoaiNangLuong());
@@ -97,7 +104,9 @@ public class DemoXeDatabase {
                 card.setStyle("-fx-background-color:white;-fx-background-radius:12;-fx-border-radius:12;-fx-border-color:#dfe6e0;");
                 cards.getChildren().add(card);
             }
-            message.setText(vehicles.isEmpty() ? "Database chưa có xe." : cards.getChildren().size() + " xe hiển thị từ SQL Server");
+            message.setText(vehicles.isEmpty() ? "Database chưa có xe."
+                    : cards.getChildren().isEmpty() ? "Không có xe phù hợp."
+                    : cards.getChildren().size() + " xe hiển thị từ SQL Server");
         }
     }
 }
