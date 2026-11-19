@@ -20,6 +20,8 @@ Thiết kế cơ sở dữ liệu quản lý hoạt động cho thuê ô tô và
 
 ## Phương tiện và địa điểm giao nhận
 
+Ánh xạ SQL/Java hiện tại: CUSTOMER, EMPLOYEE, ACCOUNT, LOCATION, BOOKING, BOOKING_DETAIL và SELF_DRIVE_RECIPIENT dùng mã IDENTITY; ba loại mã xe/biểu giá/mức giá cũ được cấp bằng SEQUENCE để tránh trùng khi nhiều người thêm. Version (ROWVERSION) phục vụ phát hiện sửa dữ liệu cũ, không phải thuộc tính nghiệp vụ trên ERD. Việc thêm lớp cha và đúng một lớp con nằm trong cùng transaction; trigger chặn đồng thời hai loại con, file kiểm tra 11 phát hiện bản ghi thiếu loại con khi có người thao tác SQL ngoài ứng dụng.
+
 - Cửa hàng quản lý các **phương tiện (VEHICLE)**. Mỗi phương tiện có mã **VehicleID** duy nhất, biển số **LicensePlate** duy nhất, hãng **Brand**, dòng xe **Model**, năm sản xuất **ManufactureYear**, màu **Color**, loại năng lượng **EnergyType** và tình trạng vận hành **VehicleStatus**. Loại năng lượng gồm xăng hoặc điện. Có thể lưu công suất động cơ **MotorPower** nếu biết, thống nhất đơn vị kW; nếu chưa biết thì để trống. Tình trạng vận hành gồm sẵn sàng, bảo trì, ngừng phục vụ. Tình trạng này khác với khả năng thuê trong một khoảng giờ cụ thể.
 
 - VEHICLE được chia thành **ô tô (CAR)** và **xe máy (MOTORBIKE)**. Mỗi phương tiện thuộc đúng một loại, không đồng thời thuộc cả hai; đây là chuyên biệt hóa **toàn phần, loại trừ (d)**. CAR lưu thêm số chỗ **SeatCapacity**. MOTORBIKE lưu thêm kiểu xe máy **MotorbikeType** và dung tích xi-lanh **EngineCapacity** khi dùng động cơ xăng. Cả hai kế thừa VehicleID và các thuộc tính của VEHICLE. Ô tô điện vẫn là CAR và xe máy điện vẫn là MOTORBIKE; xăng/điện không tạo loại ngang hàng với ô tô/xe máy.
@@ -45,6 +47,8 @@ Thiết kế cơ sở dữ liệu quản lý hoạt động cho thuê ô tô và
 ## Hồ sơ thuê và các xe được thuê
 
 - Mỗi **hồ sơ thuê (BOOKING)** đại diện một lần thuê xuyên suốt từ lập yêu cầu đến trả xe và quyết toán. Mỗi hồ sơ có mã **BookingID** duy nhất, thời điểm tạo **CreatedAt**, thời điểm gửi **SubmittedAt**, giờ bắt đầu dự kiến **PlannedStart**, giờ kết thúc dự kiến **PlannedEnd**, hình thức thuê **RentalMode**, trạng thái **BookingStatus**, thời điểm xác nhận **ConfirmedAt**, tiền cọc yêu cầu **RequiredDeposit**, ghi chú **Note** và lý do từ chối hoặc hủy **RejectCancelReason** khi phát sinh. Mỗi BOOKING thuộc đúng một CUSTOMER. RentalMode lưu hình thức thuê ban đầu là tự lái (SELF_DRIVE) hoặc có tài xế (WITH_DRIVER), không ghi đè sau chuyển đổi. Kết thúc dự kiến phải sau bắt đầu. Chưa tách thêm thực thể CONTRACT chứa lại cùng thỏa thuận trong bản đầu.
+
+BOOKING bổ sung TermsSetAt, TermsAcceptedAt, TermsAcceptedByAccountID (FK ACCOUNT), TermsAcceptanceNote để ghi điều khoản cọc/phí muộn đã được khách chấp thuận. Khi nhân viên ghi nhận tại quầy cần có căn cứ trong ghi chú. BOOKING_DETAIL bổ sung DriverQualificationVerifiedAt và DriverServicePlan: nhân viên xác nhận đối chiếu hạng giấy phép với xe và ghi kế hoạch phục vụ/nghỉ; hệ thống kiểm tra trạng thái, hạn giấy phép và lịch. Không dùng ghi chú này thay các kiểm tra tự động về trùng lịch.
 
 - Khách có thể tự lập yêu cầu hoặc một OFFICE_EMPLOYEE lập hộ. Vì vậy mỗi BOOKING có từ không đến một nhân viên lập hộ; mỗi nhân viên có thể lập hộ nhiều booking hoặc chưa lập booking nào. Mỗi booking có từ không đến một nhân viên xác nhận: trước xác nhận có thể chưa có, sau xác nhận phải có đúng một người và thời điểm xác nhận. Một nhân viên có thể xác nhận nhiều booking hoặc chưa xác nhận booking nào. Quan hệ **lập hộ** và **xác nhận** là hai vai trò riêng; người lập hộ và người xác nhận có thể giống hoặc khác nhau.
 

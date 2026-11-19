@@ -5,6 +5,8 @@ target/
 
 # Local connection configuration and secrets
 /config/database.properties
+/config/database.app.properties
+/config/database.internal.properties
 .env
 .env.*
 !.env.example
