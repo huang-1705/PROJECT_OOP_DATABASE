@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record DonThue(long ma,long maKhach,String tenKhach,LocalDateTime batDau,LocalDateTime ketThuc,
-        String hinhThuc,String trangThai,BigDecimal coc,String noiNhan,String noiTra,LocalDateTime lapDieuKhoan,
+        String hinhThuc,String trangThai,BigDecimal coc,String noiNhan,ThongTinNhanXe nhanXe,LocalDateTime xacNhanDiaChi,LocalDateTime lapDieuKhoan,
         LocalDateTime dongYDieuKhoan,String ghiChu,String lyDo,byte[] phienBan,List<ChiTiet> chiTiet) {
     public record ChiTiet(long ma,long maXe,String bienSo,String tenXe,int soNgay,BigDecimal donGia,
         BigDecimal tienXe,BigDecimal tyLeTaiXe,BigDecimal tienTaiXe,BigDecimal tyLeTraSom,BigDecimal phiMuon,

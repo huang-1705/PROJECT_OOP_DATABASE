@@ -29,6 +29,7 @@ class GiaoDienTest {
         Stage stage=fx(()->{var s=new Stage();new MainApp.GiaoDien().start(s);return s;});
         try {
             doi(()->!stage.getScene().getRoot().lookup(".tab-pane").isDisabled() && !((TabPane)stage.getScene().getRoot().lookup(".tab-pane")).getTabs().getFirst().getContent().isDisabled());
+            fx(()->{kiemTraFormNhanXe(stage);return 0;});
             fx(()->{assertEquals(1,((TabPane)stage.getScene().getRoot().lookup(".tab-pane")).getTabs().size());assertTrue(stage.getScene().getRoot().lookupAll(".error").isEmpty());anh(stage.getScene(),"main-khach.png");button(stage.getScene().getRoot(),"Đăng nhập").fire();return 0;});
             fx(()->{
                 var dialog=Window.getWindows().stream().filter(w->w!=stage&&w.isShowing()).findFirst().orElseThrow();
@@ -47,5 +48,19 @@ class GiaoDienTest {
                 assertEquals(1,((TabPane)stage.getScene().getRoot().lookup(".tab-pane")).getTabs().size());return 0;
             });
         }finally{fx(()->{stage.close();return 0;});Platform.exit();}
+    }
+    private void kiemTraFormNhanXe(Stage stage) throws Exception {
+        var form=new vn.nhom.thuexe.ui.NhanXeForm(java.util.List.of(new vn.nhom.thuexe.service.DatThueService.DiaDiem(1,"Cửa hàng kiểm thử","12 đường A, phường B, thành phố C",null,"HOAT_DONG")),"Người nhận kiểm thử","0900000000");
+        var d=vn.nhom.thuexe.ui.Ui.hopThoai(stage,"Thông tin nhận xe",form);d.show();
+        assertEquals(vn.nhom.thuexe.model.ThongTinNhanXe.CachNhan.CUA_HANG,form.doc().cachNhan());
+        var address=(TextArea)form.lookupAll(".text-area").stream().findFirst().orElseThrow();assertFalse(address.isEditable());
+        anh(d.getDialogPane().getScene(),"nhan-xe-cua-hang.png");
+        @SuppressWarnings("unchecked") var cach=(ComboBox<vn.nhom.thuexe.model.ThongTinNhanXe.CachNhan>)form.lookupAll(".combo-box").stream().filter(n->"Cách nhận xe".equals(n.getAccessibleText())).findFirst().orElseThrow();
+        cach.setValue(vn.nhom.thuexe.model.ThongTinNhanXe.CachNhan.GIAO_TAN_NOI);assertTrue(address.isEditable());
+        assertThrows(IllegalArgumentException.class,form::doc);address.setText("34 đường D, phường E, thành phố F");assertNull(form.doc().maCuaHang());
+        assertTrue(form.lookupAll(".label").stream().noneMatch(n->n instanceof Label l&&l.getText().equals("Nơi trả")));
+        anh(d.getDialogPane().getScene(),"nhan-xe-tan-noi.png");
+        cach.setValue(vn.nhom.thuexe.model.ThongTinNhanXe.CachNhan.CUA_HANG);cach.setValue(vn.nhom.thuexe.model.ThongTinNhanXe.CachNhan.GIAO_TAN_NOI);
+        assertEquals("34 đường D, phường E, thành phố F",form.doc().diaChi());d.close();
     }
 }

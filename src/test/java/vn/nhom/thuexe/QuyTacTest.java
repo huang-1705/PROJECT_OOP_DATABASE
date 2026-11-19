@@ -39,4 +39,12 @@ class QuyTacTest {
         assertThrows(IllegalArgumentException.class,()->new XeMay(1,"EV","V","E",2022,"Đen",LoaiNangLuong.DIEN,TrangThaiXe.SAN_SANG,"Tay ga",100.0));
         assertThrows(IllegalArgumentException.class,()->new KhachHang(0,"A",LocalDate.now().plusDays(1),"0900000000",null,null,null,KhachHang.TrangThai.HOAT_DONG,null));
     }
+    @Test void thongTinNhanXePhaiHopVoiCachNhan() {
+        var d=new ThongTinNhanXe(ThongTinNhanXe.CachNhan.GIAO_TAN_NOI,null," 12 đường A ","Khách thử","0900000000",null);
+        assertEquals("12 đường A",d.diaChi());assertNull(d.maCuaHang());
+        assertThrows(IllegalArgumentException.class,()->new ThongTinNhanXe(ThongTinNhanXe.CachNhan.GIAO_TAN_NOI,null," ","Khách thử","0900000000",null));
+        assertThrows(IllegalArgumentException.class,()->new ThongTinNhanXe(ThongTinNhanXe.CachNhan.GIAO_TAN_NOI,1L,"Địa chỉ A","Khách thử","0900000000",null));
+        assertThrows(IllegalArgumentException.class,()->new ThongTinNhanXe(ThongTinNhanXe.CachNhan.CUA_HANG,null,null,"Khách thử","0900000000",null));
+        assertThrows(IllegalArgumentException.class,()->new ThongTinNhanXe(ThongTinNhanXe.CachNhan.GIAO_TAN_NOI,null,"Địa chỉ A","Khách thử"," ",null));
+    }
 }

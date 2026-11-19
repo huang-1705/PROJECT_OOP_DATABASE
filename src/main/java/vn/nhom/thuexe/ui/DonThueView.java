@@ -20,6 +20,7 @@ public final class DonThueView extends BorderPane {
         var bar=new FlowPane(10,10,Ui.nut("Nạp lại",this::nap),Ui.nut("Đồng ý điều khoản",()->Ui.thu(message,this::dongY)),
             Ui.nut("Hủy yêu cầu chờ duyệt",()->lyDo(false)));
         if(staff())bar.getChildren().addAll(Ui.nut("Cọc / phí muộn",()->Ui.thu(message,this::dieuKhoan)),Ui.nut("Xác nhận đơn",()->Ui.thu(message,this::xacNhan)),
+            Ui.nut("Duyệt địa chỉ giao xe",()->Ui.thu(message,this::duyetDiaChi)),
             Ui.nut("Từ chối",()->lyDo(true)),Ui.nut("Người lái tự lái",()->Ui.thu(message,this::nguoiLai)),Ui.nut("Địa điểm phục vụ",this::diaDiem));
         var top=new VBox(12,bar,message);top.setPadding(new Insets(20));setTop(top);
         var split=new SplitPane(list,detail);split.setDividerPositions(.42);setCenter(split);
@@ -31,7 +32,10 @@ public final class DonThueView extends BorderPane {
     private void hien(DonThue b) {
         if(b==null){detail.clear();return;}
         StringBuilder s=new StringBuilder("Đơn #"+b.ma()+" · "+Ui.trangThaiDon(b.trangThai())+"\nKhách: "+b.tenKhach()+"\n"+b.batDau()+" → "+b.ketThuc()+"\n"
-            +(b.hinhThuc().equals("WITH_DRIVER")?"Có tài xế":"Tự lái")+"\nNhận: "+b.noiNhan()+"\nTrả: "+b.noiTra()+"\n\n");
+            +(b.hinhThuc().equals("WITH_DRIVER")?"Có tài xế":"Tự lái")+"\nCách nhận: "+Ui.ten(b.nhanXe().cachNhan())+"\nNhận: "+b.noiNhan()
+            +"\nNgười nhận: "+b.nhanXe().nguoiNhan()+" · "+b.nhanXe().dienThoai()+"\nChỉ dẫn: "+Objects.toString(b.nhanXe().ghiChu(),"")
+            +(b.nhanXe().cachNhan()==ThongTinNhanXe.CachNhan.GIAO_TAN_NOI?"\nĐịa chỉ: "+(b.xacNhanDiaChi()==null?"chờ nhân viên kiểm tra":"đã xác nhận phục vụ được"):"")
+            +"\nTrả xe: liên hệ cửa hàng để hẹn nhân viên tới lấy.\n\n");
         for(var d:b.chiTiet())s.append(d.bienSo()).append(" · ").append(d.tenXe()).append("\n").append(d.soNgay()).append(" ngày × ").append(Ui.tien(d.donGia()))
             .append("\nTiền xe: ").append(Ui.tien(d.tienXe())).append("\nTài xế: ").append(d.tyLeTaiXe()).append("% = ").append(Ui.tien(d.tienTaiXe()))
             .append("\nGiảm trả sớm: ").append(d.tyLeTraSom()).append("% / nguyên ngày chưa dùng\nPhí muộn: ").append(Ui.tien(d.phiMuon())).append(" / giờ\n\n");
@@ -91,6 +95,12 @@ public final class DonThueView extends BorderPane {
             var loc=new DatThueService.DiaDiem(0,f.chu("Tên địa điểm"),f.chu("Địa chỉ"),f.chu("Điện thoại"),"HOAT_DONG");
             Ui.chay(body,m,()->{service.luuDiaDiem(phien,loc);return 0;},v->{d.close();message.setText("Đã lưu địa điểm.");});
         }));d.show();
+    }
+    private void duyetDiaChi() {
+        var b=chon();if(b.nhanXe().cachNhan()!=ThongTinNhanXe.CachNhan.GIAO_TAN_NOI)throw new IllegalArgumentException("Đơn này nhận tại cửa hàng");
+        var confirm=new Alert(Alert.AlertType.CONFIRMATION,"Đã tra cứu và xác nhận có thể giao/đón tại địa chỉ này?\n\n"+b.noiNhan()+"\nLiên hệ: "+b.nhanXe().nguoiNhan()+" · "+b.nhanXe().dienThoai(),ButtonType.OK,ButtonType.CANCEL);
+        confirm.initOwner(getScene().getWindow());confirm.setHeaderText("Kiểm tra địa chỉ đơn #"+b.ma());
+        if(confirm.showAndWait().orElse(ButtonType.CANCEL)==ButtonType.OK)Ui.chay(this,message,()->{service.xacNhanDiaChi(phien,b.ma(),b.phienBan());return 0;},v->nap());
     }
     private void nguoiLai() {
         var b=chon();if(!b.hinhThuc().equals("SELF_DRIVE"))throw new IllegalArgumentException("Chọn đơn tự lái");

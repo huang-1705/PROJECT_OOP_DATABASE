@@ -22,6 +22,21 @@ try {
         [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
         Sql-File $path
     }
+    $legacy = @'
+INSERT dbo.CUSTOMER(FullName,Phone) VALUES(N'Khách lịch sử',N'0900');
+DECLARE @customer BIGINT=SCOPE_IDENTITY();
+INSERT dbo.LOCATION(LocationName,DetailedAddress,LocationStatus) VALUES(N'Cửa hàng lịch sử',N'Địa chỉ lịch sử','HOAT_DONG');
+DECLARE @location BIGINT=SCOPE_IDENTITY();
+INSERT dbo.BOOKING(CustomerID,PickupLocationID,ReturnLocationID,PlannedStart,PlannedEnd,RentalMode,Note)
+VALUES(@customer,@location,@location,DATEADD(DAY,30,SYSDATETIME()),DATEADD(DAY,31,SYSDATETIME()),'SELF_DRIVE',N'CHECK_LEGACY_PICKUP');
+'@
+    $path = Join-Path $repo 'target/verify-legacy.sql'
+    [IO.File]::WriteAllText($path,$legacy,[Text.UTF8Encoding]::new($false))
+    Sql-File $path
+    $sql = [IO.File]::ReadAllText((Join-Path $repo 'database/14_dia_chi_nhan_xe.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
+    $path = Join-Path $repo 'target/verify-address.sql'
+    [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
+    Sql-File $path
     $bytes = New-Object byte[] 32
     [Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
     $secret = [Convert]::ToBase64String($bytes)+'!a7'

@@ -39,7 +39,8 @@ class JdbcNghiepVuTest {
     private String cccd(){return String.format("%012d",Math.floorMod(UUID.randomUUID().getMostSignificantBits(),999999999999L));}
     private DatThueService.GiaThue gia(boolean driver){return dat.timXe(tu,den,driver).stream().filter(x->x.duLieu().xe().getMaXe()==vehicle).findFirst().orElseThrow().gia();}
     private DonThue don(long id){return dat.donThue(nv).stream().filter(x->x.ma()==id).findFirst().orElseThrow();}
-    private long gui(boolean driver){return dat.gui(a,a.maHoSo(),List.of(gia(driver)),tu,den,driver,location,location,null);}
+    private ThongTinNhanXe nhanTaiCuaHang(){return new ThongTinNhanXe(ThongTinNhanXe.CachNhan.CUA_HANG,location,null,"Khách kiểm thử","0900000000",null);}
+    private long gui(boolean driver){return dat.gui(a,a.maHoSo(),List.of(gia(driver)),tu,den,driver,nhanTaiCuaHang(),null);}
     private void dieuKhoan(long id){var d=don(id);dat.deXuatDieuKhoan(nv,id,d.phienBan(),BigDecimal.valueOf(500000),BigDecimal.valueOf(50000));d=don(id);dat.dongYDieuKhoan(a,id,d.phienBan(),null);}
     @Test void quyenChuHoSoTrangThaiDangXuatVaDangKyKhongNangQuyen() {
         char[] sai="Mat-khau-sai".toCharArray();assertThrows(SecurityException.class,()->auth.dangNhap("a"+suffix,sai));
@@ -110,7 +111,7 @@ class JdbcNghiepVuTest {
         var g=new BieuGia(1,xe,LocalDateTime.now().minusSeconds(5),null);g.themMucGia(new BieuGia.MucGia(1,1,null,BigDecimal.valueOf(500000)));
         var id=new BieuGiaService().luuNhap(nv,g,null,true);var saved=new BieuGiaService().tatCa(nv,secondVehicle).getFirst();new BieuGiaService().congBo(nv,secondVehicle,id,saved.phienBan(),null);
         var price=dat.timXe(tu,den,false).stream().filter(x->x.duLieu().xe().getMaXe()==secondVehicle).findFirst().orElseThrow().gia();
-        long second=dat.gui(a,a.maHoSo(),List.of(price),tu,den,false,location,location,null);
+        long second=dat.gui(a,a.maHoSo(),List.of(price),tu,den,false,nhanTaiCuaHang(),null);
         var next=new NguoiLaiService.NguoiLai(don(second).chiTiet().getFirst().ma(),n.hoTen(),n.cccd(),n.soGiayPhep(),"B",n.hanGiayPhep(),true);
         assertThrows(IllegalStateException.class,()->new NguoiLaiService().xacMinh(nv,next));
     }
@@ -125,5 +126,22 @@ class JdbcNghiepVuTest {
             start.countDown();int count=0;for(var job:jobs)if(job.get(30,TimeUnit.SECONDS))count++;assertEquals(1,count);
         }finally{pool.shutdownNow();}
         assertEquals(original,don(booking).tong());
+    }
+    @Test void giaoTanNoiCanNhanVienDuyetDiaChiVaKhongBatChonNoiTra() {
+        var nhan=new ThongTinNhanXe(ThongTinNhanXe.CachNhan.GIAO_TAN_NOI,null,"12 đường Nguyễn Trãi, phường A, TP B","Người nhận thử","0900000000","Gọi trước khi tới");
+        long id=dat.gui(a,a.maHoSo(),List.of(gia(false)),tu,den,false,nhan,null);
+        var b=don(id);assertEquals(nhan.diaChi(),b.noiNhan());assertNull(b.xacNhanDiaChi());
+        long returns=doc(c->danhSach(c,"SELECT COUNT(*) FROM dbo.BOOKING WHERE BookingID=? AND ReturnLocationID IS NOT NULL",r->r.getLong(1),id).getFirst());assertEquals(0,returns);
+        dieuKhoan(id);assertThrows(IllegalStateException.class,()->dat.xacNhan(nv,id,don(id).phienBan(),Map.of()));
+        assertThrows(SecurityException.class,()->dat.xacNhanDiaChi(a,id,don(id).phienBan()));
+        dat.xacNhanDiaChi(nv,id,don(id).phienBan());assertNotNull(don(id).xacNhanDiaChi());
+        dat.xacNhan(nv,id,don(id).phienBan(),Map.of());assertEquals("DA_XAC_NHAN",don(id).trangThai());
+    }
+    @Test void diaChiCuaHangDuocChotVaDiTruGiuDonCu() {
+        long id=gui(false);var address=don(id).noiNhan();
+        dat.luuDiaDiem(nv,new DatThueService.DiaDiem(location,"CHECK-"+suffix,"Địa chỉ cửa hàng mới",null,"HOAT_DONG"));
+        assertEquals(address,don(id).noiNhan());assertThrows(IllegalArgumentException.class,()->dat.xacNhanDiaChi(nv,id,don(id).phienBan()));
+        var old=dat.donThue(nv).stream().filter(d->"CHECK_LEGACY_PICKUP".equals(d.ghiChu())).findFirst().orElseThrow();
+        assertEquals("Địa chỉ lịch sử",old.noiNhan());assertEquals("0900",old.nhanXe().dienThoai());assertEquals(ThongTinNhanXe.CachNhan.CUA_HANG,old.nhanXe().cachNhan());
     }
 }

@@ -69,18 +69,23 @@ public final class DatThueService {
         });
     }
     public long gui(PhienDangNhap p,long khach,List<GiaThue> daXem,LocalDateTime tu,LocalDateTime den,boolean driver,
-            long nhan,long tra,String ghiChu) {
+            ThongTinNhanXe nhan,String ghiChu) {
         int ngay=ChiTietHopDong.soNgayTinhTien(tu,den);
         if(daXem.isEmpty() || daXem.stream().map(GiaThue::maXe).distinct().count()!=daXem.size())
             throw new IllegalArgumentException("Chọn ít nhất một xe, không trùng xe");
         var note=KiemTra.tuyChon(ghiChu,"Ghi chú",1000);
+        Objects.requireNonNull(nhan,"Thiếu thông tin nhận xe");
         return ghi(c->{
             DangNhapService.chuHoSo(c,p,khach); var now=bayGio(c);
             if(tu.isBefore(now)) throw new IllegalArgumentException("Giờ nhận phải từ hiện tại trở đi");
             var k=new HoSoRepository().khachHang(c,khach);
             if(k.trangThai()!=KhachHang.TrangThai.HOAT_DONG) throw new IllegalStateException("Khách đã ngừng sử dụng");
-            for(long loc:new long[]{nhan,tra}) if(danhSach(c,"SELECT LocationID FROM dbo.LOCATION WHERE LocationID=? AND LocationStatus='HOAT_DONG'",r->r.getLong(1),loc).isEmpty())
-                throw new IllegalArgumentException("Địa điểm không còn phục vụ");
+            String diaChi=nhan.diaChi();
+            if(nhan.cachNhan()==ThongTinNhanXe.CachNhan.CUA_HANG) {
+                var cuaHang=danhSach(c,"SELECT DetailedAddress FROM dbo.LOCATION WHERE LocationID=? AND LocationStatus='HOAT_DONG'",r->r.getString(1),nhan.maCuaHang());
+                if(cuaHang.isEmpty()) throw new IllegalArgumentException("Cửa hàng không còn phục vụ");
+                diaChi=cuaHang.getFirst();
+            }
             for(var g:daXem) {
                 if(!baoGia(c,g.maXe(),ngay,driver,now).equals(g)) throw new IllegalStateException("Giá đã thay đổi. Em nạp lại và xem giá trước khi gửi.");
                 var status=danhSach(c,"SELECT VehicleStatus FROM dbo.VEHICLE WHERE VehicleID=?",r->r.getString(1),g.maXe());
@@ -88,9 +93,11 @@ public final class DatThueService {
                     throw new IllegalStateException("Xe không còn khả dụng. Em lọc lại danh sách.");
             }
             long id=danhSach(c,"""
-                INSERT dbo.BOOKING(CustomerID,CreatedByEmployeeID,PickupLocationID,ReturnLocationID,PlannedStart,PlannedEnd,RentalMode,Note)
-                OUTPUT INSERTED.BookingID VALUES(?,?,?,?,?,?,?,?)
-                """,r->r.getLong(1),khach,p.vaiTro()==PhienDangNhap.VaiTro.NHAN_VIEN?p.maHoSo():null,nhan,tra,tu,den,driver?"WITH_DRIVER":"SELF_DRIVE",note).getFirst();
+                INSERT dbo.BOOKING(CustomerID,CreatedByEmployeeID,PickupLocationID,PickupMethod,PickupAddressSnapshot,
+                    PickupContactName,PickupContactPhone,PickupNote,PlannedStart,PlannedEnd,RentalMode,Note)
+                OUTPUT INSERTED.BookingID VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+                """,r->r.getLong(1),khach,p.vaiTro()==PhienDangNhap.VaiTro.NHAN_VIEN?p.maHoSo():null,nhan.maCuaHang(),nhan.cachNhan().name(),diaChi,
+                nhan.nguoiNhan(),nhan.dienThoai(),nhan.ghiChu(),tu,den,driver?"WITH_DRIVER":"SELF_DRIVE",note).getFirst();
             for(var g:daXem) sua(c,"""
                 INSERT dbo.BOOKING_DETAIL(BookingID,VehicleID,TierID,PlannedBilledDays,DailyRateSnapshot,VehicleAmountSnapshot,
                     DriverSurchargePercentSnapshot,DriverAmountSnapshot,EarlyReturnRefundPercentSnapshot,LateHourlyFeeSnapshot)
@@ -129,6 +136,10 @@ public final class DatThueService {
             var now=bayGio(c);
             if(!b.batDau().isAfter(now)) throw new IllegalStateException("Đã quá giờ nhận dự kiến. Cần lập lại yêu cầu.");
             if(b.dongYDieuKhoan()==null) throw new IllegalStateException("Khách chưa đồng ý điều khoản cọc/phí muộn");
+            if(b.nhanXe().cachNhan()==ThongTinNhanXe.CachNhan.GIAO_TAN_NOI && b.xacNhanDiaChi()==null)
+                throw new IllegalStateException("Nhân viên cần tra địa chỉ và xác nhận giao tận nơi được trước khi chốt đơn");
+            if(b.nhanXe().cachNhan()==ThongTinNhanXe.CachNhan.CUA_HANG && danhSach(c,"SELECT LocationID FROM dbo.LOCATION WHERE LocationID=? AND LocationStatus='HOAT_DONG'",r->r.getLong(1),b.nhanXe().maCuaHang()).isEmpty())
+                throw new IllegalStateException("Cửa hàng nhận xe không còn phục vụ");
             var k=new HoSoRepository().khachHang(c,b.maKhach());
             if(k.cccd()==null || k.trangThai()!=KhachHang.TrangThai.HOAT_DONG) throw new IllegalStateException("Khách cần CCCD và hồ sơ hoạt động trước xác nhận");
             var drivers=new HoSoRepository().taiXe(c); var selected=new HashSet<Long>();
@@ -160,5 +171,10 @@ public final class DatThueService {
         return doc(c->{ DangNhapService.nhanVien(c,p); return kho.doc(c,null,null).stream()
             .filter(b->Set.of("DA_XAC_NHAN","DANG_THUE").contains(b.trangThai()))
             .filter(b->b.chiTiet().stream().anyMatch(d->Objects.equals(d.maTaiXe(),driver))).toList(); });
+    }
+    public void xacNhanDiaChi(PhienDangNhap p,long id,byte[] version) {
+        ghi(c->{DangNhapService.nhanVien(c,p);var b=lay(c,p,id,version);
+            if(b.nhanXe().cachNhan()!=ThongTinNhanXe.CachNhan.GIAO_TAN_NOI) throw new IllegalArgumentException("Đơn nhận tại cửa hàng không cần duyệt địa chỉ tận nơi");
+            sua(c,"UPDATE dbo.BOOKING SET PickupVerifiedAt=SYSDATETIME(),PickupVerifiedByEmployeeID=? WHERE BookingID=?",p.maHoSo(),id);return null;});
     }
 }

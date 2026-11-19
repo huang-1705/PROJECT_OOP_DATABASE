@@ -25,6 +25,7 @@ public final class Ui {
             case "SAN_SANG"->"Sẵn sàng"; case "BAO_TRI"->"Bảo trì"; case "NGUNG_PHUC_VU"->"Ngừng phục vụ";
             case "XANG"->"Xăng"; case "DIEN"->"Điện"; case "DANG_SOAN"->"Đang soạn"; case "DA_CONG_BO"->"Đã công bố";
             case "HOAT_DONG"->"Hoạt động"; case "NGUNG_SU_DUNG"->"Ngừng sử dụng"; case "DANG_LAM"->"Đang làm"; case "NGHI_VIEC"->"Nghỉ việc";
+            case "CUA_HANG"->"Tại cửa hàng";case "GIAO_TAN_NOI"->"Giao tận nơi";
             default->e.name();
         };
     }
@@ -86,6 +87,10 @@ public final class Ui {
             return them(name,b);
         }
         public String chu(String name) { return ((TextInputControl)fields.get(name)).getText(); }
+        public void hienTruong(String name,boolean show) {
+            var field=fields.get(name);field.setVisible(show);field.setManaged(show);
+            for(var n:getChildren())if(n instanceof Label l&&l.getLabelFor()==field){l.setVisible(show);l.setManaged(show);}
+        }
         public LocalDate ngay(String name) {
             var p=(DatePicker)fields.get(name);
             try { p.commitValue(); } catch(RuntimeException ex) { throw new IllegalArgumentException(name+" không hợp lệ"); }

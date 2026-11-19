@@ -106,7 +106,7 @@ public class DemoDanhSachXe {
             Label nhanHinhThuc = new Label("Hình thức thuê");
             nhanHinhThuc.setStyle("-fx-font-family:'Segoe UI';-fx-font-size:14px;-fx-font-weight:bold;");
             filters.addRow(3, nhanHinhThuc, hinhThuc, timXe);
-            Label diaDiemNote = new Label("Xe được trả tại địa chỉ nhận xe.");
+            Label diaDiemNote = new Label("Khi trả xe, liên hệ cửa hàng để hẹn nhân viên đến lấy.");
             diaDiemNote.getStyleClass().add("muted");
             ToggleGroup group = new ToggleGroup();
             HBox filtersType = new HBox(8);
@@ -282,13 +282,13 @@ public class DemoDanhSachXe {
                 confirm.setContentText("Khách hàng: " + name.trim() + "\nXe và báo giá:" + quotes + "\nTổng tiền xe dự kiến: "
                         + tien(total) + "\nThời gian: " + layNhan().format(DATE_TIME) + " đến "
                         + layTra().format(DATE_TIME) + " (" + days + " ngày tính tiền)\nHình thức: "
-                        + tenHinhThuc(hinhThuc.getValue()) + "\nĐịa chỉ nhận và trả xe: " + diaChiNhan.getText().trim()
+                        + tenHinhThuc(hinhThuc.getValue()) + "\nĐịa chỉ nhận xe: " + diaChiNhan.getText().trim()
                         + taiXeNote
                         + "\n\nBiểu giá là dữ liệu mẫu; chưa phát sinh thanh toán. Nhấn OK để ký tên và gửi yêu cầu.");
                 confirm.showAndWait().filter(b -> b == ButtonType.OK).ifPresent(b -> {
                     try {
                         HopDong contract = dichVu.guiYeuCau(1, new ArrayList<>(daChon), layNhan(), layTra(),
-                                hinhThuc.getValue(), diaChiNhan.getText().trim(), diaChiNhan.getText().trim(),
+                                hinhThuc.getValue(), diaChiNhan.getText().trim(), "Liên hệ cửa hàng để hẹn nhân viên lấy xe",
                                 BigDecimal.ZERO, 0, BigDecimal.ZERO, BigDecimal.ZERO, name.trim());
                         daChon.clear();
                         loc(loaiDangLoc);

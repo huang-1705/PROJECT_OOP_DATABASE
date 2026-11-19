@@ -4,18 +4,21 @@ import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.*;
 import vn.nhom.thuexe.model.DonThue;
+import vn.nhom.thuexe.model.ThongTinNhanXe;
 import static vn.nhom.thuexe.repository.Database.*;
 
 public final class DonThueRepository {
     public List<DonThue> doc(Connection c,Long customer,Long booking) throws SQLException {
         var list=danhSach(c,"""
-            SELECT b.*,k.FullName,n.LocationName Pickup,t.LocationName Dropoff
+            SELECT b.*,k.FullName
             FROM dbo.BOOKING b JOIN dbo.CUSTOMER k ON b.CustomerID=k.CustomerID
-            JOIN dbo.LOCATION n ON n.LocationID=b.PickupLocationID JOIN dbo.LOCATION t ON t.LocationID=b.ReturnLocationID
             WHERE (? IS NULL OR b.CustomerID=?) AND (? IS NULL OR b.BookingID=?) ORDER BY b.BookingID DESC
             """,r->new DonThue(r.getLong("BookingID"),r.getLong("CustomerID"),r.getString("FullName"),
                 r.getObject("PlannedStart",LocalDateTime.class),r.getObject("PlannedEnd",LocalDateTime.class),r.getString("RentalMode"),
-                r.getString("BookingStatus"),r.getBigDecimal("RequiredDeposit"),r.getString("Pickup"),r.getString("Dropoff"),
+                r.getString("BookingStatus"),r.getBigDecimal("RequiredDeposit"),r.getString("PickupAddressSnapshot"),
+                new ThongTinNhanXe(ThongTinNhanXe.CachNhan.valueOf(r.getString("PickupMethod")),r.getObject("PickupLocationID",Long.class),
+                    r.getString("PickupAddressSnapshot"),r.getString("PickupContactName"),r.getString("PickupContactPhone"),r.getString("PickupNote")),
+                r.getObject("PickupVerifiedAt",LocalDateTime.class),
                 r.getObject("TermsSetAt",LocalDateTime.class),r.getObject("TermsAcceptedAt",LocalDateTime.class),r.getString("Note"),
                 r.getString("RejectCancelReason"),r.getBytes("Version"),List.of()),customer,customer,booking,booking);
         var result=new ArrayList<DonThue>();
@@ -28,7 +31,7 @@ public final class DonThueRepository {
                     r.getBigDecimal("VehicleAmountSnapshot"),r.getBigDecimal("DriverSurchargePercentSnapshot"),
                     r.getBigDecimal("DriverAmountSnapshot"),r.getBigDecimal("EarlyReturnRefundPercentSnapshot"),r.getBigDecimal("LateHourlyFeeSnapshot"),
                     r.getObject("DriverID",Long.class),r.getString("DetailStatus")),b.ma());
-            result.add(new DonThue(b.ma(),b.maKhach(),b.tenKhach(),b.batDau(),b.ketThuc(),b.hinhThuc(),b.trangThai(),b.coc(),b.noiNhan(),b.noiTra(),
+            result.add(new DonThue(b.ma(),b.maKhach(),b.tenKhach(),b.batDau(),b.ketThuc(),b.hinhThuc(),b.trangThai(),b.coc(),b.noiNhan(),b.nhanXe(),b.xacNhanDiaChi(),
                 b.lapDieuKhoan(),b.dongYDieuKhoan(),b.ghiChu(),b.lyDo(),b.phienBan(),details));
         }
         return List.copyOf(result);

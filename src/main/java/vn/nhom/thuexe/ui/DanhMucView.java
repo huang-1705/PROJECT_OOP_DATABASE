@@ -95,19 +95,23 @@ public final class DanhMucView extends BorderPane {
         if(chon.isEmpty()) throw new IllegalArgumentException("Chọn ít nhất một xe");
         if(!Objects.equals(daTimTu,thoiGian("Ngày nhận","Giờ nhận (HH:mm)")) || !Objects.equals(daTimDen,thoiGian("Ngày trả","Giờ trả (HH:mm)")) || daTimTaiXe!=coTaiXe.isSelected())
             throw new IllegalArgumentException("Thời gian/hình thức đã thay đổi. Bấm Tìm / nạp lại để xem giá mới.");
-        Ui.chay(this,message,()->new Object[]{service.diaDiem(),p.vaiTro()==PhienDangNhap.VaiTro.NHAN_VIEN?new HoSoService().khachHang(p):List.of()},arr->{
+        Ui.chay(this,message,()->new Object[]{service.diaDiem(),p.vaiTro()==PhienDangNhap.VaiTro.NHAN_VIEN?new HoSoService().khachHang(p):List.of(new HoSoService().khachHang(p,p.maHoSo()))},arr->{
             @SuppressWarnings("unchecked") var locs=(List<DatThueService.DiaDiem>)arr[0];
             @SuppressWarnings("unchecked") var khach=(List<KhachHang>)arr[1];
-            var form=new Ui.Form(); var nhan=form.chon("Nơi nhận",locs,locs.isEmpty()?null:locs.getFirst());var tra=form.chon("Nơi trả",locs,locs.isEmpty()?null:locs.getFirst());
+            var form=new Ui.Form();
             ComboBox<KhachHang> customer=p.vaiTro()==PhienDangNhap.VaiTro.NHAN_VIEN?form.chon("Lập hộ khách",khach,null):null;
-            form.chu("Ghi chú","");var msg=Ui.nhan("Giá thuê: "+gio.getText()+". Chưa giữ lịch; cọc/phí muộn cần đồng ý trước xác nhận.");
-            var body=new VBox(12,form,msg);var d=Ui.hopThoai(getScene().getWindow(),"Gửi yêu cầu thuê",body);
+            var contact=customer==null?khach.getFirst():null;
+            var nhan=new NhanXeForm(locs,contact==null?"":contact.hoTen(),contact==null?"":contact.dienThoai());
+            if(customer!=null)customer.valueProperty().addListener((o,a,b)->{if(b!=null)nhan.lienHe(b.hoTen(),b.dienThoai());});
+            form.chu("Ghi chú đơn thuê","");var msg=Ui.nhan("Giao tận nơi cần nhân viên tra địa chỉ và xác nhận phục vụ được. Khi trả xe, liên hệ cửa hàng để hẹn nhân viên đến lấy; chưa cần báo địa điểm trả khi đặt.");
+            var body=new VBox(8,form,nhan,Ui.nhan("Tiền thuê: "+gio.getText()+". Chưa giữ lịch; cọc/phí muộn cần đồng ý trước xác nhận."),msg);var d=Ui.hopThoai(getScene().getWindow(),customer==null?"Gửi yêu cầu thuê":"Lập đơn hộ khách",Ui.cuon(body));
+            d.getDialogPane().setPrefHeight(720);
             var gia=chon.values().stream().map(DatThueService.XeHienThi::gia).toList();
             body.getChildren().add(Ui.nut("Gửi yêu cầu",()->Ui.thu(msg,()->{
-                if(nhan.getValue()==null||tra.getValue()==null || customer!=null&&customer.getValue()==null) throw new IllegalArgumentException("Chọn đủ địa điểm và khách hàng");
+                if(customer!=null&&customer.getValue()==null) throw new IllegalArgumentException("Chọn khách hàng cần lập hộ");
                 long k=customer==null?p.maHoSo():customer.getValue().ma();
-                var note=form.chu("Ghi chú");long n=nhan.getValue().ma(),t=tra.getValue().ma();
-                Ui.chay(body,msg,()->service.gui(p,k,gia,daTimTu,daTimDen,daTimTaiXe,n,t,note),id->{d.close();chon.clear();capNhatGio();hien();message.setText("Đã gửi đơn #"+id+". Xem tiến độ trong tab Đơn thuê.");});
+                var note=form.chu("Ghi chú đơn thuê");var thongTin=nhan.doc();
+                Ui.chay(body,msg,()->service.gui(p,k,gia,daTimTu,daTimDen,daTimTaiXe,thongTin,note),id->{d.close();chon.clear();capNhatGio();hien();message.setText("Đã gửi đơn #"+id+". Xem tiến độ trong tab Đơn thuê.");});
             })));d.show();
         });
     }
