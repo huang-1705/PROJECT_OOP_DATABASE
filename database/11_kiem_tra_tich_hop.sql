@@ -10,6 +10,8 @@ UNION ALL SELECT 'ACCOUNT',COUNT(*) FROM dbo.ACCOUNT
 UNION ALL SELECT 'BOOKING',COUNT(*) FROM dbo.BOOKING;
 
 SELECT a.AccountID,a.Username,a.CustomerID,a.EmployeeID,a.AccountStatus FROM dbo.ACCOUNT a;
+SELECT BookingID,PickupMethod,PickupAddressSnapshot,PickupContactName,PickupContactPhone,PickupVerifiedAt,PickupVerifiedByEmployeeID
+FROM dbo.BOOKING;
 SELECT CustomerID,FullName,Phone,CustomerStatus FROM dbo.CUSTOMER;
 SELECT e.EmployeeID,e.FullName,e.EmployeeStatus,d.LicenseNumber,d.LicenseExpiryDate
 FROM dbo.EMPLOYEE e JOIN dbo.DRIVER d ON e.EmployeeID=d.EmployeeID;
