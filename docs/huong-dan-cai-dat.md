@@ -9,7 +9,7 @@
 | JDK | Temurin JDK 21, ưu tiên bản cập nhật cùng nhánh | java -version: 21.0.12.1 |
 | Maven | 3.9.11 qua Wrapper | Được cấu hình trong dự án, không cần Maven toàn máy |
 | JDBC | 13.4.0.jre11 | Maven tải theo pom.xml; jre11 dùng cho Java 11 trở lên |
-| JavaFX | 21.0.13 | Maven tải theo nền tảng; chưa có giao diện để chạy |
+| JavaFX | 21.0.13 | Maven tải theo nền tảng; giao diện dựng bằng Java, CSS dùng chung |
 | Git | Git 2.x | 2.52.0.windows.1 |
 | SQL Server | Máy Hoàng, instance mặc định | 17.0.1145.4 Enterprise Developer 64 bit |
 | SSMS | Tùy chọn trên Windows | 22.9.0 |
@@ -105,7 +105,15 @@ Phải đúng database và tài khoản. Không thử tạo bảng trong master.
 
 Windows: `.\mvnw.cmd clean verify`. Mac: `./mvnw clean verify`.
 
-Dự án hiện chưa có mã Java, lớp chạy hoặc script SQL. Build thành công chỉ xác nhận cấu hình Maven, không chứng minh ứng dụng hoặc kết nối database đã hoạt động. Phần JDBC sẽ viết sau; chưa chạy DatabaseCheck hay exec:java.
+Chạy `MainApp.java` bằng Run File hoặc Run Project trong NetBeans (Java 21). Terminal có thể dùng `.\mvnw.cmd javafx:run`. `DemoDanhSachXe` là demo bộ nhớ cũ; `DemoXeDatabase` là demo chỉ đọc. Ứng dụng tích hợp hiện tại là `vn.nhom.thuexe.MainApp`.
+
+MainApp dùng `config/database.app.properties`, sao chép từ `config/database.app.example.properties` rồi điền SQL Login được cấp role `thuexe_app`. Demo chỉ đọc tiếp tục dùng `config/database.properties` và `Hoang_demo_read`. Hai file mật khẩu không đưa lên Git. Có thể chỉ định đường dẫn khác bằng `-Dapp.db.config=...` khi chạy Java.
+
+Database đã có năm bảng xe/giá: chạy một lần các file `08_ho_so_tai_khoan.sql`, `09_quan_ly_xe_gia.sql`, `10_dat_thue.sql`, rồi quản trị viên cấp SQL Login và chạy `12_quyen_ung_dung.sql` với biến SQLCMD `AppLogin`. Database mới: chạy `01_xe.sql`, `03_bieu_gia.sql`, các file 08–10 và 12; dữ liệu mẫu xe 07 và giá 13 là tùy chọn, chỉ chạy đúng một lần khi bảng tương ứng còn trống. Không chạy migration 06 trên cấu trúc giá ngày mới. Dùng file 02, 04, 11 để xem dữ liệu và ràng buộc; file 11 không xuất mật khẩu/hash.
+
+Nhân viên đầu tiên: trên máy chủ đã có quyền Windows SQL Server, Run File `tools/TaoNhanVienNoiBo.java`, tự nhập mật khẩu, họ tên và điện thoại. Công cụ tạo EMPLOYEE → OFFICE_EMPLOYEE → ACCOUNT trong một transaction; không lưu mật khẩu rõ và không dùng form đăng ký khách để cấp quyền nhân viên. Mở MainApp, đăng nhập nhân viên, thêm địa điểm cửa hàng hỗ trợ trong tab Đơn thuê trước khi thử đặt xe.
+
+`.\mvnw.cmd test` chạy kiểm tra quy tắc Java, không tự sửa database. Kiểm thử JDBC đầy đủ trên Windows: `./database/tests/chay_kiem_tra.ps1`; thêm `-GiaoDien` để kiểm tra thao tác JavaFX và xuất ảnh vào target. Script cần sqlcmd/quyền Windows tạo database thử, chỉ dùng tên `QUAN_LY_THUE_XE_VERIFY_HOANG`, từ chối nếu tên đã tồn tại và tự dọn sau kiểm thử. Nó không chạy seed lặp vào database đồ án. Build thành công và kiểm thử database là hai kết quả riêng.
 
 ## 9 Lỗi thường gặp
 
@@ -125,7 +133,7 @@ Dự án hiện chưa có mã Java, lớp chạy hoặc script SQL. Build thành
 
 ## 10 Chuyển sang phát triển chức năng
 
-Đọc quy-tac-nghiep-vu.md và phan-cong.md, chốt ERD/sơ đồ lớp với nhóm trước khi tạo bảng. Tạo branch theo workflow, làm nhiệm vụ được giao và mở PR. JavaFX dependency đã có nhưng chưa có MainApp/FXML; chưa có chức năng ứng dụng hay lệnh javafx:run. JDBC hoạt động không có nghĩa OOP và database đã thiết kế đúng.
+MainApp đã có danh mục/lọc lịch, xe/biểu giá, hồ sơ/đăng nhập và gửi/duyệt đơn lưu SQL Server. Giao/nhận, chuyển sang tự lái giữa chuyến, thu/hoàn tiền và quyết toán vẫn thuộc luồng tiếp theo; không đổi trạng thái SQL bằng tay để giả lập hoàn tất. Nhóm cần dùng phiên `PhienDangNhap` và dữ liệu JDBC này khi tích hợp, tránh chạy song song kho RAM cũ như một nguồn lịch khác.
 
 ## Nguồn chính thức
 
