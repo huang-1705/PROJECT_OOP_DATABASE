@@ -29,6 +29,7 @@ Khách không tự xác nhận booking, đổi giá, phân công tài xế hoặ
 4. Hồ sơ khách có thể tồn tại không có tài khoản khi nhân viên lập hộ. DRIVER chưa cần tài khoản riêng. Một người làm nhân viên vẫn có thể có hồ sơ khách khi thuê xe.
 5. Khách chỉ truy cập dữ liệu thuộc mình. Tài khoản bị khóa không được tiếp tục thực hiện nghiệp vụ; khách đăng ký không tự cấp quyền nhân viên. Tài khoản nhân viên được khởi tạo nội bộ, chưa có OTP/khôi phục mật khẩu trực tuyến.
 6. Tailscale cấp kết nối mạng; SQL Login cấp quyền database; ACCOUNT xác định người sử dụng ứng dụng. Chúng không thay thế nhau. Mô hình JDBC trực tiếp hiện phục vụ nhóm học/demo nội bộ; quyền SQL rộng có thể vượt giới hạn giao diện, chưa coi đây là hệ thống phát hành cho khách thật.
+7. Bản triển khai dùng PBKDF2WithHmacSHA256 của JDK, 600.000 vòng, salt ngẫu nhiên 16 byte và kết quả 32 byte. PasswordHash lưu cả định dạng, số vòng, salt và hash; không lưu mật khẩu rõ. Mật khẩu đăng ký dài 8–128 ký tự. Trạng thái tài khoản/hồ sơ được kiểm tra lại khi thao tác; đăng xuất vô hiệu phiên cũ.
 
 ## NV03 Đơn vị và dữ liệu lịch sử
 
@@ -73,6 +74,8 @@ Kiểm tra riêng từng xe, từng tài xế và người lái tự lái khi c�
 Xe thực tế chưa trả quá hạn không được giao lượt mới dù giờ dự kiến đã hết; nhân viên phải xử lý ảnh hưởng lượt sau. Khi tài xế còn thực hiện chuyến chưa kết thúc cũng không phân công bàn giao chuyến khác trùng thực tế. Không tự dời lịch khách khác hoặc coi giờ dự kiến là bằng chứng đã nhận lại xe.
 
 ## NV08 Gửi, xác nhận và từ chối
+
+Sau gửi, nhân viên lập điều khoản tiền cọc và phí muộn mỗi giờ/xe. Khách xem và đồng ý trước xác nhận; lập hộ tại quầy cho phép nhân viên ghi nhận sự đồng ý kèm căn cứ. Lưu thời điểm lập, thời điểm đồng ý, tài khoản ghi nhận và ghi chú. Sửa hai khoản này khi còn chờ duyệt phải xóa xác nhận đồng ý cũ và yêu cầu đồng ý lại. Cọc là khoản trả trước, không cộng thêm vào tổng tiền thuê. Lập/đồng ý điều khoản chưa giữ lịch.
 
 Luồng chung: lập nháp → chọn xe/thời gian/địa điểm/hình thức → xem báo giá → gửi CHO_DUYET → nhân viên kiểm tra → xác nhận hoặc từ chối có lý do. Nhân viên lập hộ cũng qua các điều kiện gửi và xác nhận, không bỏ kiểm tra.
 
