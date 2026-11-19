@@ -12,8 +12,16 @@ public final class KetNoiDatabase {
     private KetNoiDatabase() { }
 
     public static Connection mo() throws IOException, SQLException {
+        return mo(System.getProperty("db.config", "config/database.properties"));
+    }
+
+    public static Connection moUngDung() throws IOException, SQLException {
+        return mo(System.getProperty("app.db.config", "config/database.app.properties"));
+    }
+
+    private static Connection mo(String file) throws IOException, SQLException {
         Properties config = new Properties();
-        Path path = Path.of(System.getProperty("db.config", "config/database.properties"));
+        Path path = Path.of(file);
         try (var input = Files.newBufferedReader(path)) {
             config.load(input);
         }
