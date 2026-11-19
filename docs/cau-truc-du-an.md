@@ -59,6 +59,14 @@ ACCOUNT xác định người sử dụng ứng dụng, SQL Login cấp quyền 
 
 Ví dụ Duy đứng trên nhánh feature/duy-dat-nhieu-xe vẫn viết vào src/main/java và src/main/resources. Chữ main trong đường dẫn không yêu cầu Duy chuyển sang nhánh Git main. Nhánh thay đổi PHIÊN BẢN file, không phải một thư mục tên feature bên trong dự án.
 
+### Đọc danh sách xe bằng JDBC
+
+Chạy `vn.nhom.thuexe.tools.DemoXeDatabase` để đọc xe thật từ SQL Server. Điền `db.url`, `db.user`, `db.password` trong `config/database.properties` theo file mẫu; cấu hình cục bộ không đưa lên Git. Mở project từ thư mục có `pom.xml` để đường dẫn cấu hình và tài nguyên được tìm đúng.
+
+`XeRepository.docTatCa()` đọc VEHICLE cùng CAR/MOTORBIKE và tạo đối tượng OTo/XeMay. Xe thiếu loại con hoặc thuộc cả hai loại làm thao tác đọc báo lỗi, không bị bỏ qua âm thầm. Kết nối, statement và kết quả được đóng sau khi đọc. Giao diện nạp dữ liệu nền, có nút nạp lại, phân biệt lỗi đọc với bảng rỗng. Dữ liệu cập nhật từ SSMS xuất hiện sau khi nạp lại.
+
+`database/07_du_lieu_xe_mau.sql` thêm ba xe mẫu khi bảng xe rỗng, ghi cha/con trong cùng transaction; không chạy lại trên bảng đã có xe. `database/02_kiem_tra_xe.sql` dùng để kiểm tra dữ liệu và ràng buộc. Demo JDBC chỉ xem/lọc xe; demo đặt thuê của Duy vẫn là dữ liệu RAM và giá mẫu.
+
 ## 2 Thư mục gốc của dự án nằm ở đâu
 
 Máy Hoàng đang dùng E:\Hoctap\Doan\quan-ly-thue-xe. Sau clone, máy các bạn thường có thư mục PROJECT_OOP_DATABASE. Tên khác nhau vẫn được; thư mục gốc là nơi chứa pom.xml, README.md và mvnw. Mở chính thư mục đó bằng IDE, chạy lệnh Maven tại đó; không mở riêng thư mục java/ rồi tạo project khác.

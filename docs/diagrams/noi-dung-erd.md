@@ -2,7 +2,7 @@
 
 ![ERD](erd.png)
 
-Ảnh trên được xuất từ trang ERD_V2 trong file quan-ly-thue-xe-ERD.drawio.svg, theo giá ngày và chính sách tài xế mới. Trang Page-1 trong file nguồn giữ bản cũ để đối chiếu. Java và SQL cần cập nhật riêng theo các thay đổi thiết kế.
+Ảnh trên được xuất từ trang ERD_V2 trong file quan-ly-thue-xe-ERD.drawio.svg, theo giá ngày và chính sách tài xế mới. Trang Page-1 giữ bản cũ. Ảnh chưa thể hiện thay đổi địa chỉ nhận xe của migration 14; bảng thuộc tính/quan hệ bên dưới và mo-ta-thiet-ke-du-lieu.md đã cập nhật thiết kế nhận tại cửa hàng hoặc giao tận nơi, bỏ nơi trả dự kiến bắt buộc.
 
 Hệ thống cho thuê ô tô và xe máy, tự lái hoặc có tài xế. Khách hàng gửi yêu cầu; nhân viên kiểm tra, xác nhận, giao/trả xe và ghi nhận tiền. Hướng tới khách du lịch thuê qua đêm/nhiều ngày; một ngày thuê là 24 giờ. Một booking có thể thuê nhiều xe. Chưa có chức năng admin.
 
@@ -23,7 +23,7 @@ ERD có **17 thực thể**, **24 quan hệ hình thoi** và **2 chuyên biệt 
 | LOCATION | LocationID | LocationName, DetailedAddress, ContactPhone, LocationStatus |
 | PRICE_SCHEDULE | ScheduleID | EffectiveFrom, EffectiveTo, ScheduleStatus, MaxLongRentalDiscountPercent, EarlyReturnRefundPercent, DriverSurchargePercent |
 | PRICE_TIER | TierID | MinDays, MaxDays, DailyRate |
-| BOOKING | BookingID | CreatedAt, SubmittedAt, PlannedStart, PlannedEnd, RentalMode, BookingStatus, ConfirmedAt, RequiredDeposit, Note, RejectCancelReason |
+| BOOKING | BookingID | CreatedAt, SubmittedAt, PlannedStart, PlannedEnd, RentalMode, BookingStatus, ConfirmedAt, RequiredDeposit, PickupMethod, PickupAddressSnapshot, PickupContactName, PickupContactPhone, PickupNote, PickupVerifiedAt, TermsSetAt, TermsAcceptedAt, TermsAcceptanceNote, Note, RejectCancelReason |
 | BOOKING_DETAIL | DetailID | PlannedBilledDays, DailyRateSnapshot, VehicleAmountSnapshot, DriverSurchargePercentSnapshot, DriverAmountSnapshot, LateHourlyFeeSnapshot, EarlyReturnRefundPercentSnapshot, UnusedWholeDays, EarlyReturnReductionAmount, SelfDriveStartedAt, ModeChangeApprovedAt, ModeChangeReason, ModeChangeOdometer, ModeChangeVehicleCondition, DriverModeReductionAmount, DetailStatus, Note |
 | SELF_DRIVE_RECIPIENT | RecipientID | FullName, IdentityNumber, LicenseNumber, LicenseClass, LicenseExpiryDate, VerifiedAt |
 | HANDOVER_RECORD | RecordID | RecordType, ActualTime, AddressSnapshot, RepresentativeName, Odometer, VehicleCondition, Note |
@@ -49,10 +49,10 @@ EMPLOYEE chia thành DRIVER hoặc OFFICE_EMPLOYEE. VEHICLE chia thành CAR ho�
 | 11 | CO_BIEU_GIA | VEHICLE – PRICE_SCHEDULE |
 | 12 | CO_MUC_GIA | PRICE_SCHEDULE – PRICE_TIER |
 | 13 | MUC_DA_CHON | PRICE_TIER – BOOKING_DETAIL |
-| 14 | DIEM_NHAN_DU_KIEN | LOCATION – BOOKING |
-| 15 | DIEM_TRA_DU_KIEN | LOCATION – BOOKING |
+| 14 | NHAN_TAI_CUA_HANG | LOCATION – BOOKING; booking có 0..1 LOCATION, bắt buộc một khi CUA_HANG |
+| 15 | DUYET_DIA_CHI_NHAN | OFFICE_EMPLOYEE – BOOKING; booking có 0..1 người duyệt, bắt buộc khi GIAO_TAN_NOI đã xác nhận |
 | 16 | CO_BIEN_BAN | BOOKING_DETAIL – HANDOVER_RECORD |
-| 17 | DIA_DIEM_THUC_TE | LOCATION – HANDOVER_RECORD |
+| 17 | DIA_DIEM_THUC_TE | LOCATION – HANDOVER_RECORD; biên bản có 0..1 LOCATION, địa chỉ thực tế luôn được lưu |
 | 18 | LAP_BIEN_BAN | OFFICE_EMPLOYEE – HANDOVER_RECORD |
 | 19 | CO_PHU_PHI | BOOKING_DETAIL – SURCHARGE |
 | 20 | GHI_PHU_PHI | OFFICE_EMPLOYEE – SURCHARGE |
@@ -67,7 +67,7 @@ Min–max đọc trên ảnh: (0,1) là có thể thiếu và tối đa một; (
 
 - ACCOUNT thuộc đúng một CUSTOMER hoặc OFFICE_EMPLOYEE theo điều kiện XOR; vai trò suy ra từ loại hồ sơ sở hữu, không lưu Role riêng; mỗi hồ sơ tối đa một tài khoản. DRIVER không mặc định có tài khoản. SQL Login khác tài khoản ứng dụng.
 - Khách bắt buộc họ tên, điện thoại. CCCD có thể thiếu khi lập nhưng phải đủ trước xác nhận; không trùng khi cung cấp. Điện thoại không mặc định duy nhất.
-- Một booking dùng chung thời gian, hình thức thuê và địa điểm dự kiến; mỗi chi tiết là một xe, không lặp xe trong booking. Người nhận tự lái có nhân viên và thời điểm kiểm tra trước giao.
+- Một booking dùng chung thời gian, hình thức thuê và thông tin nhận xe; mỗi chi tiết là một xe, không lặp xe. Nhận tại cửa hàng dùng LOCATION; giao tận nơi nhập địa chỉ và cần nhân viên tra cứu/xác nhận. Khi trả, khách báo cửa hàng để hẹn nhân viên lấy xe, không bắt nhập nơi trả khi đặt. Người nhận tự lái vẫn cần kiểm tra giấy phép trước giao.
 - Lịch dùng khoảng [bắt đầu,kết thúc), đệm 0. Nháp/chờ duyệt chưa giữ lịch; xác nhận toàn bộ trong transaction, không xác nhận dở nếu có xe/tài xế bận. Xe chưa trả quá hạn không được giao lượt sau.
 - Biểu giá thuộc từng xe, các phiên bản công bố không chồng hiệu lực. Mức ngày bao phủ từ 1 đến vô hạn, không khuyết/chồng; đơn giá ngày dương, không tăng và tổng tiền không giảm qua mốc. Giới hạn ưu đãi dài ngày so với mức chứa 1 ngày được cấu hình tại biểu giá.
 - Số ngày tính tiền = ceil(thời lượng dự kiến / 24 giờ), tối thiểu 1; 25 giờ tính 2 ngày, nhưng lịch vẫn giữ đúng giờ đặt. Mức đạt được áp cho toàn bộ số ngày. Lưu ngày tính tiền, giá ngày và tỷ lệ giảm trả sớm tại chi tiết; đổi cấu hình không sửa đơn cũ.

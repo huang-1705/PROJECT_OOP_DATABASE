@@ -9,24 +9,24 @@ import java.util.Comparator;
 import vn.nhom.thuexe.model.enums.TrangThaiBieuGia;
 
 public final class BieuGia {
-    public record MucGia(long maMucGia, int gioToiThieu, Integer gioToiDa, BigDecimal donGiaGio) {
+    public record MucGia(long maMucGia, int ngayToiThieu, Integer ngayToiDa, BigDecimal donGiaNgay) {
         public MucGia {
             if (maMucGia <= 0) throw new IllegalArgumentException("Mã mức giá phải dương");
-            if (gioToiThieu < 1 || (gioToiDa != null && gioToiDa < gioToiThieu))
-                throw new IllegalArgumentException("Khoảng giờ không hợp lệ");
-            Objects.requireNonNull(donGiaGio, "Thiếu đơn giá giờ");
-            if (donGiaGio.signum() <= 0) throw new IllegalArgumentException("Đơn giá giờ phải dương");
+            if (ngayToiThieu < 1 || (ngayToiDa != null && ngayToiDa < ngayToiThieu))
+                throw new IllegalArgumentException("Khoảng ngày không hợp lệ");
+            Objects.requireNonNull(donGiaNgay, "Thiếu đơn giá ngày");
+            if (donGiaNgay.signum() <= 0) throw new IllegalArgumentException("Đơn giá ngày phải dương");
         }
 
         public long getMaMucGia() { return maMucGia; }
-        public int getGioToiThieu() { return gioToiThieu; }
-        public Integer getGioToiDa() { return gioToiDa; }
-        public BigDecimal getDonGiaGio() { return donGiaGio; }
-        public int gioTu() { return gioToiThieu; }
-        public Integer gioDen() { return gioToiDa; }
-        public boolean apDungCho(int soGio) { return apDung(soGio); }
-        public boolean apDung(int soGio) {
-            return soGio >= gioToiThieu && (gioToiDa == null || soGio <= gioToiDa);
+        public int getNgayToiThieu() { return ngayToiThieu; }
+        public Integer getNgayToiDa() { return ngayToiDa; }
+        public BigDecimal getDonGiaNgay() { return donGiaNgay; }
+        public int ngayTu() { return ngayToiThieu; }
+        public Integer ngayDen() { return ngayToiDa; }
+        public boolean apDungCho(int soNgay) { return apDung(soNgay); }
+        public boolean apDung(int soNgay) {
+            return soNgay >= ngayToiThieu && (ngayToiDa == null || soNgay <= ngayToiDa);
         }
     }
 
@@ -36,8 +36,20 @@ public final class BieuGia {
     private final LocalDateTime hieuLucDen;
     private final List<MucGia> cacMucGia = new ArrayList<>();
     private TrangThaiBieuGia trangThai = TrangThaiBieuGia.DANG_SOAN;
+    private final BigDecimal gioiHanUuDai;
+    private final BigDecimal tyLeGiamTraSom;
+    private final BigDecimal phuThuTaiXe;
 
     public BieuGia(long maBieuGia, Xe xe, LocalDateTime hieuLucTu, LocalDateTime hieuLucDen) {
+        this(maBieuGia,xe,hieuLucTu,hieuLucDen,new BigDecimal("99"),BigDecimal.ZERO,new BigDecimal("20"));
+    }
+
+    public BieuGia(long maBieuGia, Xe xe, LocalDateTime hieuLucTu, LocalDateTime hieuLucDen,
+            BigDecimal gioiHanUuDai, BigDecimal tyLeGiamTraSom, BigDecimal phuThuTaiXe) {
+        this.gioiHanUuDai=vn.nhom.thuexe.service.KiemTra.phanTram(gioiHanUuDai,"Giới hạn ưu đãi");
+        if(gioiHanUuDai.compareTo(BigDecimal.valueOf(100))>=0) throw new IllegalArgumentException("Giới hạn ưu đãi phải nhỏ hơn 100%");
+        this.tyLeGiamTraSom=vn.nhom.thuexe.service.KiemTra.phanTram(tyLeGiamTraSom,"Tỷ lệ giảm trả sớm");
+        this.phuThuTaiXe=vn.nhom.thuexe.service.KiemTra.phanTram(phuThuTaiXe,"Phụ thu tài xế");
         if (maBieuGia <= 0) {
             throw new IllegalArgumentException("Mã biểu giá phải dương");
         }
@@ -56,6 +68,9 @@ public final class BieuGia {
     public LocalDateTime getHieuLucDen() { return hieuLucDen; }
     public List<MucGia> getCacMucGia() { return List.copyOf(cacMucGia); }
     public TrangThaiBieuGia getTrangThai() { return trangThai; }
+    public BigDecimal getGioiHanUuDai() { return gioiHanUuDai; }
+    public BigDecimal getTyLeGiamTraSom() { return tyLeGiamTraSom; }
+    public BigDecimal getPhuThuTaiXe() { return phuThuTaiXe; }
 
     public boolean coHieuLucTai(LocalDateTime thoiDiem) {
         Objects.requireNonNull(thoiDiem, "Thiếu thời điểm kiểm tra");
@@ -64,14 +79,14 @@ public final class BieuGia {
                 && (hieuLucDen == null || thoiDiem.isBefore(hieuLucDen));
     }
 
-    public MucGia timMucGia(int soGio, LocalDateTime thoiDiemGuiYeuCau) {
-        if (soGio < 1) {
-            throw new IllegalArgumentException("Số giờ tính tiền phải từ 1 trở lên");
+    public MucGia timMucGia(int soNgay, LocalDateTime thoiDiemGuiYeuCau) {
+        if (soNgay < 1) {
+            throw new IllegalArgumentException("Số ngày tính tiền phải từ 1 trở lên");
         }
         if (!coHieuLucTai(thoiDiemGuiYeuCau)) {
             throw new IllegalStateException("Biểu giá chưa công bố hoặc ngoài thời gian hiệu lực");
         }
-        return cacMucGia.stream().filter(m -> m.apDungCho(soGio)).findFirst()
+        return cacMucGia.stream().filter(m -> m.apDungCho(soNgay)).findFirst()
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy mức giá phù hợp"));
     }
 
@@ -80,26 +95,33 @@ public final class BieuGia {
             throw new IllegalStateException("Biểu giá đã công bố");
         }
         var cacMuc = cacMucGia.stream()
-                .sorted(Comparator.comparingInt(MucGia::getGioToiThieu)).toList();
-        if (cacMuc.isEmpty() || cacMuc.getFirst().getGioToiThieu() != 1
-                || cacMuc.getLast().getGioToiDa() != null) {
-            throw new IllegalStateException("Mức giá phải bao phủ từ 1 giờ đến không giới hạn");
+                .sorted(Comparator.comparingInt(MucGia::getNgayToiThieu)).toList();
+        if (cacMuc.isEmpty() || cacMuc.getFirst().getNgayToiThieu() != 1
+                || cacMuc.getLast().getNgayToiDa() != null) {
+            throw new IllegalStateException("Mức giá phải bao phủ từ 1 ngày đến không giới hạn");
         }
         for (int i = 1; i < cacMuc.size(); i++) {
             MucGia truoc = cacMuc.get(i - 1);
             MucGia sau = cacMuc.get(i);
-            if (truoc.getGioToiDa() == null
-                    || (long) truoc.getGioToiDa() + 1 != sau.getGioToiThieu()) {
+            if (truoc.getNgayToiDa() == null
+                    || (long) truoc.getNgayToiDa() + 1 != sau.getNgayToiThieu()) {
                 throw new IllegalStateException("Các mức giá phải liên tiếp");
             }
-            BigDecimal tienTruoc = truoc.getDonGiaGio()
-                    .multiply(BigDecimal.valueOf(truoc.getGioToiDa()));
-            BigDecimal tienSau = sau.getDonGiaGio()
-                    .multiply(BigDecimal.valueOf(sau.getGioToiThieu()));
-            if (sau.getDonGiaGio().compareTo(truoc.getDonGiaGio()) > 0
+            BigDecimal tienTruoc = truoc.getDonGiaNgay()
+                    .multiply(BigDecimal.valueOf(truoc.getNgayToiDa()));
+            BigDecimal tienSau = sau.getDonGiaNgay()
+                    .multiply(BigDecimal.valueOf(sau.getNgayToiThieu()));
+            if (sau.getDonGiaNgay().compareTo(truoc.getDonGiaNgay()) > 0
                     || tienSau.compareTo(tienTruoc) < 0) {
                 throw new IllegalStateException("Đơn giá không được tăng và tổng tiền không được giảm qua mốc");
             }
+        }
+        BigDecimal giaGoc=cacMuc.getFirst().donGiaNgay();
+        BigDecimal toiThieu=giaGoc.multiply(BigDecimal.valueOf(100).subtract(gioiHanUuDai));
+        for(var muc:cacMuc) {
+            vn.nhom.thuexe.service.KiemTra.tien(muc.donGiaNgay(),"Đơn giá ngày");
+            if(muc.donGiaNgay().multiply(BigDecimal.valueOf(100)).compareTo(toiThieu)<0)
+                throw new IllegalStateException("Mức giá vượt giới hạn ưu đãi dài ngày");
         }
         trangThai = TrangThaiBieuGia.DA_CONG_BO;
     }
@@ -126,12 +148,12 @@ public final class BieuGia {
             if (mucCu.getMaMucGia() == mucGia.getMaMucGia()) {
                 throw new IllegalArgumentException("Trùng mã mức giá trong biểu giá");
             }
-            boolean chongKhoang = (mucCu.getGioToiDa() == null
-                    || mucGia.getGioToiThieu() <= mucCu.getGioToiDa())
-                    && (mucGia.getGioToiDa() == null
-                    || mucCu.getGioToiThieu() <= mucGia.getGioToiDa());
+            boolean chongKhoang = (mucCu.getNgayToiDa() == null
+                    || mucGia.getNgayToiThieu() <= mucCu.getNgayToiDa())
+                    && (mucGia.getNgayToiDa() == null
+                    || mucCu.getNgayToiThieu() <= mucGia.getNgayToiDa());
             if (chongKhoang) {
-                throw new IllegalArgumentException("Các mức giá bị chồng khoảng giờ");
+                throw new IllegalArgumentException("Các mức giá bị chồng khoảng ngày");
             }
         }
         cacMucGia.add(mucGia);

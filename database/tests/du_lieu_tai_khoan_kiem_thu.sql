@@ -1,0 +1,2 @@
+IF DB_NAME()<>'QUAN_LY_THUE_XE_VERIFY_HOANG' THROW 51099,'Only run in verification database',1;
+SET XACT_ABORT ON; BEGIN TRANSACTION; INSERT dbo.EMPLOYEE(FullName,Phone,HireDate,EmployeeStatus) VALUES(N'Kiểm thử nội bộ',N'0900000000',GETDATE(),'DANG_LAM'); DECLARE @id bigint=SCOPE_IDENTITY(); INSERT dbo.OFFICE_EMPLOYEE(EmployeeID) VALUES(@id); INSERT dbo.ACCOUNT(Username,PasswordHash,EmployeeID) VALUES('verify_staff','pbkdf2-sha256$600000$s72R2Kw2ymtN1bBfSJBuFw==$WMoxs1l2fZ/46rO9we0DXx0Y6bDKnlICkB0cld5U2Ms=',@id); COMMIT;
