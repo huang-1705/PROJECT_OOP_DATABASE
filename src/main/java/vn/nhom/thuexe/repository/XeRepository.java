@@ -10,17 +10,25 @@ import vn.nhom.thuexe.model.enums.*;
 
 public final class XeRepository {
     public List<Xe> docTatCa() throws SQLException, IOException {
+        try(var c=KetNoiDatabase.mo()) { return docTatCa(c); }
+    }
+
+    public List<Xe> docTatCa(java.sql.Connection connection) throws SQLException {
+        return doc(connection,null);
+    }
+
+    public List<Xe> doc(java.sql.Connection connection,Long ma) throws SQLException {
         String sql = """
                 SELECT v.*, c.VehicleID AS CarID, c.SeatCapacity,
                        m.VehicleID AS MotorbikeID, m.MotorbikeType, m.EngineCapacity
                 FROM dbo.VEHICLE v
                 LEFT JOIN dbo.CAR c ON c.VehicleID = v.VehicleID
                 LEFT JOIN dbo.MOTORBIKE m ON m.VehicleID = v.VehicleID
-                ORDER BY v.VehicleID
+                WHERE (? IS NULL OR v.VehicleID=?) ORDER BY v.VehicleID
                 """;
         List<Xe> result = new ArrayList<>();
-        try (var connection = KetNoiDatabase.mo();
-             var statement = connection.prepareStatement(sql)) {
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setObject(1,ma);statement.setObject(2,ma);
             statement.setQueryTimeout(10);
             try (var rows = statement.executeQuery()) {
                 while (rows.next()) {

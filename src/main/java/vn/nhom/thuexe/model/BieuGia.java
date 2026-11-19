@@ -36,8 +36,20 @@ public final class BieuGia {
     private final LocalDateTime hieuLucDen;
     private final List<MucGia> cacMucGia = new ArrayList<>();
     private TrangThaiBieuGia trangThai = TrangThaiBieuGia.DANG_SOAN;
+    private final BigDecimal gioiHanUuDai;
+    private final BigDecimal tyLeGiamTraSom;
+    private final BigDecimal phuThuTaiXe;
 
     public BieuGia(long maBieuGia, Xe xe, LocalDateTime hieuLucTu, LocalDateTime hieuLucDen) {
+        this(maBieuGia,xe,hieuLucTu,hieuLucDen,new BigDecimal("99"),BigDecimal.ZERO,new BigDecimal("20"));
+    }
+
+    public BieuGia(long maBieuGia, Xe xe, LocalDateTime hieuLucTu, LocalDateTime hieuLucDen,
+            BigDecimal gioiHanUuDai, BigDecimal tyLeGiamTraSom, BigDecimal phuThuTaiXe) {
+        this.gioiHanUuDai=vn.nhom.thuexe.service.KiemTra.phanTram(gioiHanUuDai,"Giới hạn ưu đãi");
+        if(gioiHanUuDai.compareTo(BigDecimal.valueOf(100))>=0) throw new IllegalArgumentException("Giới hạn ưu đãi phải nhỏ hơn 100%");
+        this.tyLeGiamTraSom=vn.nhom.thuexe.service.KiemTra.phanTram(tyLeGiamTraSom,"Tỷ lệ giảm trả sớm");
+        this.phuThuTaiXe=vn.nhom.thuexe.service.KiemTra.phanTram(phuThuTaiXe,"Phụ thu tài xế");
         if (maBieuGia <= 0) {
             throw new IllegalArgumentException("Mã biểu giá phải dương");
         }
@@ -56,6 +68,9 @@ public final class BieuGia {
     public LocalDateTime getHieuLucDen() { return hieuLucDen; }
     public List<MucGia> getCacMucGia() { return List.copyOf(cacMucGia); }
     public TrangThaiBieuGia getTrangThai() { return trangThai; }
+    public BigDecimal getGioiHanUuDai() { return gioiHanUuDai; }
+    public BigDecimal getTyLeGiamTraSom() { return tyLeGiamTraSom; }
+    public BigDecimal getPhuThuTaiXe() { return phuThuTaiXe; }
 
     public boolean coHieuLucTai(LocalDateTime thoiDiem) {
         Objects.requireNonNull(thoiDiem, "Thiếu thời điểm kiểm tra");
@@ -100,6 +115,13 @@ public final class BieuGia {
                     || tienSau.compareTo(tienTruoc) < 0) {
                 throw new IllegalStateException("Đơn giá không được tăng và tổng tiền không được giảm qua mốc");
             }
+        }
+        BigDecimal giaGoc=cacMuc.getFirst().donGiaNgay();
+        BigDecimal toiThieu=giaGoc.multiply(BigDecimal.valueOf(100).subtract(gioiHanUuDai));
+        for(var muc:cacMuc) {
+            vn.nhom.thuexe.service.KiemTra.tien(muc.donGiaNgay(),"Đơn giá ngày");
+            if(muc.donGiaNgay().multiply(BigDecimal.valueOf(100)).compareTo(toiThieu)<0)
+                throw new IllegalStateException("Mức giá vượt giới hạn ưu đãi dài ngày");
         }
         trangThai = TrangThaiBieuGia.DA_CONG_BO;
     }
