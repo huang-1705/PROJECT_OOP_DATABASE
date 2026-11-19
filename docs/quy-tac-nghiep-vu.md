@@ -41,7 +41,7 @@ Hồ sơ khách, nhân viên, xe, địa điểm và dữ liệu nghiệp vụ �
 
 Mỗi BOOKING thuộc đúng một khách đứng tên. Nháp có thể chưa có xe; gửi yêu cầu phải có ít nhất một BOOKING_DETAIL. Mỗi chi tiết thuộc đúng một booking, tham chiếu đúng một xe và không lặp cặp booking–xe.
 
-Tất cả xe trong cùng booking có chung thời gian dự kiến, hình thức SELF_DRIVE/WITH_DRIVER và địa điểm nhận/trả dự kiến. Khác một trong những điều kiện này thì tạo booking khác. Thời gian, địa điểm và tình trạng giao/nhận thực tế vẫn theo từng xe. Không lưu danh sách xe trong một ô, không dùng Xe1/Xe2/Xe3.
+Tất cả xe trong cùng booking có chung thời gian dự kiến, hình thức SELF_DRIVE/WITH_DRIVER và cách/địa chỉ nhận xe. Khác một trong những điều kiện này thì tạo booking khác. Không yêu cầu địa điểm trả từ lúc đặt. Thời gian, địa điểm và tình trạng giao/nhận thực tế vẫn theo từng xe. Không lưu danh sách xe trong một ô, không dùng Xe1/Xe2/Xe3.
 
 Nhân viên có thể lập hộ khách; lưu riêng người lập hộ và người xác nhận. Khách tự lập thì không có nhân viên lập hộ. Booking xác nhận phải có một OFFICE_EMPLOYEE xác nhận và thời điểm xác nhận.
 
@@ -57,9 +57,11 @@ Người đại diện ký biên bản có thể khác người đứng tên và
 
 ## NV06 Địa điểm
 
-Booking đã gửi phải có đúng một LOCATION nhận và một LOCATION trả dự kiến; có thể cùng địa điểm. Khách chọn danh sách cửa hàng hỗ trợ, chưa nhập địa chỉ tự do. Địa điểm ngừng phục vụ không được dùng cho yêu cầu mới.
+Khi đặt, khách chọn nhận tại cửa hàng (CUA_HANG) hoặc giao/đón tận nơi (GIAO_TAN_NOI). Nhận tại cửa hàng dùng LOCATION đang hoạt động, hệ thống hiện và lưu địa chỉ cửa hàng tại lúc gửi. Giao tận nơi cho nhập địa chỉ cụ thể, người nhận, điện thoại và chỉ dẫn nếu có; không bắt chọn điểm hẹn có sẵn và không tự động lấy GPS. Nhân viên tự tra cứu địa chỉ rồi xác nhận phục vụ được trước khi chốt đơn; lưu nhân viên và thời điểm duyệt địa chỉ.
 
-Mỗi biên bản có đúng một địa điểm thực tế và địa chỉ tại thời điểm lập. Nếu khác dự kiến phải có thỏa thuận và ghi chú; không tự thêm phí chưa được chấp thuận. Thay địa chỉ trong danh mục không làm đổi địa chỉ lịch sử trên biên bản.
+Không yêu cầu khách biết hoặc nhập nơi trả khi đặt. Khi cần trả, khách liên hệ cửa hàng, báo địa chỉ; nhân viên tra cứu và thống nhất điểm/giờ đến lấy xe. Giờ trả dự kiến trong đơn vẫn bắt buộc để tính giá và kiểm tra lịch. Việc báo muốn trả chưa thay thế biên bản nhận xe hoặc tự kết thúc thuê; không tự phát sinh khoản phí giao/nhận chưa được khách đồng ý.
+
+Mỗi biên bản lưu đúng địa chỉ thực tế và thời điểm giao/nhận; LOCATION chỉ tham chiếu khi giao/nhận tại cửa hàng. Địa chỉ tận nơi được ghi trực tiếp vào AddressSnapshot, không tạo LOCATION mới cho từng địa chỉ khách nhập. Thay địa chỉ danh mục không sửa địa chỉ đã lưu trong đơn/biên bản. Luồng biên bản nhận và quyết toán được tích hợp ở phần giao/trả của Dũng.
 
 ## NV07 Thời gian và lịch giữ tài nguyên
 
@@ -79,7 +81,7 @@ Sau gửi, nhân viên lập điều khoản tiền cọc và phí muộn mỗi 
 
 Luồng chung: lập nháp → chọn xe/thời gian/địa điểm/hình thức → xem báo giá → gửi CHO_DUYET → nhân viên kiểm tra → xác nhận hoặc từ chối có lý do. Nhân viên lập hộ cũng qua các điều kiện gửi và xác nhận, không bỏ kiểm tra.
 
-Gửi yêu cầu phải có đủ thông tin khách, khoảng thời gian hợp lệ, địa điểm đang phục vụ, ít nhất một xe và giá hợp lệ cho từng xe. Gửi chưa có nghĩa đã giữ xe. Khi xác nhận phải kiểm tra lại điều kiện toàn bộ xe/tài xế/hồ sơ, chốt phí tài xế nếu có, phí muộn và cọc được khách chấp thuận. Giấy tờ người lái tự lái phải đủ trước giao theo NV05, không mặc định mọi người lái đã có từ lúc khách gửi.
+Gửi yêu cầu phải có đủ thông tin khách, khoảng thời gian hợp lệ, cách/địa chỉ và liên hệ nhận xe, ít nhất một xe và giá hợp lệ cho từng xe. Nhận tại cửa hàng yêu cầu LOCATION còn phục vụ; giao tận nơi không cần LOCATION và được gửi chờ nhân viên kiểm tra địa chỉ. Gửi chưa giữ xe. Khi xác nhận phải duyệt được địa chỉ tận nơi, kiểm tra lại toàn bộ xe/tài xế/hồ sơ và điều khoản cọc/phí muộn khách đã đồng ý. Giấy tờ người lái tự lái phải đủ trước giao theo NV05.
 
 Nếu một chi tiết xung đột thì không xác nhận dở các chi tiết khác. Hai phiên xác nhận cùng xe/tài xế trùng lịch không được cùng thành công. Không tự bỏ xe khỏi yêu cầu khách hoặc tăng giá xe đã báo để chữa xung đột.
 
@@ -129,7 +131,7 @@ LateHourlyFeeSnapshot là mức phí muộn mỗi giờ đã thỏa thuận, kh�
 
 ## NV12 Thay đổi và hủy
 
-Nháp được sửa trước gửi. Với yêu cầu đã gửi, thay danh sách xe, thời gian, hình thức hoặc địa điểm dự kiến thì xử lý hủy yêu cầu cũ và tạo yêu cầu mới với khách, báo giá/kiểm tra lịch lại; không xóa lịch sử. Không tự đổi xe/tài xế giữa chuyến; ngoại lệ chuyển có tài xế sang tự lái theo NV12A không hủy đơn đã giao.
+Nháp được sửa trước gửi. Với yêu cầu đã gửi, thay danh sách xe, thời gian, hình thức hoặc địa chỉ nhận xe thì xử lý hủy yêu cầu cũ và tạo yêu cầu mới với khách, báo giá/kiểm tra lịch lại; không xóa lịch sử. Địa chỉ hẹn lấy lại xe được thống nhất khi khách liên hệ trả, không phải địa điểm trả đã chốt từ lúc đặt. Không tự đổi xe/tài xế giữa chuyến; ngoại lệ chuyển có tài xế sang tự lái theo NV12A không hủy đơn đã giao.
 
 Nhân viên xử lý hủy theo yêu cầu/thỏa thuận với khách, ghi lý do. Được hủy riêng chi tiết CHUA_GIAO, kể cả khi xe khác đã giao. Dòng hủy không tính tiền thuê hoặc phí muộn, vẫn giữ giá cũ để tra cứu; không đổi mức giá các xe còn lại. Nếu chưa xe nào giao và hủy hết, booking thành DA_HUY. Nếu đã có xe giao, tiếp tục theo dõi nhận các xe đó và quyết toán.
 
@@ -225,7 +227,8 @@ Hai màn hình dùng cùng service và dữ liệu đã chốt. Hoàng quản l�
 | Mã | Tình huống | Kết quả cần đạt |
 |---|---|---|
 | T01 | Khách A mở booking của B hoặc tự chọn quyền nhân viên | Bị từ chối |
-| T02 | Gửi nháp chưa có xe; hoặc thiếu địa điểm | Không gửi thành công |
+| T02 | Gửi nháp chưa có xe; hoặc thiếu thông tin nhận xe bắt buộc | Không gửi thành công |
+| T02B | Giao tận nơi đủ địa chỉ/liên hệ, không chọn nơi trả | Gửi chờ duyệt được; chưa xác nhận đơn nếu nhân viên chưa duyệt địa chỉ |
 | T03 | Booking hai xe, một xe bận tại xác nhận | Không xác nhận dở |
 | T04 | Hai phiên cùng xác nhận một xe trùng giờ | Tối đa một phiên thành công |
 | T05 | Một tài xế/người lái nhận hai xe trùng thời gian | Bị từ chối |
