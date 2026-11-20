@@ -12,3 +12,5 @@
 .text-field, .password-field, .combo-box, .date-picker { -fx-pref-height: 36; }
 .tab-pane { -fx-tab-min-height: 34; }
 .button:disabled, .check-box:disabled { -fx-opacity: 0.65; }
+.page-title { -fx-font-size: 24px; -fx-font-weight: bold; }
+.section-title { -fx-font-size: 19px; -fx-font-weight: bold; }
