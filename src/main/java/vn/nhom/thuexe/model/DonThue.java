@@ -52,7 +52,10 @@ public record DonThue(
     }
 
     public BigDecimal tong() {
-        return chiTiet.stream().map(ChiTiet::tong).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return chiTiet.stream()
+                .filter(d -> !d.trangThai().equals("HUY_CHUA_GIAO"))
+                .map(ChiTiet::tong)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Override
