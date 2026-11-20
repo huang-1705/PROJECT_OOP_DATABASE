@@ -2,7 +2,7 @@
 
 Cập nhật ngày 10/11/2026: phục vụ khách du lịch, giá thuê xe theo ngày 24 giờ và giảm tiền trả sớm theo nguyên ngày chưa sử dụng. Phương án này thay thế giá thuê xe theo giờ trong tài liệu cũ; code, SQL và hình ERD cần được cập nhật riêng. Tài liệu này quy định điều kiện được thực hiện nghiệp vụ, cách chuyển trạng thái và cách tính tiền để cả nhóm triển khai thống nhất. [Mô tả thiết kế dữ liệu](diagrams/mo-ta-thiet-ke-du-lieu.md) trình bày thực thể, thuộc tính, quan hệ; tài liệu này giải thích chúng vận hành như thế nào. Việc chốt thiết kế không có nghĩa các chức năng đã được lập trình hoặc kiểm thử.
 
-Tên BOOKING chỉ hồ sơ thuê xuyên suốt từ yêu cầu đến quyết toán; BOOKING_DETAIL chỉ một xe trong hồ sơ đó. Những chỗ tài liệu cũ gọi HopDong/ChiTietHopDong tương ứng hai khái niệm này, chưa bổ sung một thực thể CONTRACT riêng. Tên lớp Java cụ thể phải được nhóm thống nhất khi triển khai.
+Tên BOOKING chỉ hồ sơ thuê xuyên suốt từ yêu cầu đến quyết toán; BOOKING_DETAIL chỉ một xe trong hồ sơ đó. Những chỗ tài liệu cũ gọi HopDong/ChiTietHopDong tương ứng hai khái niệm này, chưa bổ sung một thực thể CONTRACT riêng. Luồng JDBC dùng DonThue và DonThue.ChiTiet cho hai khái niệm này.
 
 ## NV01 Phạm vi và hai giao diện
 
@@ -28,7 +28,7 @@ Khách không tự xác nhận booking, đổi giá, phân công tài xế hoặ
 3. ACCOUNT có tên đăng nhập duy nhất và thông tin băm mật khẩu. Mỗi tài khoản thuộc đúng một CUSTOMER hoặc một OFFICE_EMPLOYEE; không được thuộc cả hai hoặc không thuộc ai. Vai trò phải khớp hồ sơ. Mỗi hồ sơ có tối đa một tài khoản; nhân viên phải có tài khoản hoạt động để dùng ứng dụng.
 4. Hồ sơ khách có thể tồn tại không có tài khoản khi nhân viên lập hộ. DRIVER chưa cần tài khoản riêng. Một người làm nhân viên vẫn có thể có hồ sơ khách khi thuê xe.
 5. Khách chỉ truy cập dữ liệu thuộc mình. Tài khoản bị khóa không được tiếp tục thực hiện nghiệp vụ; khách đăng ký không tự cấp quyền nhân viên. Tài khoản nhân viên được khởi tạo nội bộ, chưa có OTP/khôi phục mật khẩu trực tuyến.
-6. Tailscale cấp kết nối mạng; SQL Login cấp quyền database; ACCOUNT xác định người sử dụng ứng dụng. Chúng không thay thế nhau. Mô hình JDBC trực tiếp hiện phục vụ nhóm học/demo nội bộ; quyền SQL rộng có thể vượt giới hạn giao diện, chưa coi đây là hệ thống phát hành cho khách thật.
+6. Tailscale cấp kết nối mạng; SQL Login cấp quyền database; ACCOUNT xác định người sử dụng ứng dụng. Chúng không thay thế nhau. Mô hình JDBC trực tiếp hiện phục vụ đồ án nội bộ; quyền SQL rộng có thể vượt giới hạn giao diện, chưa coi đây là hệ thống phát hành cho khách thật.
 7. Bản triển khai dùng PBKDF2WithHmacSHA256 của JDK, 600.000 vòng, salt ngẫu nhiên 16 byte và kết quả 32 byte. PasswordHash lưu cả định dạng, số vòng, salt và hash; không lưu mật khẩu rõ. Mật khẩu đăng ký dài 8–128 ký tự. Trạng thái tài khoản/hồ sơ được kiểm tra lại khi thao tác; đăng xuất vô hiệu phiên cũ.
 
 ## NV03 Đơn vị và dữ liệu lịch sử
@@ -268,7 +268,7 @@ Một số yêu cầu không được biểu diễn đầy đủ chỉ bằng mi
 
 ## Đồng bộ thiết kế và triển khai khi đổi sang ngày
 
-Luồng JDBC dùng MinDays/MaxDays/DailyRate trong biểu giá và PlannedBilledDays/DailyRateSnapshot trong chi tiết đơn. Giá và tỷ lệ được chụp khi gửi; kết quả giảm được lưu lúc chốt quyết toán theo `16_giao_nhan_quyet_toan.sql`. Mã demo/kho RAM cũ không phải nguồn lịch hoặc giá của MainApp. Dữ liệu theo giờ ở bản cũ không được hiểu lại thành giá theo ngày; khi chuyển dữ liệu cũ phải giữ đơn vị/chính sách đã thỏa thuận.
+Luồng JDBC dùng MinDays/MaxDays/DailyRate trong biểu giá và PlannedBilledDays/DailyRateSnapshot trong chi tiết đơn. Giá và tỷ lệ được chụp khi gửi; kết quả giảm được lưu lúc chốt quyết toán theo `16_giao_nhan_quyet_toan.sql`. SQL Server là nguồn lịch và giá của MainApp. Dữ liệu theo giờ ở bản cũ không được hiểu lại thành giá theo ngày; khi chuyển dữ liệu cũ phải giữ đơn vị/chính sách đã thỏa thuận.
 
 Tài xế hưởng lương cứng; thuê có tài xế phụ thu 20% tiền xe. Phụ phí trả muộn theo giờ giữ riêng theo thỏa thuận đã chốt.
 

@@ -10,6 +10,7 @@ import vn.nhom.thuexe.service.*;
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
+import java.util.function.LongConsumer;
 import java.util.function.Supplier;
 
 public final class DanhMucView extends BorderPane {
@@ -28,9 +29,15 @@ public final class DanhMucView extends BorderPane {
     private LocalDateTime daTimTu, daTimDen;
     private boolean daTimTaiXe;
     private final boolean lapHo;
+    private final LongConsumer daGuiDon;
 
     public DanhMucView(Supplier<PhienDangNhap> p) {
+        this(p, null);
+    }
+
+    public DanhMucView(Supplier<PhienDangNhap> p, LongConsumer daGuiDon) {
         phien = p;
+        this.daGuiDon = daGuiDon;
         lapHo = p.get() != null && p.get().vaiTro() == PhienDangNhap.VaiTro.NHAN_VIEN;
         LocalDate ngay = LocalDate.now().plusDays(1);
         var ngayNhan = f.ngay("Ngày nhận", ngay);
@@ -142,7 +149,7 @@ public final class DanhMucView extends BorderPane {
             if (chiTrong.isSelected() && !row.khaDung()) {
                 continue;
             }
-            var image = Ui.nhan(car ? "Ảnh ô tô" : "Ảnh xe máy");
+            var image = Ui.nhan("Chưa có ảnh xe");
             image.getStyleClass().add("vehicle-image");
             image.setAlignment(Pos.CENTER);
             image.setPrefHeight(125);
@@ -203,7 +210,9 @@ public final class DanhMucView extends BorderPane {
         if (daTimTu != null) {
             message.setText(
                     cards.getChildren().isEmpty()
-                            ? "Không có xe phù hợp. Thử bỏ bớt bộ lọc hoặc đổi thời gian."
+                            ? data.isEmpty()
+                                    ? "Chưa có xe được cập nhật. Vui lòng quay lại sau."
+                                    : "Không có xe phù hợp. Thử bỏ bớt bộ lọc hoặc đổi thời gian."
                             : cards.getChildren().size() + " xe hiển thị");
         }
     }
@@ -346,7 +355,7 @@ public final class DanhMucView extends BorderPane {
                                                                                 == null) {
                                                                     throw new IllegalArgumentException(
                                                                             "Chọn khách hàng đứng"
-                                                                                + " tên đơn");
+                                                                                    + " tên đơn");
                                                                 }
                                                                 long k =
                                                                         customer == null
@@ -397,6 +406,9 @@ public final class DanhMucView extends BorderPane {
                                                                                                     + " tab Đơn"
                                                                                                     + " thuê"
                                                                                                     + " của tôi.");
+                                                                            if (daGuiDon != null) {
+                                                                                daGuiDon.accept(id);
+                                                                            }
                                                                         });
                                                             })));
                     d.show();

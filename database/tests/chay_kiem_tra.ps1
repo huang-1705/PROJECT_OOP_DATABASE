@@ -43,7 +43,7 @@ VALUES(@customer,@location,@location,DATEADD(DAY,30,SYSDATETIME()),DATEADD(DAY,3
     $path = Join-Path $repo 'target/verify-address.sql'
     [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
     Sql-File $path
-    $sql = [IO.File]::ReadAllText((Join-Path $repo 'database/15_khach_cua_hang_tai_xe_mau.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
+    $sql = [IO.File]::ReadAllText((Join-Path $repo 'database/tests/du_lieu_ho_so_kiem_thu.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
     $path = Join-Path $repo 'target/verify-sample.sql'
     [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
     Sql-File $path
@@ -63,6 +63,7 @@ VALUES(@customer,@location,@location,DATEADD(DAY,30,SYSDATETIME()),DATEADD(DAY,3
     [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
     Sql-File $path
     Sql-File (Join-Path $repo 'database/tests/du_lieu_tai_khoan_kiem_thu.sql')
+    & (Join-Path $repo 'database/tests/kiem_tra_khoi_tao_va_xoa.ps1') -Repo $repo
     $sql = [IO.File]::ReadAllText((Join-Path $repo 'database/tests/kiem_tra_ho_so_dat_thue.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
     $path = Join-Path $repo 'target/verify-negative.sql'
     [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))

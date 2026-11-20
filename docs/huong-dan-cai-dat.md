@@ -105,23 +105,25 @@ Phải đúng database và tài khoản. Không thử tạo bảng trong master.
 
 Windows: `.\mvnw.cmd clean verify`. Mac: `./mvnw clean verify`.
 
-Chạy `MainApp.java` bằng Run File hoặc Run Project trong NetBeans (Java 21). Terminal có thể dùng `.\mvnw.cmd javafx:run`. `DemoDanhSachXe` là demo bộ nhớ cũ; `DemoXeDatabase` là demo chỉ đọc. Ứng dụng tích hợp hiện tại là `vn.nhom.thuexe.MainApp`.
+Chạy `MainApp.java` bằng Run File hoặc Run Project trong NetBeans (Java 21). Terminal có thể dùng `.\mvnw.cmd javafx:run`. Điểm chạy ứng dụng là `vn.nhom.thuexe.MainApp`.
 
 Nhân viên có ba tab: Quản lý xe / giá, Quản lý đơn thuê, Khách hàng / tài xế. Muốn lập tại quầy, mở Quản lý đơn thuê → Lập đơn hộ khách → chọn xe/thời gian → tìm khách theo tên/SĐT/CCCD hoặc Thêm khách mới → chọn thông tin nhận xe. Khách tại quầy chỉ cần hồ sơ CUSTOMER, không cần ACCOUNT. Khách đăng nhập có Danh sách xe, Đơn thuê của tôi, Hồ sơ của tôi; không có nút lập hộ hoặc chức năng quản lý.
 
-MainApp dùng `config/database.app.properties`, sao chép từ `config/database.app.example.properties` rồi điền SQL Login được cấp role `thuexe_app`. Demo chỉ đọc tiếp tục dùng `config/database.properties` và `Hoang_demo_read`. Hai file mật khẩu không đưa lên Git. Có thể chỉ định đường dẫn khác bằng `-Dapp.db.config=...` khi chạy Java.
+MainApp dùng `config/database.app.properties`, sao chép từ `config/database.app.example.properties` rồi điền SQL Login được cấp role `thuexe_app`. Không đưa file có mật khẩu lên Git. Có thể chỉ định đường dẫn khác bằng `-Dapp.db.config=...` khi chạy Java.
 
 Sau khi đã có cấu trúc 08–10, chạy `14_dia_chi_nhan_xe.sql` một lần để dùng form nhận tại cửa hàng/giao tận nơi. Migration giữ thông tin đơn cũ và cho phép bỏ nơi trả dự kiến; đơn mới chụp địa chỉ/người nhận/điện thoại vào BOOKING. Sau cập nhật cần đóng cửa sổ ứng dụng cũ và chạy lại MainApp. Giao tận nơi không cần thêm địa chỉ khách vào LOCATION; nhân viên dùng “Duyệt địa chỉ giao xe” trước “Xác nhận đơn”.
 
-Database đã có năm bảng xe/giá: chạy một lần các file `08_ho_so_tai_khoan.sql`, `09_quan_ly_xe_gia.sql`, `10_dat_thue.sql`, rồi quản trị viên cấp SQL Login và chạy `12_quyen_ung_dung.sql` với biến SQLCMD `AppLogin`. Database mới: chạy `01_xe.sql`, `03_bieu_gia.sql`, các file 08–10 và 12; dữ liệu mẫu xe 07 và giá 13 là tùy chọn, chỉ chạy đúng một lần khi bảng tương ứng còn trống. Không chạy migration 06 trên cấu trúc giá ngày mới. Dùng file 02, 04, 11 để xem dữ liệu và ràng buộc; file 11 không xuất mật khẩu/hash.
+Database đã có năm bảng xe/giá: chạy một lần các file `08_ho_so_tai_khoan.sql`, `09_quan_ly_xe_gia.sql`, `10_dat_thue.sql`, rồi quản trị viên cấp SQL Login và chạy `12_quyen_ung_dung.sql` với biến SQLCMD `AppLogin`. Database mới: chạy `01_xe.sql`, `03_bieu_gia.sql`, các file 08–10 và 12. Không chạy migration 06 trên cấu trúc giá ngày mới. Dùng file 02, 04, 11 để xem dữ liệu và ràng buộc; file 11 không xuất mật khẩu/hash.
 
 Nhân viên đầu tiên: trên máy chủ đã có quyền Windows SQL Server, Run File `tools/TaoNhanVienNoiBo.java`, tự nhập mật khẩu, họ tên và điện thoại. Công cụ tạo EMPLOYEE → OFFICE_EMPLOYEE → ACCOUNT trong một transaction; không lưu mật khẩu rõ và không dùng form đăng ký khách để cấp quyền nhân viên. Đăng nhập MainApp, thêm địa chỉ cửa hàng trong tab Đơn thuê nếu muốn nhận tại quầy; giao tận nơi dùng địa chỉ khách nhập và không yêu cầu tạo LOCATION mới.
 
-Để thử lập đơn với dữ liệu giả, chạy `15_khach_cua_hang_tai_xe_mau.sql` sau các migration: có Nguyễn Văn An (DEMO), Cửa hàng thuê xe DEMO và Trần Minh Bình (DEMO). Script có query kiểm tra, chạy lại không thêm trùng và không ghi đè hồ sơ; không tạo tài khoản khách hay đơn thuê sẵn. Khi xác nhận đơn có tài xế cần chọn tài xế, đối chiếu giấy phép và ghi kế hoạch phục vụ/nghỉ.
+Sau khi tạo đủ bảng, chạy `19_du_lieu_khoi_tao.sql` một lần để thêm 6 xe, 12 mức giá, 4 hồ sơ khách, 2 tài xế và một cửa hàng tại khu vực Thủ Đức. Đây là dữ liệu do nhóm tự đặt để vận hành đồ án, không phải hồ sơ thực tế đã xác minh. Script không tạo tài khoản khách hoặc đơn thuê, không ghi đè dữ liệu hiện có và từ chối nếu danh mục xe đã có dữ liệu. Các tài khoản đang có được giữ nguyên.
 
 Sau migration 14, chạy `16_giao_nhan_quyet_toan.sql` đúng một lần. File này tạo HANDOVER_RECORD, SURCHARGE, PAYMENT và các trường chốt/chuyển tự lái; cấp SELECT/INSERT ba bảng mới cho role `thuexe_app`, không cấp sửa/xóa sổ. Database mới cũng cần 16; file 12 có thể cấp role sau 16. Dùng `17_kiem_tra_giao_nhan.sql` để kiểm tra ràng buộc, biên bản và đối soát tiền; đây là query chỉ đọc, không tạo đơn hay giao dịch.
 
 Chọn đơn → Giao nhận / thu hoàn: ghi tiền cọc thực nhận, chọn từng xe để giao/nhận; bổ sung phụ phí đã được khách đồng ý trước Chốt quyết toán, rồi thu thêm hoặc hoàn đúng số dư. Có tài xế được chuyển sang tự lái một lần tại thời điểm bàn giao hiện tại. Khách mở Biên bản / thanh toán để xem đơn mình. Báo cáo thu / hoàn lọc dòng tiền theo ngày giao dịch và trạng thái hiện tại của đơn; xe quá hạn/công nợ là số liệu hiện tại. Thu/hoàn là nhân viên ghi nhận sau đối soát, chưa tích hợp cổng thanh toán.
+
+View khách: đăng ký/đăng nhập trên MainApp, chọn xe và khoảng thuê trong Danh sách xe, gửi yêu cầu rồi ứng dụng mở đơn vừa tạo trong Đơn thuê của tôi. Tại đây khách xem tiến độ, lọc trạng thái, đọc/đồng ý điều khoản khi cửa hàng đã đề xuất hoặc hủy yêu cầu còn chờ duyệt; Biên bản / thanh toán chỉ để xem. Hồ sơ của tôi cho cập nhật thông tin cá nhân, không có chức năng quản lý khách/tài xế hoặc tự đổi trạng thái tài khoản. Phần view này dùng các bảng hiện có, không cần migration SQL mới.
 
 `.\mvnw.cmd test` chạy kiểm tra quy tắc Java, không tự sửa database. Kiểm thử JDBC đầy đủ trên Windows: `./database/tests/chay_kiem_tra.ps1`; thêm `-GiaoDien` để kiểm tra thao tác JavaFX và xuất ảnh vào target. Script cần sqlcmd/quyền Windows tạo database thử, chỉ dùng tên `QUAN_LY_THUE_XE_VERIFY_HOANG`, từ chối nếu tên đã tồn tại và tự dọn sau kiểm thử. Nó không chạy seed lặp vào database đồ án. Build thành công và kiểm thử database là hai kết quả riêng.
 
@@ -156,3 +158,15 @@ MainApp đã nối danh mục, xe/biểu giá, hồ sơ/đăng nhập, đặt/du
 - Mã hóa JDBC: https://learn.microsoft.com/en-us/sql/connect/jdbc/connecting-with-ssl-encryption
 - SQL trong VS Code: https://learn.microsoft.com/en-us/sql/tools/visual-studio-code-extensions/mssql/mssql-extension-visual-studio-code
 - Tailscale: https://tailscale.com/download
+
+Quản trị viên chỉ dùng `18_xoa_du_lieu_mau.sql` sau khi đã đối chiếu ID cần xóa. Truyền các biến SQLCMD BookingIDs, VehicleIDs, CustomerIDs, DriverIDs, LocationIDs (CSV số; 0 nếu bỏ qua). Script chặn đơn đã xác nhận, có biên bản/giao dịch tiền, hồ sơ có tài khoản và dữ liệu được đơn ngoài danh sách tham chiếu. Không tắt khóa ngoại hoặc reset mã tự tăng.
+
+Trong SSMS, bật Query → SQLCMD Mode và khai báo các biến trên đầu cửa sổ trước nội dung file 18. Ví dụ dưới đây không xóa dòng nào; chỉ thay số 0 bằng ID đã đối chiếu:
+
+```sql
+:setvar BookingIDs "0"
+:setvar VehicleIDs "0"
+:setvar CustomerIDs "0"
+:setvar DriverIDs "0"
+:setvar LocationIDs "0"
+```

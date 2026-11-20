@@ -171,7 +171,7 @@ COMMIT;
             scene.getStylesheets()
                     .add(
                             getClass()
-                                    .getResource("/vn/nhom/thuexe/css/demo-xe.css")
+                                    .getResource("/vn/nhom/thuexe/css/ung-dung.css")
                                     .toExternalForm());
             stage.setScene(scene);
             stage.setTitle("Khởi tạo nhân viên nội bộ");

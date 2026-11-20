@@ -11,10 +11,6 @@ import java.util.Properties;
 public final class KetNoiDatabase {
     private KetNoiDatabase() {}
 
-    public static Connection mo() throws IOException, SQLException {
-        return mo(System.getProperty("db.config", "config/database.properties"));
-    }
-
     public static Connection moUngDung() throws IOException, SQLException {
         return mo(System.getProperty("app.db.config", "config/database.app.properties"));
     }

@@ -64,7 +64,7 @@ class GiaoNhanJdbcTest {
         }
         location =
                 dat.diaDiem().stream()
-                        .filter(l -> l.ten().equals("Cửa hàng thuê xe DEMO"))
+                        .filter(l -> l.ten().equals("Cửa hàng kiểm thử"))
                         .findFirst()
                         .orElseThrow()
                         .ma();

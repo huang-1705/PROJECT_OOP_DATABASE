@@ -276,6 +276,7 @@ class GiaoDienTest {
             doi(() -> !tabs(stage).getTabs().getFirst().getContent().isDisabled());
             kiemTraDanhMuc(stage, bienSo);
             kiemTraKhachXemBienBan(stage, donTaiQuay);
+            kiemTraViewKhach(stage);
             fx(
                     () -> {
                         assertTrue(
@@ -298,6 +299,241 @@ class GiaoDienTest {
                     });
             Platform.exit();
         }
+    }
+
+    private void kiemTraViewKhach(Stage stage) throws Exception {
+        fx(
+                () -> {
+                    assertInstanceOf(vn.nhom.thuexe.ui.KhachHangView.class, tabs(stage));
+                    tabs(stage).getSelectionModel().select(2);
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(2).getContent().isDisabled());
+        fx(
+                () -> {
+                    var root = tabs(stage).getTabs().get(2).getContent();
+                    assertTrue(
+                            root.lookupAll(".button").stream()
+                                    .noneMatch(
+                                            n ->
+                                                    n instanceof Button b
+                                                            && java.util.List.of(
+                                                                            "Thêm hồ sơ",
+                                                                            "Lịch tài xế",
+                                                                            "Lập đơn hộ khách")
+                                                                    .contains(b.getText())));
+                    assertTrue(root.lookupAll(".combo-box").isEmpty());
+                    button(root, "Cập nhật thông tin").fire();
+                    var form = cuaSo("Hồ sơ của tôi").getScene().getRoot();
+                    nhap(form, "Họ tên", "Khách giao diện đã cập nhật");
+                    nhap(form, "Email", "khach@example.test");
+                    nhap(form, "Địa chỉ", "Địa chỉ thử nghiệm trên database riêng");
+                    assertTrue(
+                            form.lookupAll(".combo-box").stream()
+                                    .filter(n -> "Trạng thái".equals(n.getAccessibleText()))
+                                    .allMatch(n -> !n.isVisible()));
+                    button(form, "Lưu hồ sơ").fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        !dangMo("Hồ sơ của tôi")
+                                && !tabs(stage).getTabs().get(2).getContent().isDisabled());
+        fx(
+                () -> {
+                    assertTrue(
+                            stage.getScene().getRoot().lookupAll(".label").stream()
+                                    .anyMatch(
+                                            n ->
+                                                    n instanceof Label l
+                                                            && l.getText()
+                                                                    .equals(
+                                                                            "Khách hàng · Khách"
+                                                                                + " giao diện đã"
+                                                                                + " cập nhật")));
+                    anh(stage.getScene(), "khach-ho-so-ca-nhan.png");
+                    tabs(stage).getSelectionModel().select(0);
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().getFirst().getContent().isDisabled());
+        fx(
+                () -> {
+                    var root = tabs(stage).getTabs().getFirst().getContent();
+                    var chon =
+                            (CheckBox)
+                                    root.lookupAll(".check-box").stream()
+                                            .filter(
+                                                    n ->
+                                                            n instanceof CheckBox c
+                                                                    && c.getText()
+                                                                            .equals("Chọn thuê"))
+                                            .findFirst()
+                                            .orElseThrow();
+                    if (!chon.isSelected()) {
+                        chon.fire();
+                    }
+                    assertTrue(
+                            root.lookupAll(".label").stream()
+                                    .anyMatch(
+                                            n ->
+                                                    n instanceof Label l
+                                                            && l.getText()
+                                                                    .startsWith("Đã chọn 1 xe")));
+                    anh(stage.getScene(), "khach-chon-xe.png");
+                    button(root, "Gửi yêu cầu thuê").fire();
+                    return 0;
+                });
+        doi(() -> dangMo("Gửi yêu cầu thuê"));
+        fx(
+                () -> {
+                    var root = cuaSo("Gửi yêu cầu thuê").getScene().getRoot();
+                    assertTrue(
+                            root.lookupAll(".text-field").stream()
+                                    .anyMatch(
+                                            n ->
+                                                    n instanceof TextField t
+                                                            && "Người nhận xe"
+                                                                    .equals(t.getAccessibleText())
+                                                            && t.getText()
+                                                                    .equals(
+                                                                            "Khách giao diện đã cập"
+                                                                                    + " nhật")));
+                    assertTrue(
+                            root.lookupAll(".combo-box").stream()
+                                    .noneMatch(n -> "Lập hộ khách".equals(n.getAccessibleText())));
+                    button(root, "Gửi yêu cầu").fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        !dangMo("Gửi yêu cầu thuê")
+                                && tabs(stage).getSelectionModel().getSelectedIndex() == 1
+                                && !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        long ma =
+                fx(
+                        () -> {
+                            var root = tabs(stage).getTabs().get(1).getContent();
+                            var don =
+                                    (DonThue)
+                                            ((ListView<?>) root.lookup("#don-cua-toi"))
+                                                    .getSelectionModel()
+                                                    .getSelectedItem();
+                            assertEquals("CHO_DUYET", don.trangThai());
+                            assertTrue(button(root, "Đồng ý điều khoản").isDisabled());
+                            assertFalse(button(root, "Hủy yêu cầu chờ duyệt").isDisabled());
+                            assertTrue(
+                                    root.lookupAll(".label").stream()
+                                            .noneMatch(
+                                                    n ->
+                                                            n instanceof Label l
+                                                                    && l.getText()
+                                                                            .matches(
+                                                                                    "(?s).*\\d{4}-\\d{2}-\\d{2}T.*")));
+                            return don.ma();
+                        });
+        var service = new DatThueService();
+        var nv =
+                new DangNhapService()
+                        .dangNhap("verify_staff", "Only-for-verification-2026".toCharArray());
+        var khach =
+                new DangNhapService()
+                        .dangNhap("verify_ui_customer", "Only-for-verification-2026".toCharArray());
+        var don =
+                service.donThue(khach).stream().filter(d -> d.ma() == ma).findFirst().orElseThrow();
+        assertEquals(khach.maHoSo(), don.maKhach());
+        service.deXuatDieuKhoan(
+                nv, ma, don.phienBan(), BigDecimal.valueOf(100000), BigDecimal.valueOf(10000));
+        fx(
+                () -> {
+                    button(tabs(stage).getTabs().get(1).getContent(), "Nạp lại").fire();
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    var root = tabs(stage).getTabs().get(1).getContent();
+                    assertFalse(button(root, "Đồng ý điều khoản").isDisabled());
+                    anh(stage.getScene(), "khach-don-cho-duyet.png");
+                    button(root, "Đồng ý điều khoản").fire();
+                    var form = cuaSo("Đồng ý điều khoản").getScene().getRoot();
+                    assertTrue(
+                            form.lookupAll(".label").stream()
+                                    .anyMatch(
+                                            n ->
+                                                    n instanceof Label l
+                                                            && l.getText()
+                                                                    .contains(
+                                                                            "Phí trả muộn: "
+                                                                                    + vn.nhom.thuexe
+                                                                                            .ui.Ui
+                                                                                            .tien(
+                                                                                                    BigDecimal
+                                                                                                            .valueOf(
+                                                                                                                    10000)))));
+                    assertTrue(button(form, "Tôi xác nhận đồng ý").isDisabled());
+                    ((CheckBox) form.lookup(".check-box")).setSelected(true);
+                    button(form, "Tôi xác nhận đồng ý").fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        !dangMo("Đồng ý điều khoản")
+                                && !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        assertNotNull(
+                service.donThue(khach).stream()
+                        .filter(d -> d.ma() == ma)
+                        .findFirst()
+                        .orElseThrow()
+                        .dongYDieuKhoan());
+        fx(
+                () -> {
+                    var root = tabs(stage).getTabs().get(1).getContent();
+                    assertTrue(button(root, "Đồng ý điều khoản").isDisabled());
+                    button(root, "Hủy yêu cầu chờ duyệt").fire();
+                    var form = cuaSo("Hủy yêu cầu #" + ma).getScene().getRoot();
+                    nhap(form, "Lý do hủy", "Khách đổi kế hoạch trong kiểm thử");
+                    button(form, "Xác nhận hủy yêu cầu").fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        !dangMo("Hủy yêu cầu #" + ma)
+                                && !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        assertEquals(
+                "DA_HUY",
+                service.donThue(khach).stream()
+                        .filter(d -> d.ma() == ma)
+                        .findFirst()
+                        .orElseThrow()
+                        .trangThai());
+        fx(
+                () -> {
+                    var root = tabs(stage).getTabs().get(1).getContent();
+                    assertTrue(button(root, "Hủy yêu cầu chờ duyệt").isDisabled());
+                    chonMa((Parent) root, "Lọc trạng thái đơn của tôi", "Hoàn tất");
+                    assertTrue(
+                            ((ListView<?>) root.lookup("#don-cua-toi"))
+                                    .getItems().stream()
+                                            .allMatch(
+                                                    o ->
+                                                            ((DonThue) o)
+                                                                    .trangThai()
+                                                                    .equals("HOAN_TAT")));
+                    chonMa((Parent) root, "Lọc trạng thái đơn của tôi", "Từ chối");
+                    assertTrue(((ListView<?>) root.lookup("#don-cua-toi")).getItems().isEmpty());
+                    assertTrue(button(root, "Biên bản / thanh toán").isDisabled());
+                    anh(stage.getScene(), "khach-don-trong.png");
+                    chonMa((Parent) root, "Lọc trạng thái đơn của tôi", "Tất cả");
+                    stage.setWidth(stage.getWidth() + 900 - stage.getScene().getWidth());
+                    stage.setHeight(stage.getHeight() + 650 - stage.getScene().getHeight());
+                    return 0;
+                });
+        doi(() -> stage.getScene().getWidth() <= 902);
+        fx(
+                () -> {
+                    anh(stage.getScene(), "khach-don-900.png");
+                    return 0;
+                });
     }
 
     private long taoDonGiaoDien() {
@@ -618,7 +854,7 @@ class GiaoDienTest {
                 () -> {
                     var root = tabs(stage).getTabs().get(1).getContent();
                     @SuppressWarnings("unchecked")
-                    var list = (ListView<DonThue>) root.lookup(".list-view");
+                    var list = (ListView<DonThue>) root.lookup("#don-cua-toi");
                     list.getSelectionModel()
                             .select(
                                     list.getItems().stream()

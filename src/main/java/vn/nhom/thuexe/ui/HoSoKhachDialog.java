@@ -28,9 +28,11 @@ public final class HoSoKhachDialog {
                         List.of(KhachHang.TrangThai.values()),
                         k == null ? KhachHang.TrangThai.HOAT_DONG : k.trangThai());
         state.setDisable(caNhan);
+        f.hienTruong("Trạng thái", !caNhan);
         var msg = Ui.nhan("Họ tên và điện thoại bắt buộc. Bổ sung CCCD trước xác nhận thuê.");
         var body = new VBox(12, f, msg);
-        var d = Ui.hopThoai(owner, "Hồ sơ khách hàng", body);
+        var d = Ui.hopThoai(owner, caNhan ? "Hồ sơ của tôi" : "Hồ sơ khách hàng", Ui.cuon(body));
+        d.getDialogPane().setPrefHeight(660);
         body.getChildren()
                 .add(
                         Ui.nut(
