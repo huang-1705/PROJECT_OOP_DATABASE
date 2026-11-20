@@ -17,7 +17,9 @@ public final class DonThueView extends BorderPane {
         phien=p;detail.setEditable(false);detail.setWrapText(true);
         list.setCellFactory(v->new ListCell<>() { @Override protected void updateItem(DonThue b,boolean empty) {super.updateItem(b,empty);setText(empty||b==null?null:"#"+b.ma()+" · "+b.tenKhach()+" · "+Ui.trangThaiDon(b.trangThai())+" · "+b.batDau());} });
         list.getSelectionModel().selectedItemProperty().addListener((o,a,b)->hien(b));
-        var bar=new FlowPane(10,10,Ui.nut("Nạp lại",this::nap),Ui.nut("Đồng ý điều khoản",()->Ui.thu(message,this::dongY)),
+        var bar=new FlowPane(10,10);
+        if(staff())bar.getChildren().add(Ui.nut("Lập đơn hộ khách",this::lapHo));
+        bar.getChildren().addAll(Ui.nut("Nạp lại",this::nap),Ui.nut(staff()?"Ghi nhận khách đồng ý":"Đồng ý điều khoản",()->Ui.thu(message,this::dongY)),
             Ui.nut("Hủy yêu cầu chờ duyệt",()->lyDo(false)));
         if(staff())bar.getChildren().addAll(Ui.nut("Cọc / phí muộn",()->Ui.thu(message,this::dieuKhoan)),Ui.nut("Xác nhận đơn",()->Ui.thu(message,this::xacNhan)),
             Ui.nut("Duyệt địa chỉ giao xe",()->Ui.thu(message,this::duyetDiaChi)),
@@ -27,6 +29,11 @@ public final class DonThueView extends BorderPane {
         sceneProperty().addListener((o,a,b)->{if(a==null&&b!=null)nap();});
     }
     private boolean staff() {return phien.vaiTro()==PhienDangNhap.VaiTro.NHAN_VIEN;}
+    private void lapHo() {
+        var view=new DanhMucView(()->phien);
+        var d=Ui.hopThoai(getScene().getWindow(),"Lập đơn hộ khách",view);
+        d.getDialogPane().setPrefSize(1100,740);d.setOnHidden(e->nap());d.show();
+    }
     private DonThue chon() {var b=list.getSelectionModel().getSelectedItem();if(b==null)throw new IllegalArgumentException("Chọn một đơn thuê trước");return b;}
     private void nap() {Ui.chay(this,message,()->service.donThue(phien),rows->{list.getItems().setAll(rows);detail.clear();message.setText(rows.size()+" đơn thuê");});}
     private void hien(DonThue b) {

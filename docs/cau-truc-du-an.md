@@ -8,16 +8,16 @@ Phạm vi đã chốt: hai giao diện khách hàng/nhân viên, một hợp đ�
 
 ### Sơ đồ kiến trúc bên trong ứng dụng
 
-Dự án là ứng dụng desktop JavaFX, tổ chức mã nguồn theo các tầng. Đây là kiến trúc để nhóm triển khai; hiện chỉ có bộ khung thư mục và Maven, chưa có mã Java hoặc script SQL.
+Dự án là ứng dụng desktop JavaFX, đã có danh mục xe, quản lý xe/biểu giá, hồ sơ/đăng nhập và đặt/duyệt đơn qua JDBC. Giao diện hiện dựng bằng Java trong `ui/`, dùng CSS chung; chưa dùng FXML. Luồng giao/trả xe và quyết toán còn phải tích hợp tiếp.
 
 ```mermaid
 flowchart TB
     subgraph CLIENT["Ứng dụng Java trên máy khách"]
-        UI["View: JavaFX, FXML và CSS<br/>Khách hàng / Nhân viên"]
-        C["Controller<br/>Nhận thao tác, đọc form, hiện kết quả"]
-        S["Service<br/>Quyền, lịch, báo giá,<br/>giao nhận và quyết toán"]
+        UI["View: JavaFX bằng Java và CSS<br/>Khách hàng / Nhân viên"]
+        C["Sự kiện trong ui/<br/>Nhận thao tác, đọc form, hiện kết quả"]
+        S["Service<br/>Quyền, lịch, báo giá và duyệt đơn"]
         R["Repository<br/>Đọc/ghi SQL bằng JDBC"]
-        M["Model<br/>Khách hàng, xe, booking,<br/>chi tiết thuê, giao dịch tiền"]
+        M["Model<br/>Khách hàng, xe, biểu giá,<br/>đơn và chi tiết thuê"]
         UI --> C
         C --> S
         S --> R
@@ -55,17 +55,17 @@ ACCOUNT xác định người sử dụng ứng dụng, SQL Login cấp quyền 
 |---|---|---|
 | Nhánh Git main | Một phiên bản mã nguồn được cả nhóm tích hợp/review | Không phải thư mục hay file; có thể chứa cả src, docs, database... |
 | Thư mục src/main/ | Nơi chứa code và tài nguyên CHÍNH của ứng dụng theo quy ước Maven | Có code ứng dụng của cả bốn người, nhưng không chứa mọi tài liệu hay test |
-| File MainApp.java | Lớp khởi chạy JavaFX, dựng cửa sổ đầu tiên và điều hướng ban đầu | Không; không dồn CRUD, SQL, giá tiền vào file này. File chưa được viết |
+| File MainApp.java | Lớp khởi chạy JavaFX, dựng cửa sổ đầu tiên và điều hướng theo phiên đăng nhập | Gọi các view; không dồn SQL và nghiệp vụ vào file này |
 
 Ví dụ Duy đứng trên nhánh feature/duy-dat-nhieu-xe vẫn viết vào src/main/java và src/main/resources. Chữ main trong đường dẫn không yêu cầu Duy chuyển sang nhánh Git main. Nhánh thay đổi PHIÊN BẢN file, không phải một thư mục tên feature bên trong dự án.
 
 ### Đọc danh sách xe bằng JDBC
 
-Chạy `vn.nhom.thuexe.tools.DemoXeDatabase` để đọc xe thật từ SQL Server. Điền `db.url`, `db.user`, `db.password` trong `config/database.properties` theo file mẫu; cấu hình cục bộ không đưa lên Git. Mở project từ thư mục có `pom.xml` để đường dẫn cấu hình và tài nguyên được tìm đúng.
+Chạy `vn.nhom.thuexe.MainApp` để dùng ứng dụng tích hợp, cấu hình tại `config/database.app.properties`. `tools.DemoXeDatabase` là demo chỉ đọc cũ, dùng `config/database.properties`. Điền theo file mẫu tương ứng; cấu hình có mật khẩu không đưa lên Git. Mở project từ thư mục có `pom.xml` để đường dẫn cấu hình và tài nguyên được tìm đúng.
 
 `XeRepository.docTatCa()` đọc VEHICLE cùng CAR/MOTORBIKE và tạo đối tượng OTo/XeMay. Xe thiếu loại con hoặc thuộc cả hai loại làm thao tác đọc báo lỗi, không bị bỏ qua âm thầm. Kết nối, statement và kết quả được đóng sau khi đọc. Giao diện nạp dữ liệu nền, có nút nạp lại, phân biệt lỗi đọc với bảng rỗng. Dữ liệu cập nhật từ SSMS xuất hiện sau khi nạp lại.
 
-`database/07_du_lieu_xe_mau.sql` thêm ba xe mẫu khi bảng xe rỗng, ghi cha/con trong cùng transaction; không chạy lại trên bảng đã có xe. `database/02_kiem_tra_xe.sql` dùng để kiểm tra dữ liệu và ràng buộc. Demo JDBC chỉ xem/lọc xe; demo đặt thuê của Duy vẫn là dữ liệu RAM và giá mẫu.
+`database/07_du_lieu_xe_mau.sql` thêm ba xe mẫu khi bảng xe rỗng; không chạy lại trên bảng đã có xe. `13_bieu_gia_mau.sql` bổ sung biểu giá mẫu, `15_khach_cua_hang_tai_xe_mau.sql` bổ sung khách/cửa hàng/tài xế DEMO và có query kiểm tra. MainApp dùng dữ liệu JDBC; các kho RAM chỉ thuộc demo cũ.
 
 ## 2 Thư mục gốc của dự án nằm ở đâu
 
@@ -73,7 +73,7 @@ Máy Hoàng đang dùng E:\Hoctap\Doan\quan-ly-thue-xe. Sau clone, máy các b�
 
 ## 3 Cây thư mục
 
-Các README nhỏ và file giữ thư mục trống được lược khỏi cây. Hiện chưa có lớp Java; các thư mục chỉ giữ cấu trúc để triển khai. `database.properties` và `target/` là dữ liệu cục bộ, không được commit.
+Các README nhỏ và file giữ thư mục trống được lược khỏi cây. Cấu hình có mật khẩu và `target/` là dữ liệu cục bộ, không được commit.
 
 ```text
 quan-ly-thue-xe/
@@ -87,12 +87,14 @@ quan-ly-thue-xe/
 ├── .git/                               Lịch sử Git cục bộ
 │
 ├── config/                             Cấu hình khi chạy
-│   ├── database.example.properties     Mẫu dùng chung
-│   └── database.properties             Tài khoản riêng; không commit
+│   ├── database.example.properties     Mẫu cho demo chỉ đọc
+│   ├── database.app.example.properties Mẫu cho MainApp
+│   └── *.properties cục bộ             Tài khoản riêng; không commit
 │
 ├── database/                           Script SQL; không phải database thật
 │   ├── README.md                       Để trống
-│   └── migrations/                     Script thay đổi cấu trúc
+│   ├── 01_*.sql … 15_*.sql             Cấu trúc, migration, dữ liệu mẫu và query
+│   └── tests/                          SQL và script kiểm thử database riêng
 │
 ├── docs/
 │   ├── cau-truc-du-an.md               Kiến trúc và thư mục
@@ -106,22 +108,24 @@ quan-ly-thue-xe/
 ├── src/
 │   ├── main/                          Phần ứng dụng; khác nhánh Git main
 │   │   ├── java/vn/nhom/thuexe/        Package gốc vn.nhom.thuexe
+│   │   │   ├── MainApp.java            Khởi chạy và điều hướng theo phiên
 │   │   │   ├── config/                Code mở kết nối
-│   │   │   │   └── DatabaseConnection.java (dự kiến)
+│   │   │   │   └── KetNoiDatabase.java
 │   │   │   ├── tools/                 Công cụ kiểm tra
-│   │   │   │   └── DatabaseCheck.java (dự kiến)
+│   │   │   │   └── TaoNhanVienNoiBo.java, DemoXeDatabase.java...
 │   │   │   ├── model/                 Đối tượng nghiệp vụ
 │   │   │   │   └── enums/             Vai trò, trạng thái...
-│   │   │   ├── controller/            Nhận thao tác giao diện
+│   │   │   ├── ui/                    Dựng giao diện và nhận sự kiện bằng Java
+│   │   │   ├── controller/            Chỗ dành cho controller nếu cần tách sau
 │   │   │   ├── service/               Nghiệp vụ và transaction
 │   │   │   ├── repository/            SQL qua JDBC
 │   │   │   └── exception/             Ngoại lệ khi cần
 │   │   └── resources/vn/nhom/thuexe/
-│   │       ├── view/                  FXML: bố cục màn hình
+│   │       ├── view/                  Chỗ dành cho FXML; hiện chưa sử dụng
 │   │       ├── css/                   Màu sắc, font, định dạng
 │   │       └── images/                Ảnh và icon
 │   └── test/java/vn/nhom/thuexe/
-│       └── service/                   Kiểm thử nghiệp vụ
+│       └── *Test.java                  Kiểm thử quy tắc, JDBC và JavaFX
 │
 └── target/                            Maven tự sinh; không commit
 ```
@@ -130,65 +134,61 @@ quan-ly-thue-xe/
 
 ## 4 Chi tiết các thư mục Java theo một ví dụ
 
-| Folder | Trả lời câu hỏi nào | Ví dụ file nhóm sẽ tạo | Giới hạn trách nhiệm |
+| Folder | Trả lời câu hỏi nào | Ví dụ file | Giới hạn trách nhiệm |
 |---|---|---|---|
 | model/ | Trong bài có đối tượng gì, mỗi đối tượng giữ dữ liệu/hành vi gì | Xe.java, HopDong.java, ChiTietHopDong.java | Không mặc định mỗi bảng đúng một lớp hoặc mọi lớp đều phải có bảng |
 | model/enums/ | Những lựa chọn nào là một tập cố định | HinhThucThue.java, TrangThaiHopDong.java | Tên/trạng thái dùng chung phải thống nhất, không mỗi người viết một bộ |
-| controller/ | Người dùng bấm nút/nhập form thì phản ứng thế nào | DatThueController.java | Đọc form, gọi service, hiển thị kết quả; không viết SQL hoặc mọi quy tắc tại đây |
-| service/ | Yêu cầu này có hợp lệ không và thực hiện theo quy tắc nào | HopDongService.java, BaoGiaService.java | Lịch, giá, quyền, trạng thái và transaction; không phụ thuộc Button/Alert |
-| repository/ | Lấy/lưu dữ liệu ở SQL Server thế nào | HopDongRepository.java | PreparedStatement, đọc dòng thành model; không tự quyết giá hay hiển thị hộp thoại |
-| config/ | Kết nối được chuẩn bị như thế nào | DatabaseConnection.java dự kiến | Đọc file config và mở Connection mới; không giữ Connection static cho mọi thao tác |
-| tools/ | Làm sao kiểm tra hạ tầng trước khi viết chức năng | DatabaseCheck.java dự kiến | Chỉ xác minh driver/kết nối; không phải MainApp hay màn hình đồ án |
+| ui/ | Người dùng nhìn thấy gì và thao tác ra sao | DanhMucView.java, QuanLyXeView.java | Dựng JavaFX, đọc form, gọi service và hiển thị kết quả |
+| controller/ | Nếu tách xử lý sự kiện khỏi view thì đặt ở đâu | Hiện chưa tách controller riêng | Không tạo file rỗng chỉ để đủ tầng |
+| service/ | Yêu cầu có hợp lệ không và thực hiện theo quy tắc nào | XeService.java, BieuGiaService.java, DatThueService.java | Lịch, giá, quyền, trạng thái và transaction; không phụ thuộc Button/Alert |
+| repository/ | Lấy/lưu dữ liệu ở SQL Server thế nào | XeRepository.java, DonThueRepository.java | PreparedStatement, đọc dòng thành model; không tự hiện hộp thoại |
+| config/ | Kết nối được chuẩn bị như thế nào | KetNoiDatabase.java | Đọc file config và mở Connection mới |
+| tools/ | Công cụ nội bộ và demo chạy riêng ở đâu | TaoNhanVienNoiBo.java, DemoXeDatabase.java | Không thay MainApp |
 | exception/ | Thao tác bị từ chối vì quy tắc nào | BusinessException.java nếu nhóm chọn tên này | Tạo khi cần, không tạo hàng loạt file rỗng; không nuốt lỗi rồi trả thành công |
 
-Controller gọi service; service gọi repository. Service có thể thực hiện tính toán trong bộ nhớ mà không cần repository, ví dụ kiểm tra công thức giá với dữ liệu giả. Khi một nghiệp vụ cập nhật nhiều bảng, service điều phối cùng transaction/Connection; repository không tự commit riêng làm lưu nửa chừng. Caller phải đóng tài nguyên sau dùng.
+View nhận sự kiện rồi gọi service. Service dùng repository hoặc helper `repository.Database` để truy cập SQL; một số truy vấn hiện còn nằm trong service. Khi cập nhật nhiều bảng, service điều phối cùng transaction/Connection qua `Database.ghi`; repository không tự commit riêng. Tài nguyên JDBC được đóng sau dùng.
 
-## 5 Java FXML CSS và ảnh ghép thành một màn hình như thế nào
+## 5 JavaFX Java và CSS ghép thành một màn hình như thế nào
 
-Ví dụ chức năng khách gửi yêu cầu thuê nhiều xe do Duy phụ trách; những file dưới đây CHƯA có, chỉ minh họa nơi sẽ viết:
+Các file hiện dùng cho chức năng danh mục và đặt thuê:
 
 ```text
-src/main/resources/vn/nhom/thuexe/view/dat-thue-view.fxml
-    Bố cục màn hình: bảng xe đã chọn, giờ nhận/trả, nút Gửi yêu cầu
-src/main/resources/vn/nhom/thuexe/css/app.css
-    Màu nút, font, khoảng cách và trạng thái hiển thị
-src/main/java/vn/nhom/thuexe/controller/DatThueController.java
-    Nhận sự kiện Gửi yêu cầu, đọc form và gọi HopDongService
-src/main/java/vn/nhom/thuexe/service/HopDongService.java
-    Kiểm tra người đặt, danh sách xe và điều kiện trước khi lưu yêu cầu
-src/main/java/vn/nhom/thuexe/repository/HopDongRepository.java
-    Thực hiện SQL cần thiết theo transaction đã thống nhất
-src/main/java/vn/nhom/thuexe/model/HopDong.java
-src/main/java/vn/nhom/thuexe/model/ChiTietHopDong.java
-    Các đối tượng biểu diễn hợp đồng và từng xe được chọn
+MainApp.java                Khởi chạy, đăng nhập và mở các view
+ui/DanhMucView.java          Bố cục danh mục, bộ lọc và giỏ xe
+ui/ChonKhachForm.java        Tìm/thêm khách khi nhân viên lập hộ
+ui/NhanXeForm.java           Nhận tại cửa hàng hoặc địa chỉ tận nơi
+service/DatThueService.java  Quyền, giá, lịch và điều kiện lưu/duyệt đơn
+repository/DonThueRepository.java  Đọc đơn/chi tiết từ SQL Server
+model/DonThue.java           Dữ liệu đơn dùng để hiển thị
+resources/vn/nhom/thuexe/css/demo-xe.css  Màu, font và định dạng chung
 ```
 
 Luồng thao tác:
 
 ```text
-Người dùng bấm nút trên FXML
-    → Controller nhận thao tác
+Người dùng bấm nút JavaFX
+    → Handler trong view đọc form
     → Service kiểm tra/xử lý nghiệp vụ
     → Repository dùng JDBC khi cần truy cập dữ liệu
     → SQL Server trả kết quả
-    → Kết quả/lỗi được đưa lại Controller để hiện lên màn hình
+    → Kết quả/lỗi được đưa lại view để hiện lên màn hình
 ```
 
-FXML không tự lưu database, CSS không xử lý nghiệp vụ và SQL Server không biết nút JavaFX nào vừa được bấm. CSS JavaFX thường dùng thuộc tính -fx-; không chép mọi CSS website rồi coi là tương thích. Ảnh/FXML/CSS phải được nạp qua đường dẫn tài nguyên phù hợp, không ghi cứng ổ E: của Hoàng.
+Java dựng các control và layout như BorderPane, VBox, TilePane, ScrollPane. CSS dùng thuộc tính -fx- để định dạng, không xử lý nghiệp vụ. Ảnh/CSS nạp qua classpath, không ghi cứng ổ E: của Hoàng. Nếu sau này dùng FXML thì đó là lựa chọn tách bố cục, hiện chưa cần chuyển giao diện sang FXML.
 
-MainApp.java sau này khởi động JavaFX và mở màn hình đầu tiên. Chưa có MainApp/FXML thì DatabaseCheck chạy được vẫn chưa có giao diện ứng dụng. MainApp không thay Controller của từng màn hình.
+MainApp đã khởi động giao diện khách; sau đăng nhập sẽ mở các tab tương ứng khách hoặc nhân viên. Các view xử lý sự kiện của màn hình mình và gọi chung service.
 
 ### Ví dụ nghiệp vụ cần nhiều bước
 
 Khi nhân viên xác nhận booking hai xe, controller gửi yêu cầu đến service. Service kiểm tra quyền/trạng thái, điều phối cùng Connection/transaction để repository kiểm tra lại lịch từng xe/tài xế và ghi phân công/xác nhận. Nếu một xe xung đột hoặc một bước thất bại thì rollback toàn thao tác; không xác nhận dở xe còn lại. Chiến lược khóa/cô lập cần ngăn hai phiên cùng nhận lịch trùng, không chỉ đặt các lệnh trong transaction. Giá xe đã gửi được giữ theo nghiệp vụ.
 
-Khi triển khai JavaFX, JDBC và thao tác chờ lâu cần chạy bằng tác vụ nền phù hợp để không chặn JavaFX Application Thread; chỉ cập nhật thành phần giao diện trên luồng JavaFX. Service trả dữ liệu/lỗi, không tự mở Alert. Đây là hướng triển khai, chưa phải chức năng đã viết.
+`Ui.chay` chạy JDBC bằng Task nền để không chặn JavaFX Application Thread; callback cập nhật giao diện trên luồng JavaFX. Service trả dữ liệu/lỗi, không tự mở Alert.
 
 ## 6 Vì sao đường dẫn có vn nhom thuexe lặp hai lần
 
 Trong java/, đường dẫn vn/nhom/thuexe/service/BaoGiaService.java tương ứng package vn.nhom.thuexe.service; file Java phải khai báo đúng package. Các folder vn, nhom, thuexe ghép thành tên tổ chức mã nguồn, không chia theo người và không chứa ba ứng dụng khác nhau.
 Trong resources/, tiền tố vn/nhom/thuexe chỉ là cách tổ chức tài nguyên nhóm đang dùng. Nó không biến file FXML thành package Java và không yêu cầu chép file .java sang đó. Cùng tên tiền tố giúp nhóm thống nhất vị trí tìm tài nguyên. Khi chạy, Maven đưa code đã biên dịch và tài nguyên vào classpath.
-Trong test/java/, dùng tên package tương ứng để dễ tìm phần được kiểm tra. BaoGiaServiceTest.java (sẽ viết) kiểm tra BaoGiaService.java, không phải bản sao của service và không phải màn hình khách sử dụng.
+Trong test/java/, dùng tên package tương ứng để dễ tìm phần được kiểm tra. QuyTacTest kiểm tra quy tắc, JdbcNghiepVuTest kiểm tra database và GiaoDienTest thao tác JavaFX trên database thử.
 
 ## 7 Hai thư mục config khác nhau
 
@@ -196,13 +196,15 @@ Trong test/java/, dùng tên package tương ứng để dễ tìm phần đư�
 |---|---|---|
 | config/database.example.properties ở gốc | File mẫu tên cấu hình, không mật khẩu thật | Có |
 | config/database.properties ở gốc | File riêng chứa URL/tài khoản SQL của người chạy | Không |
+| config/database.app.example.properties ở gốc | Mẫu cấu hình MainApp | Có |
+| config/database.app.properties ở gốc | SQL Login cục bộ dùng cho MainApp | Không |
 | src/main/java/vn/nhom/thuexe/config/ | Code Java đọc cấu hình và mở kết nối | Có |
 
-Không chuyển mật khẩu vào resources vì tài nguyên có thể được đóng gói chung ứng dụng. DatabaseConnection dự kiến đọc config/database.properties tính từ thư mục làm việc; chạy từ gốc chứa pom.xml hoặc chỉ định db.config theo hướng dẫn cài đặt. Nếu thiếu file thì tạo từ bản mẫu, không sửa Java để hardcode mật khẩu.
+Không chuyển mật khẩu vào resources. KetNoiDatabase đọc cấu hình tính từ thư mục làm việc; MainApp dùng `app.db.config`, demo chỉ đọc dùng `db.config` nếu cần chỉ định file khác. Nếu thiếu cấu hình thì tạo từ bản mẫu, không hardcode mật khẩu vào Java.
 
 ## 8 Phối hợp giữa các thành viên
 
-Mỗi người tạo Java và FXML/CSS theo chức năng được giao, dùng chung model/service đã thống nhất. Không tạo bản sao cùng một khái niệm theo tên thành viên. File chung như pom.xml, MainApp, CSS và enum cần phối hợp người điều phối trước khi sửa. Phạm vi và giao kèo chi tiết xem [phan-cong.md](phan-cong.md).
+Mỗi người tạo Java/CSS theo chức năng được giao, dùng chung model/service và phiên đăng nhập. Không tạo bản sao cùng một khái niệm theo tên thành viên. File chung như pom.xml, MainApp, CSS và enum cần phối hợp trước khi sửa. Phạm vi và giao kèo chi tiết xem [phan-cong.md](phan-cong.md).
 
 ## 9 Cách tự tạo file đúng vị trí
 
@@ -212,7 +214,7 @@ Mỗi người tạo Java và FXML/CSS theo chức năng được giao, dùng ch
 4. Với FXML, tạo dưới resources/.../view, gắn Controller bằng đúng tên package/lớp và thống nhất đường dẫn nạp. Tự tạo file khi bắt đầu triển khai, không cần lead tạo sẵn tất cả file rỗng.
 5. Chạy build và các kiểm tra phù hợp, đọc git diff rồi gửi PR. git diff cần phản ánh file src/database/docs có chủ đích, không phải file sửa trong target hoặc mật khẩu cá nhân.
 
-Ví dụ tìm nhanh: muốn đổi màu nút → css; muốn xử lý sự kiện nút → controller; muốn đổi quy tắc tính giá → service; muốn đổi câu truy vấn → repository; muốn thêm dữ liệu của đối tượng → model và thiết kế dữ liệu liên quan; muốn đổi cấu trúc bảng → script database theo quy trình duyệt.
+Ví dụ tìm nhanh: muốn đổi màu nút → css; muốn xử lý sự kiện nút → ui; muốn đổi quy tắc tính giá → service; muốn đổi câu truy vấn → repository hoặc truy vấn đang dùng trong service; muốn thêm thuộc tính → model và thiết kế dữ liệu liên quan; muốn đổi cấu trúc bảng → script database theo quy trình duyệt.
 
 ## 10 Database và mã nguồn
 
@@ -231,7 +233,7 @@ SQL Server host qua Tailscale: 100.117.170.89, cổng 1433 theo cấu hình hi�
 - Truy vấn có dữ liệu đầu vào dùng PreparedStatement. Mở Connection cho từng thao tác và đóng bằng try-with-resources; không dùng một Connection static cho toàn ứng dụng.
 - Khi nhiều repository cùng thực hiện một nghiệp vụ, service điều phối cùng Connection/transaction; không commit riêng từng phần.
 - Không đặt mật khẩu trong Java hoặc resources. Chỉ chia sẻ file cấu hình mẫu; không cấp sysadmin/db_owner để chữa lỗi kết nối.
-- Hai giao diện gọi cùng service, không tạo hai thuật toán giá/lịch. Có thể tổ chức FXML dưới view/khach-hang/, view/nhan-vien/, view/chung/ khi triển khai; đây là vị trí gợi ý, chưa phải màn hình đã có.
+- Hai giao diện gọi cùng service, không tạo hai thuật toán giá/lịch. Khi tích hợp thêm màn hình, dùng các view Java hiện có làm bố cục chung.
 
 ## 12 Tài liệu liên quan
 
@@ -239,4 +241,4 @@ Quyền của hai giao diện và quy tắc dùng chung nằm tại [quy-tac-ngh
 
 ## Lưu ý đơn vị giá khi triển khai
 
-Từ 10/11/2026, giá xe chuyển sang ngày 24 giờ; xem NV10/NV14/NV16 trong [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md). Lịch và biên bản vẫn lưu ngày giờ chính xác. Các lớp và script hiện còn trường giá giờ cần được chuyển đổi qua thay đổi riêng; sửa Markdown không tự cập nhật Java/SQL. Phụ thu có tài xế bằng 20% tiền xe, không tính theo giờ phục vụ; phụ phí muộn theo giờ vẫn riêng. Chính sách mới cần đồng bộ snapshot Java/SQL; không tự áp lại cho đơn cũ. Không đổi đồng loạt mọi tên chứa “giờ” sang “ngày”.
+Giá xe trong MainApp và SQL hiện tính theo ngày 24 giờ; xem NV10/NV14/NV16 trong [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md). BOOKING_DETAIL giữ số ngày, đơn giá và tỷ lệ đã chốt. Phụ thu tài xế mặc định 20% tiền xe, không tính theo giờ phục vụ; phí muộn theo giờ là khoản riêng. Đổi biểu giá không áp lại cho đơn đã gửi. Luồng thực hiện hoàn tiền trả sớm thuộc phần quyết toán còn phải tích hợp.

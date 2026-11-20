@@ -37,7 +37,7 @@ public final class KetNoiDatabase {
         }
         boolean windows = url.matches("(?is).*;\\s*integratedSecurity\\s*=\\s*true\\s*(;.*)?");
         if (!windows && (!login.containsKey("user") || !login.containsKey("password"))) {
-            throw new IOException("Cần điền db.user và db.password trong config/database.properties");
+            throw new IOException("Cần điền db.user và db.password trong "+file);
         }
         return DriverManager.getConnection(url, login);
     }
