@@ -530,7 +530,7 @@ class JdbcNghiepVuTest {
                                 danhSach(
                                                 c,
                                                 "SELECT COUNT(*) FROM dbo.BOOKING WHERE BookingID=?"
-                                                    + " AND ReturnLocationID IS NOT NULL",
+                                                        + " AND ReturnLocationID IS NOT NULL",
                                                 r -> r.getLong(1),
                                                 id)
                                         .getFirst());
@@ -586,7 +586,7 @@ class JdbcNghiepVuTest {
                                 danhSach(
                                                 c,
                                                 "SELECT CustomerID,CreatedByEmployeeID FROM"
-                                                    + " dbo.BOOKING WHERE BookingID=?",
+                                                        + " dbo.BOOKING WHERE BookingID=?",
                                                 r -> new long[] {r.getLong(1), r.getLong(2)},
                                                 id)
                                         .getFirst());
@@ -605,14 +605,12 @@ class JdbcNghiepVuTest {
                                 .toList();
         assertEquals(1, customers.size());
         var stores =
-                dat.diaDiem().stream()
-                        .filter(l -> l.ten().equals("Cửa hàng thuê xe DEMO"))
-                        .toList();
+                dat.diaDiem().stream().filter(l -> l.ten().equals("Cửa hàng kiểm thử")).toList();
         assertEquals(1, stores.size());
         var drivers =
                 new HoSoService()
                         .taiXe(nv).stream()
-                                .filter(t -> t.soGiayPhep().equals("DEMO-GPLX-001"))
+                                .filter(t -> t.soGiayPhep().equals("KT-GPLX-001"))
                                 .toList();
         assertEquals(1, drivers.size());
         var customer = customers.getFirst();
@@ -671,7 +669,7 @@ class JdbcNghiepVuTest {
                                 danhSach(
                                                 c,
                                                 "SELECT COUNT(*) FROM dbo.ACCOUNT WHERE"
-                                                    + " CustomerID=?",
+                                                        + " CustomerID=?",
                                                 r -> r.getInt(1),
                                                 customer.ma())
                                         .getFirst())
