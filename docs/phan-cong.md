@@ -85,7 +85,7 @@ Lịch giữ theo từng xe và tài xế của chi tiết; không dùng DaThue 
 
 ### File dự kiến và giới hạn sở hữu
 
-model/HopDong.java, ChiTietHopDong.java, BaoGia.java và enum trạng thái; service/HopDongService.java, LichThueService.java, BaoGiaService.java; repository/HopDongRepository.java, ChiTietHopDongRepository.java và truy vấn lịch theo thiết kế; controller và FXML cho giỏ/yêu cầu/đơn khách, danh sách duyệt/chi tiết nhân viên. Tên có thể sửa khi nhóm duyệt; không tạo tất cả file rỗng cho đủ danh sách.
+Luồng JDBC hiện dùng model/DonThue.java và DonThue.ChiTiet; service/DatThueService.java, ThoiGianThue.java; repository/DonThueRepository.java. Giao diện dựng bằng Java trong ui/, không dùng FXML. Quyền truy cập, lịch và báo giá được kiểm tra tại service, không tạo kho dữ liệu riêng trong RAM.
 Duy sở hữu giữ lịch, giá kế hoạch và quy tắc chuyển trạng thái tổng trước giao. Dũng sở hữu ghi nhận giao/trả và quyết toán nhưng gọi giao kèo chuyển trạng thái dùng chung. Duy không tự tạo giao dịch tiền trùng phần Dũng; hủy có tiền gửi nghĩa vụ hoàn qua dữ liệu/giao kèo đã thống nhất, không đánh dấu đã hoàn.
 
 ### Bàn giao cho người khác
@@ -154,10 +154,10 @@ Tên sau là ý nghĩa API cần thống nhất, chưa phải chữ ký Java b�
 
 ## 7 Thứ tự triển khai và mốc bàn giao
 
-M0: cả nhóm đọc mô tả dữ liệu và quy tắc hiện tại; đối chiếu ghi chú EER còn lệch, ánh xạ lược đồ quan hệ, thống nhất sơ đồ lớp và giao kèo. Xác định giá/mốc/cọc/phí dùng cho dữ liệu demo; không biến số minh họa thành giá bắt buộc.
+M0: cả nhóm đọc mô tả dữ liệu và quy tắc hiện tại; đối chiếu ghi chú EER còn lệch, ánh xạ lược đồ quan hệ, thống nhất sơ đồ lớp và giao kèo. Xác định giá/mốc/cọc/phí dùng cho dữ liệu kiểm thử; không biến số minh họa thành giá bắt buộc.
 M1: Hoàng làm dữ liệu xe/bảng giá; Huy làm hồ sơ/ngữ cảnh; Duy làm model chi tiết/báo giá/lịch; Dũng làm model giao dịch/quyết toán với dữ liệu giả. Tất cả xác nhận JDBC trên máy mình; giả lập ngữ cảnh trong test không phải đăng nhập thật.
 M2: khách chọn hai xe → gửi yêu cầu → nhân viên xác nhận/phân công → giao từng xe → trả từng xe → quyết toán thu/hoàn. Không ghép bằng cách chép file cuối kỳ.
-M3: kiểm tra đồng thời, quyền khách A/B, biểu giá tại mốc, báo cáo chống nhân dòng; chạy thử trên Windows và Mac; hoàn thiện tài liệu và demo. Nhóm tự ghi ngày/hạn theo lịch nộp, chưa gán ngày bịa.
+M3: kiểm tra đồng thời, quyền khách A/B, biểu giá tại mốc, báo cáo chống nhân dòng; chạy thử trên Windows và Mac; hoàn thiện tài liệu và phần trình bày. Nhóm tự ghi ngày/hạn theo lịch nộp, chưa gán ngày bịa.
 
 ## 8 Cách chia file nhánh và review
 

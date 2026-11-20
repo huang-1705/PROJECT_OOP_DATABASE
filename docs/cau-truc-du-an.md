@@ -8,7 +8,7 @@ Phạm vi đã chốt: hai giao diện khách hàng/nhân viên, một hợp đ�
 
 ### Sơ đồ kiến trúc bên trong ứng dụng
 
-Dự án là ứng dụng desktop JavaFX, đã nối danh mục xe, xe/biểu giá, hồ sơ/đăng nhập, đặt/duyệt, giao/nhận, thu/hoàn và quyết toán qua JDBC. Giao diện dựng bằng Java trong `ui/`, dùng CSS chung; chưa dùng FXML. MainApp là ứng dụng tích hợp; các lớp Demo chỉ phục vụ thử riêng.
+Dự án là ứng dụng desktop JavaFX, đã nối danh mục xe, xe/biểu giá, hồ sơ/đăng nhập, đặt/duyệt, giao/nhận, thu/hoàn và quyết toán qua JDBC. Giao diện dựng bằng Java trong `ui/`, dùng CSS chung; chưa dùng FXML. MainApp là điểm khởi chạy duy nhất của ứng dụng; tools/ chỉ giữ công cụ khởi tạo nhân viên nội bộ.
 
 `KhachHangView` ghép ba tab khách: `DanhMucView` để chọn/đặt xe, `DonCuaToiView` để theo dõi đơn và `HoSoCaNhanView` để cập nhật hồ sơ. Gửi yêu cầu thành công mở đúng đơn vừa tạo. Đơn và hồ sơ nạp lại khi chuyển tab; quyền truy cập vẫn kiểm tra ở service. Nhân viên tiếp tục dùng `DonThueView` và `HoSoView`.
 
@@ -49,7 +49,7 @@ flowchart LR
 
 Máy Hoàng có thể vừa chạy SQL Server vừa chạy một bản ứng dụng. Máy chủ phải bật, có mạng và dịch vụ SQL Server hoạt động; Tailscale không vận hành database thay máy chủ. Hai view là hai nhóm màn hình theo vai trò trong cùng ứng dụng, dùng chung service/repository và database.
 
-ACCOUNT xác định người sử dụng ứng dụng, SQL Login cấp quyền database và Tailscale cung cấp đường mạng. Với JDBC trực tiếp, người có quyền SQL rộng vẫn có thể thao tác ngoài JavaFX; kiến trúc hiện dành cho đồ án/demo nội bộ. Quyền khách/nhân viên và giới hạn mô hình được quy định trong tài liệu nghiệp vụ.
+ACCOUNT xác định người sử dụng ứng dụng, SQL Login cấp quyền database và Tailscale cung cấp đường mạng. Với JDBC trực tiếp, người có quyền SQL rộng vẫn có thể thao tác ngoài JavaFX; kiến trúc hiện dành cho đồ án nội bộ. Quyền khách/nhân viên và giới hạn mô hình được quy định trong tài liệu nghiệp vụ.
 
 ### Ba tên main không phải cùng một thứ
 
@@ -63,11 +63,11 @@ Ví dụ Duy đứng trên nhánh feature/duy-dat-nhieu-xe vẫn viết vào src
 
 ### Đọc danh sách xe bằng JDBC
 
-Chạy `vn.nhom.thuexe.MainApp` để dùng ứng dụng tích hợp, cấu hình tại `config/database.app.properties`. `tools.DemoXeDatabase` là demo chỉ đọc cũ, dùng `config/database.properties`. Điền theo file mẫu tương ứng; cấu hình có mật khẩu không đưa lên Git. Mở project từ thư mục có `pom.xml` để đường dẫn cấu hình và tài nguyên được tìm đúng.
+Chạy `vn.nhom.thuexe.MainApp`, cấu hình tại `config/database.app.properties`. Sao chép từ file cấu hình ví dụ rồi điền SQL Login được cấp quyền; không đưa mật khẩu lên Git. Mở project từ thư mục có `pom.xml` để tìm đúng cấu hình và tài nguyên.
 
-`XeRepository.docTatCa()` đọc VEHICLE cùng CAR/MOTORBIKE và tạo đối tượng OTo/XeMay. Xe thiếu loại con hoặc thuộc cả hai loại làm thao tác đọc báo lỗi, không bị bỏ qua âm thầm. Kết nối, statement và kết quả được đóng sau khi đọc. Giao diện nạp dữ liệu nền, có nút nạp lại, phân biệt lỗi đọc với bảng rỗng. Dữ liệu cập nhật từ SSMS xuất hiện sau khi nạp lại.
+`XeRepository.docTatCa(Connection)` đọc VEHICLE cùng CAR/MOTORBIKE và tạo đối tượng OTo/XeMay. Xe thiếu loại con hoặc thuộc cả hai loại làm thao tác đọc báo lỗi, không bị bỏ qua âm thầm. Kết nối, statement và kết quả được đóng sau khi đọc. Giao diện nạp dữ liệu nền, có nút nạp lại, phân biệt lỗi đọc với bảng rỗng. Dữ liệu cập nhật từ SSMS xuất hiện sau khi nạp lại.
 
-`database/07_du_lieu_xe_mau.sql` thêm ba xe mẫu khi bảng xe rỗng; không chạy lại trên bảng đã có xe. `13_bieu_gia_mau.sql` bổ sung biểu giá mẫu, `15_khach_cua_hang_tai_xe_mau.sql` bổ sung khách/cửa hàng/tài xế DEMO và có query kiểm tra. MainApp dùng dữ liệu JDBC; các kho RAM chỉ thuộc demo cũ.
+`database/19_du_lieu_khoi_tao.sql` bổ sung bộ dữ liệu khởi tạo khi danh mục xe còn trống. Dữ liệu kiểm thử nằm riêng trong database/tests/ và chỉ được nạp vào database kiểm thử. MainApp đọc/ghi SQL Server qua service và repository.
 
 ## 2 Thư mục gốc của dự án nằm ở đâu
 
@@ -89,13 +89,12 @@ quan-ly-thue-xe/
 ├── .git/                               Lịch sử Git cục bộ
 │
 ├── config/                             Cấu hình khi chạy
-│   ├── database.example.properties     Mẫu cho demo chỉ đọc
 │   ├── database.app.example.properties Mẫu cho MainApp
 │   └── *.properties cục bộ             Tài khoản riêng; không commit
 │
 ├── database/                           Script SQL; không phải database thật
 │   ├── README.md                       Để trống
-│   ├── 01_*.sql … 15_*.sql             Cấu trúc, migration, dữ liệu mẫu và query
+│   ├── *.sql                               Cấu trúc, migration, dữ liệu mẫu và query
 │   └── tests/                          SQL và script kiểm thử database riêng
 │
 ├── docs/
@@ -114,7 +113,7 @@ quan-ly-thue-xe/
 │   │   │   ├── config/                Code mở kết nối
 │   │   │   │   └── KetNoiDatabase.java
 │   │   │   ├── tools/                 Công cụ kiểm tra
-│   │   │   │   └── TaoNhanVienNoiBo.java, DemoXeDatabase.java...
+│   │   │   │   └── TaoNhanVienNoiBo.java
 │   │   │   ├── model/                 Đối tượng nghiệp vụ
 │   │   │   │   └── enums/             Vai trò, trạng thái...
 │   │   │   ├── ui/                    Dựng giao diện và nhận sự kiện bằng Java
@@ -138,14 +137,14 @@ quan-ly-thue-xe/
 
 | Folder | Trả lời câu hỏi nào | Ví dụ file | Giới hạn trách nhiệm |
 |---|---|---|---|
-| model/ | Trong bài có đối tượng gì, mỗi đối tượng giữ dữ liệu/hành vi gì | Xe.java, HopDong.java, ChiTietHopDong.java | Không mặc định mỗi bảng đúng một lớp hoặc mọi lớp đều phải có bảng |
+| model/ | Trong bài có đối tượng gì, mỗi đối tượng giữ dữ liệu/hành vi gì | Xe.java, DonThue.java, DonThue.ChiTiet | Không mặc định mỗi bảng đúng một lớp hoặc mọi lớp đều phải có bảng |
 | model/enums/ | Những lựa chọn nào là một tập cố định | HinhThucThue.java, TrangThaiHopDong.java | Tên/trạng thái dùng chung phải thống nhất, không mỗi người viết một bộ |
 | ui/ | Người dùng nhìn thấy gì và thao tác ra sao | DanhMucView.java, QuanLyXeView.java | Dựng JavaFX, đọc form, gọi service và hiển thị kết quả |
 | controller/ | Nếu tách xử lý sự kiện khỏi view thì đặt ở đâu | Hiện chưa tách controller riêng | Không tạo file rỗng chỉ để đủ tầng |
 | service/ | Yêu cầu có hợp lệ không và thực hiện theo quy tắc nào | XeService.java, BieuGiaService.java, DatThueService.java | Lịch, giá, quyền, trạng thái và transaction; không phụ thuộc Button/Alert |
 | repository/ | Lấy/lưu dữ liệu ở SQL Server thế nào | XeRepository.java, DonThueRepository.java | PreparedStatement, đọc dòng thành model; không tự hiện hộp thoại |
 | config/ | Kết nối được chuẩn bị như thế nào | KetNoiDatabase.java | Đọc file config và mở Connection mới |
-| tools/ | Công cụ nội bộ và demo chạy riêng ở đâu | TaoNhanVienNoiBo.java, DemoXeDatabase.java | Không thay MainApp |
+| tools/ | Khởi tạo tài khoản nhân viên nội bộ | TaoNhanVienNoiBo.java | Không thay MainApp |
 | exception/ | Thao tác bị từ chối vì quy tắc nào | BusinessException.java nếu nhóm chọn tên này | Tạo khi cần, không tạo hàng loạt file rỗng; không nuốt lỗi rồi trả thành công |
 
 View nhận sự kiện rồi gọi service. Service dùng repository hoặc helper `repository.Database` để truy cập SQL; một số truy vấn hiện còn nằm trong service. Khi cập nhật nhiều bảng, service điều phối cùng transaction/Connection qua `Database.ghi`; repository không tự commit riêng. Tài nguyên JDBC được đóng sau dùng.
@@ -162,7 +161,7 @@ ui/NhanXeForm.java           Nhận tại cửa hàng hoặc địa chỉ tận 
 service/DatThueService.java  Quyền, giá, lịch và điều kiện lưu/duyệt đơn
 repository/DonThueRepository.java  Đọc đơn/chi tiết từ SQL Server
 model/DonThue.java           Dữ liệu đơn dùng để hiển thị
-resources/vn/nhom/thuexe/css/demo-xe.css  Màu, font và định dạng chung
+resources/vn/nhom/thuexe/css/ung-dung.css  Màu, font và định dạng chung
 ui/XuLyDonView.java          Biên bản, phụ phí, thu/hoàn và quyết toán từng đơn
 ui/BaoCaoView.java           Dòng tiền, lịch thuê, xe quá hạn và công nợ
 service/GiaoNhanService.java Giao/nhận, hủy xe chưa giao, chuyển tự lái một lần
@@ -202,13 +201,11 @@ Trong test/java/, dùng tên package tương ứng để dễ tìm phần đư�
 
 | Đường dẫn | Loại nội dung | Đưa Git không |
 |---|---|---|
-| config/database.example.properties ở gốc | File mẫu tên cấu hình, không mật khẩu thật | Có |
-| config/database.properties ở gốc | File riêng chứa URL/tài khoản SQL của người chạy | Không |
 | config/database.app.example.properties ở gốc | Mẫu cấu hình MainApp | Có |
 | config/database.app.properties ở gốc | SQL Login cục bộ dùng cho MainApp | Không |
 | src/main/java/vn/nhom/thuexe/config/ | Code Java đọc cấu hình và mở kết nối | Có |
 
-Không chuyển mật khẩu vào resources. KetNoiDatabase đọc cấu hình tính từ thư mục làm việc; MainApp dùng `app.db.config`, demo chỉ đọc dùng `db.config` nếu cần chỉ định file khác. Nếu thiếu cấu hình thì tạo từ bản mẫu, không hardcode mật khẩu vào Java.
+Không chuyển mật khẩu vào resources. KetNoiDatabase đọc cấu hình tính từ thư mục làm việc; dùng `app.db.config` nếu cần chỉ định file khác. Nếu thiếu cấu hình thì tạo từ bản ví dụ, không hardcode mật khẩu vào Java.
 
 ## 8 Phối hợp giữa các thành viên
 

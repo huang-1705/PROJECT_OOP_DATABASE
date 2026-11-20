@@ -19,7 +19,7 @@ git status
 ```
 
 Thay tên/email mẫu bằng thông tin mình; không đặt tên/email người khác. Nếu Git mở đăng nhập trình duyệt thì dùng tài khoản của mình, không nhập mật khẩu GitHub vào file code. Hoàng đã có bản gốc, không clone lại trừ khi chủ động muốn bản thứ hai.
-Đọc README và hướng dẫn cài đặt. Tạo config/database.properties riêng từ bản mẫu, điền SQL Login riêng; file bị Git bỏ qua. Mở project có sẵn, không dùng New Project để tạo một bản khác.
+Đọc README và hướng dẫn cài đặt. Tạo config/database.app.properties riêng từ bản mẫu, điền SQL Login riêng; file bị Git bỏ qua. Mở project có sẵn, không dùng New Project để tạo một bản khác.
 
 ## B Bắt đầu một nhiệm vụ
 
@@ -104,7 +104,7 @@ git pull --ff-only origin main
 | Nhánh feature pull không nhận main | Pull cập nhật nhánh đang đứng; dùng fetch rồi merge origin/main |
 | Sửa SQL trên server nhưng Git không đổi | Database và file SQL độc lập; phải viết script lưu lại |
 | Đổi nhánh mà dữ liệu vẫn vậy | Nhánh không tách database; không tự reset database chung |
-| config/database.properties không hiện trong Git | Đúng thiết kế, đây là bí mật cục bộ |
+| config/database.app.properties không hiện trong Git | Đúng thiết kế, đây là bí mật cục bộ |
 | Lỗi remote origin already exists | Kiểm tra git remote -v; không thêm lại remote bừa |
 | Push bị từ chối | Đọc lỗi về quyền/nhánh/lịch sử; không dùng --force để vượt qua |
 
