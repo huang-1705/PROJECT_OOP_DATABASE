@@ -150,4 +150,23 @@ class JdbcNghiepVuTest {
         assertEquals(b.maHoSo(),owner[0]);assertEquals(nv.maHoSo(),owner[1]);
         assertTrue(dat.donThue(b).stream().anyMatch(d->d.ma()==id));assertTrue(dat.donThue(a).stream().noneMatch(d->d.ma()==id));
     }
+    @Test void duLieuMauLapDuocCaTuLaiVaCoTaiXeKhongCanTaiKhoanKhach() {
+        var customers=new HoSoService().khachHang(nv).stream().filter(k->"000000000001".equals(k.cccd())).toList();assertEquals(1,customers.size());
+        var stores=dat.diaDiem().stream().filter(l->l.ten().equals("Cửa hàng thuê xe DEMO")).toList();assertEquals(1,stores.size());
+        var drivers=new HoSoService().taiXe(nv).stream().filter(t->t.soGiayPhep().equals("DEMO-GPLX-001")).toList();assertEquals(1,drivers.size());
+        var customer=customers.getFirst();var store=stores.getFirst();var driver=drivers.getFirst();
+        var pickup=new ThongTinNhanXe(ThongTinNhanXe.CachNhan.CUA_HANG,store.ma(),null,customer.hoTen(),customer.dienThoai(),null);
+        for(boolean withDriver:List.of(false,true)) {
+            var start=withDriver?den:tu;var end=withDriver?den.plusDays(1):den;
+            var price=dat.timXe(start,end,withDriver).stream().filter(x->x.duLieu().xe().getMaXe()==vehicle).findFirst().orElseThrow().gia();
+            long id=dat.gui(nv,customer.ma(),List.of(price),start,end,withDriver,pickup,"Kiểm thử dữ liệu mẫu");
+            dat.deXuatDieuKhoan(nv,id,don(id).phienBan(),BigDecimal.ZERO,BigDecimal.valueOf(50000));
+            dat.dongYDieuKhoan(nv,id,don(id).phienBan(),"Khách thử đã đồng ý tại quầy");
+            var detail=don(id).chiTiet().getFirst();
+            dat.xacNhan(nv,id,don(id).phienBan(),withDriver?Map.of(detail.ma(),new DatThueService.PhanCong(driver.ma(),true,"Kế hoạch phục vụ thử, có thời gian nghỉ")):Map.of());
+            assertEquals("DA_XAC_NHAN",don(id).trangThai());assertEquals(customer.ma(),don(id).maKhach());
+            assertEquals(withDriver?driver.ma():null,don(id).chiTiet().getFirst().maTaiXe());
+        }
+        assertEquals(0,doc(c->danhSach(c,"SELECT COUNT(*) FROM dbo.ACCOUNT WHERE CustomerID=?",r->r.getInt(1),customer.ma()).getFirst()).intValue());
+    }
 }

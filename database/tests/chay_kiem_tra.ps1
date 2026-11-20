@@ -12,6 +12,12 @@ function Sql-File([string]$file) {
 }
 Push-Location $repo
 try {
+    $targetRoot = [IO.Path]::GetFullPath((Join-Path $repo 'target'))
+    foreach ($folder in @('classes','test-classes','maven-status')) {
+        $compiledPath = [IO.Path]::GetFullPath((Join-Path $targetRoot $folder))
+        if (-not $compiledPath.StartsWith($targetRoot+[IO.Path]::DirectorySeparatorChar)) { throw 'Invalid compiler output path' }
+        if (Test-Path -LiteralPath $compiledPath) { Remove-Item -LiteralPath $compiledPath -Recurse -Force }
+    }
     New-Item -ItemType Directory -Force target | Out-Null
     "IF DB_ID('$db') IS NOT NULL THROW 51099,'Verification database already exists. Do not overwrite it.',1; CREATE DATABASE [$db];" | & sqlcmd -S localhost -E -C -b
     if ($LASTEXITCODE -ne 0) { throw 'Cannot create isolated verification database' }
@@ -36,6 +42,11 @@ VALUES(@customer,@location,@location,DATEADD(DAY,30,SYSDATETIME()),DATEADD(DAY,3
     $sql = [IO.File]::ReadAllText((Join-Path $repo 'database/14_dia_chi_nhan_xe.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
     $path = Join-Path $repo 'target/verify-address.sql'
     [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
+    Sql-File $path
+    $sql = [IO.File]::ReadAllText((Join-Path $repo 'database/15_khach_cua_hang_tai_xe_mau.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
+    $path = Join-Path $repo 'target/verify-sample.sql'
+    [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
+    Sql-File $path
     Sql-File $path
     $bytes = New-Object byte[] 32
     [Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
