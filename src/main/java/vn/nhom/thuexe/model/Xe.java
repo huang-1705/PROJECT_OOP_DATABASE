@@ -1,8 +1,9 @@
 package vn.nhom.thuexe.model;
 
-import java.util.Objects;
 import vn.nhom.thuexe.model.enums.LoaiNangLuong;
 import vn.nhom.thuexe.model.enums.TrangThaiXe;
+
+import java.util.Objects;
 
 public abstract class Xe {
     private final long maXe;
@@ -15,8 +16,15 @@ public abstract class Xe {
     private TrangThaiXe trangThai;
     private Double congSuatDongCo;
 
-    protected Xe(long maXe, String bienSo, String hang, String dongXe,
-            int namSanXuat, String mauSac, LoaiNangLuong loaiNangLuong, TrangThaiXe trangThai) {
+    protected Xe(
+            long maXe,
+            String bienSo,
+            String hang,
+            String dongXe,
+            int namSanXuat,
+            String mauSac,
+            LoaiNangLuong loaiNangLuong,
+            TrangThaiXe trangThai) {
         if (maXe <= 0) {
             throw new IllegalArgumentException("Mã xe phải dương");
         }
@@ -46,15 +54,41 @@ public abstract class Xe {
         }
     }
 
-    public long getMaXe() { return maXe; }
-    public String getBienSo() { return bienSo; }
-    public String getHang() { return hang; }
-    public String getDongXe() { return dongXe; }
-    public int getNamSanXuat() { return namSanXuat; }
-    public String getMauSac() { return mauSac; }
-    public LoaiNangLuong getLoaiNangLuong() { return loaiNangLuong; }
-    public TrangThaiXe getTrangThai() { return trangThai; }
-    public Double getCongSuatDongCo() { return congSuatDongCo; }
+    public long getMaXe() {
+        return maXe;
+    }
+
+    public String getBienSo() {
+        return bienSo;
+    }
+
+    public String getHang() {
+        return hang;
+    }
+
+    public String getDongXe() {
+        return dongXe;
+    }
+
+    public int getNamSanXuat() {
+        return namSanXuat;
+    }
+
+    public String getMauSac() {
+        return mauSac;
+    }
+
+    public LoaiNangLuong getLoaiNangLuong() {
+        return loaiNangLuong;
+    }
+
+    public TrangThaiXe getTrangThai() {
+        return trangThai;
+    }
+
+    public Double getCongSuatDongCo() {
+        return congSuatDongCo;
+    }
 
     public void setTrangThai(TrangThaiXe trangThai) {
         this.trangThai = Objects.requireNonNull(trangThai, "Thiếu trạng thái xe");
@@ -67,9 +101,23 @@ public abstract class Xe {
 
     @Override
     public String toString() {
-        return "Mã xe=" + maXe + ", biển số=" + bienSo + ", hãng=" + hang
-                + ", dòng=" + dongXe + ", năm=" + namSanXuat + ", màu=" + mauSac
-                + ", năng lượng=" + loaiNangLuong + ", trạng thái=" + trangThai
-                + ", công suất động cơ (kW)=" + congSuatDongCo;
+        return "Mã xe="
+                + maXe
+                + ", biển số="
+                + bienSo
+                + ", hãng="
+                + hang
+                + ", dòng="
+                + dongXe
+                + ", năm="
+                + namSanXuat
+                + ", màu="
+                + mauSac
+                + ", năng lượng="
+                + loaiNangLuong
+                + ", trạng thái="
+                + trangThai
+                + ", công suất động cơ (kW)="
+                + congSuatDongCo;
     }
 }
