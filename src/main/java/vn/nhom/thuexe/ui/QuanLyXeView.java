@@ -16,16 +16,31 @@ public final class QuanLyXeView extends BorderPane {
     private final Label message=Ui.nhan("");
     private List<PhienBanXe> data=List.of();
     private final TextField search=new TextField();
+    private final ComboBox<String> locLoai=new ComboBox<>(),locTrangThai=new ComboBox<>();
     public QuanLyXeView(PhienDangNhap p) {
-        phien=p;search.setPromptText("Tìm tên xe / biển số"); search.textProperty().addListener((o,a,b)->loc());
+        phien=p;search.setPromptText("Tìm tên xe / biển số");search.setAccessibleText("Tìm xe quản lý");
+        locLoai.getItems().addAll("Tất cả loại xe","Ô tô","Xe máy");locLoai.setValue("Tất cả loại xe");
+        locTrangThai.getItems().add("Tất cả tình trạng");for(var state:TrangThaiXe.values())locTrangThai.getItems().add(Ui.ten(state));locTrangThai.setValue("Tất cả tình trạng");
+        locLoai.setAccessibleText("Lọc loại xe");locTrangThai.setAccessibleText("Lọc tình trạng xe");
+        var labelLoai=Ui.nhan("Loại xe");labelLoai.setLabelFor(locLoai);var labelTrangThai=Ui.nhan("Tình trạng vận hành");labelTrangThai.setLabelFor(locTrangThai);
+        var filters=new FlowPane(14,10,new VBox(5,labelLoai,locLoai),new VBox(5,labelTrangThai,locTrangThai),Ui.nut("Xóa bộ lọc",()->{search.clear();locLoai.setValue("Tất cả loại xe");locTrangThai.setValue("Tất cả tình trạng");}));
+        search.textProperty().addListener((o,a,b)->loc());locLoai.valueProperty().addListener((o,a,b)->loc());locTrangThai.valueProperty().addListener((o,a,b)->loc());
+        list.setAccessibleText("Danh sách xe quản lý");list.setPlaceholder(Ui.nhan("Không có xe phù hợp. Thử xóa bộ lọc hoặc nạp lại dữ liệu."));
         var bar=new FlowPane(10,10,Ui.nut("Nạp lại",this::nap),Ui.nut("Thêm xe",()->sua(null)),
             Ui.nut("Sửa xe",()->Ui.thu(message,()->sua(chon()))),Ui.nut("Biểu giá",()->Ui.thu(message,()->gia(chon()))));
-        var top=new VBox(14,bar,search,message);top.setPadding(new Insets(20));setTop(top);setCenter(list);
+        var top=new VBox(14,bar,search,filters,message);top.setPadding(new Insets(20));setTop(top);setCenter(list);
         sceneProperty().addListener((o,a,b)->{if(a==null&&b!=null)nap();});
     }
     private PhienBanXe chon() { var x=list.getSelectionModel().getSelectedItem();if(x==null)throw new IllegalArgumentException("Chọn một xe trước");return x; }
-    private void loc() {var q=search.getText().strip().toLowerCase(Locale.ROOT);list.getItems().setAll(data.stream().filter(x->x.toString().toLowerCase(Locale.ROOT).contains(q)).toList());}
-    private void nap() {Ui.chay(this,message,()->new XeService().tatCa(),r->{data=r;loc();message.setText(r.size()+" xe");});}
+    private void loc() {
+        var q=search.getText().strip().toLowerCase(Locale.ROOT);
+        list.getSelectionModel().clearSelection();
+        list.getItems().setAll(data.stream().filter(x->x.toString().toLowerCase(Locale.ROOT).contains(q))
+            .filter(x->locLoai.getValue().equals("Tất cả loại xe") || (locLoai.getValue().equals("Ô tô")?x.xe() instanceof OTo:x.xe() instanceof XeMay))
+            .filter(x->locTrangThai.getValue().equals("Tất cả tình trạng") || Ui.ten(x.xe().getTrangThai()).equals(locTrangThai.getValue())).toList());
+        message.setText(list.getItems().size()+" / "+data.size()+" xe hiển thị");
+    }
+    private void nap() {Ui.chay(this,message,()->new XeService().tatCa(),r->{data=r;loc();});}
     private void sua(PhienBanXe cu) {
         var x=cu==null?null:cu.xe(); var f=new Ui.Form();
         var loai=f.chon("Loại xe",List.of("Ô tô","Xe máy"),x instanceof XeMay?"Xe máy":"Ô tô");loai.setDisable(cu!=null);
@@ -52,12 +67,19 @@ public final class QuanLyXeView extends BorderPane {
     }
     private void gia(PhienBanXe xe) {
         var prices=new ListView<BieuGiaRepository.BanGia>();prices.setPrefHeight(180);
+        prices.setPlaceholder(Ui.nhan("Xe chưa có biểu giá. Chọn Tạo bản nháp để thêm."));
+        prices.setCellFactory(l->new ListCell<>() {
+            @Override protected void updateItem(BieuGiaRepository.BanGia ban,boolean empty) {
+                super.updateItem(ban,empty);
+                setText(empty||ban==null?null:"#"+ban.gia().getMaBieuGia()+" · "+Ui.ten(ban.gia().getTrangThai())+" · Từ "+ngayGio(ban.gia().getHieuLucTu()));
+            }
+        });
         var detail=new TextArea();detail.setEditable(false);detail.setWrapText(true);detail.setPrefRowCount(7);
         var msg=Ui.nhan("");var body=new VBox(12,Ui.nhan(xe.toString()),prices,detail,msg);body.setPadding(new Insets(12));
         var d=Ui.hopThoai(getScene().getWindow(),"Biểu giá theo phiên bản",body);
         Runnable nap=()->Ui.chay(body,msg,()->new BieuGiaService().tatCa(phien,xe.xe().getMaXe()),r->{prices.getItems().setAll(r);detail.clear();});
         prices.getSelectionModel().selectedItemProperty().addListener((o,a,b)->{
-            if(b==null)return;var g=b.gia();StringBuilder s=new StringBuilder("Từ "+g.getHieuLucTu()+" đến "+Objects.toString(g.getHieuLucDen(),"không giới hạn")+"\nGiới hạn ưu đãi: "+g.getGioiHanUuDai()+"% · giảm trả sớm: "+g.getTyLeGiamTraSom()+"% · tài xế: "+g.getPhuThuTaiXe()+"%\n");
+            if(b==null)return;var g=b.gia();StringBuilder s=new StringBuilder("Từ "+ngayGio(g.getHieuLucTu())+" đến "+(g.getHieuLucDen()==null?"không giới hạn":ngayGio(g.getHieuLucDen()))+"\nGiới hạn ưu đãi: "+g.getGioiHanUuDai()+"% · giảm trả sớm: "+g.getTyLeGiamTraSom()+"% · tài xế: "+g.getPhuThuTaiXe()+"%\n");
             for(var m:g.getCacMucGia())s.append(m.ngayToiThieu()).append("–").append(Objects.toString(m.ngayToiDa(),"∞")).append(" ngày: ").append(Ui.tien(m.donGiaNgay())).append(" / ngày\n");detail.setText(s.toString());
         });
         body.getChildren().add(new FlowPane(10,10,Ui.nut("Nạp lại",nap),Ui.nut("Tạo bản nháp",()->suaGia(xe,null,nap)),
@@ -74,6 +96,7 @@ public final class QuanLyXeView extends BorderPane {
                 }));dialog.show();
             }))));d.show();nap.run();
     }
+    private static String ngayGio(LocalDateTime value) {return java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm").format(value);}
     private void suaGia(PhienBanXe xe,BieuGiaRepository.BanGia cu,Runnable reload) {
         var g=cu==null?null:cu.gia();var f=new Ui.Form();
         f.chu("Hiệu lực từ (yyyy-MM-ddTHH:mm)",g==null?LocalDateTime.now().plusMinutes(5).withSecond(0).withNano(0):g.getHieuLucTu());

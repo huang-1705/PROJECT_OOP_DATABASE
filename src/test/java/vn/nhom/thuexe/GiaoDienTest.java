@@ -83,7 +83,8 @@ class GiaoDienTest {
         ((TextInputControl)root.lookupAll(".text-input").stream().filter(n->name.equals(n.getAccessibleText())).findFirst().orElseThrow()).setText(value);
     }
     @SuppressWarnings("unchecked") private ListView<vn.nhom.thuexe.model.PhienBanXe> danhSachXe(Stage stage) {
-        return (ListView<vn.nhom.thuexe.model.PhienBanXe>)tabs(stage).getTabs().getFirst().getContent().lookup(".list-view");
+        return (ListView<vn.nhom.thuexe.model.PhienBanXe>)tabs(stage).getTabs().getFirst().getContent().lookupAll(".list-view").stream()
+            .filter(n->"Danh sách xe quản lý".equals(n.getAccessibleText())).findFirst().orElseThrow();
     }
     @SuppressWarnings("unchecked") private ListView<vn.nhom.thuexe.repository.BieuGiaRepository.BanGia> danhSachGia() {
         return (ListView<vn.nhom.thuexe.repository.BieuGiaRepository.BanGia>)cuaSo("Biểu giá theo phiên bản").getScene().getRoot().lookup(".list-view");
@@ -105,6 +106,16 @@ class GiaoDienTest {
         fx(()->{
             var root=tabs(stage).getTabs().getFirst().getContent();((TextField)root.lookup(".text-field")).setText(plate);
             assertEquals(1,danhSachXe(stage).getItems().size());danhSachXe(stage).getSelectionModel().selectFirst();
+            @SuppressWarnings("unchecked") var loai=(ComboBox<String>)root.lookupAll(".combo-box").stream().filter(n->"Lọc loại xe".equals(n.getAccessibleText())).findFirst().orElseThrow();
+            @SuppressWarnings("unchecked") var state=(ComboBox<String>)root.lookupAll(".combo-box").stream().filter(n->"Lọc tình trạng xe".equals(n.getAccessibleText())).findFirst().orElseThrow();
+            loai.setValue("Xe máy");assertTrue(danhSachXe(stage).getItems().isEmpty());assertNull(danhSachXe(stage).getSelectionModel().getSelectedItem());
+            loai.setValue("Ô tô");assertEquals(1,danhSachXe(stage).getItems().size());
+            state.setValue("Bảo trì");assertTrue(danhSachXe(stage).getItems().isEmpty());
+            state.setValue("Sẵn sàng");assertEquals(1,danhSachXe(stage).getItems().size());
+            anh(stage.getScene(),"quan-ly-xe-bo-loc.png");
+            button(root,"Xóa bộ lọc").fire();assertEquals("",((TextField)root.lookup(".text-field")).getText());
+            assertEquals("Tất cả loại xe",loai.getValue());assertEquals("Tất cả tình trạng",state.getValue());
+            danhSachXe(stage).getSelectionModel().select(danhSachXe(stage).getItems().stream().filter(x->x.xe().getBienSo().equals(plate)).findFirst().orElseThrow());
             button(stage.getScene().getRoot(),"Biểu giá").fire();return 0;
         });
         doi(()->!button(cuaSo("Biểu giá theo phiên bản").getScene().getRoot(),"Tạo bản nháp").isDisabled());
@@ -121,6 +132,8 @@ class GiaoDienTest {
         });
         doi(()->!danhSachGia().isDisabled()&&danhSachGia().getItems().getFirst().gia().getTrangThai()==vn.nhom.thuexe.model.enums.TrangThaiBieuGia.DA_CONG_BO);
         fx(()->{
+            danhSachGia().applyCss();danhSachGia().layout();
+            assertTrue(danhSachGia().lookupAll(".list-cell").stream().anyMatch(n->n instanceof ListCell<?> c&&c.getText()!=null&&c.getText().contains("Đã công bố")));
             danhSachGia().getSelectionModel().selectFirst();anh(cuaSo("Biểu giá theo phiên bản").getScene(),"nghiem-thu-bieu-gia.png");
             cuaSo("Biểu giá theo phiên bản").hide();((TextField)tabs(stage).getTabs().getFirst().getContent().lookup(".text-field")).clear();return 0;
         });return plate;
