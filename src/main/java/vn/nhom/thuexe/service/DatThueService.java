@@ -129,7 +129,7 @@ public final class DatThueService {
     }
 
     public List<XeHienThi> timXe(LocalDateTime tu, LocalDateTime den, boolean driver) {
-        int days = ChiTietHopDong.soNgayTinhTien(tu, den);
+        int days = ThoiGianThue.soNgayTinhTien(tu, den);
         return doc(
                 c -> {
                     var now = bayGio(c);
@@ -180,7 +180,7 @@ public final class DatThueService {
             boolean driver,
             ThongTinNhanXe nhan,
             String ghiChu) {
-        int ngay = ChiTietHopDong.soNgayTinhTien(tu, den);
+        int ngay = ThoiGianThue.soNgayTinhTien(tu, den);
         if (daXem.isEmpty()
                 || daXem.stream().map(GiaThue::maXe).distinct().count() != daXem.size()) {
             throw new IllegalArgumentException("Chọn ít nhất một xe, không trùng xe");

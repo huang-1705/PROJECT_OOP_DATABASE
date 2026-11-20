@@ -1,21 +1,13 @@
 package vn.nhom.thuexe.repository;
 
-import vn.nhom.thuexe.config.KetNoiDatabase;
 import vn.nhom.thuexe.model.*;
 import vn.nhom.thuexe.model.enums.*;
 
-import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
 public final class XeRepository {
-    public List<Xe> docTatCa() throws SQLException, IOException {
-        try (var c = KetNoiDatabase.mo()) {
-            return docTatCa(c);
-        }
-    }
-
     public List<Xe> docTatCa(java.sql.Connection connection) throws SQLException {
         return doc(connection, null);
     }

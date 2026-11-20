@@ -82,7 +82,7 @@ public final class MainApp {
             scene.getStylesheets()
                     .add(
                             getClass()
-                                    .getResource("/vn/nhom/thuexe/css/demo-xe.css")
+                                    .getResource("/vn/nhom/thuexe/css/ung-dung.css")
                                     .toExternalForm());
             stage.setScene(scene);
         }

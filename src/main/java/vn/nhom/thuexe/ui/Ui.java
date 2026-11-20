@@ -167,7 +167,7 @@ public final class Ui {
         d.setResizable(true);
         d.getDialogPane()
                 .getStylesheets()
-                .add(Ui.class.getResource("/vn/nhom/thuexe/css/demo-xe.css").toExternalForm());
+                .add(Ui.class.getResource("/vn/nhom/thuexe/css/ung-dung.css").toExternalForm());
         return d;
     }
 

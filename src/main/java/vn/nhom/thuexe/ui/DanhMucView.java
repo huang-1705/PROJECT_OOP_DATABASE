@@ -149,7 +149,7 @@ public final class DanhMucView extends BorderPane {
             if (chiTrong.isSelected() && !row.khaDung()) {
                 continue;
             }
-            var image = Ui.nhan(car ? "Ảnh ô tô" : "Ảnh xe máy");
+            var image = Ui.nhan("Chưa có ảnh xe");
             image.getStyleClass().add("vehicle-image");
             image.setAlignment(Pos.CENTER);
             image.setPrefHeight(125);
@@ -210,7 +210,9 @@ public final class DanhMucView extends BorderPane {
         if (daTimTu != null) {
             message.setText(
                     cards.getChildren().isEmpty()
-                            ? "Không có xe phù hợp. Thử bỏ bớt bộ lọc hoặc đổi thời gian."
+                            ? data.isEmpty()
+                                    ? "Chưa có xe được cập nhật. Vui lòng quay lại sau."
+                                    : "Không có xe phù hợp. Thử bỏ bớt bộ lọc hoặc đổi thời gian."
                             : cards.getChildren().size() + " xe hiển thị");
         }
     }

@@ -35,9 +35,9 @@ class QuyTacTest {
     @Test
     void lamTronNgayVaBien24Gio() {
         var t = LocalDateTime.of(2026, 1, 1, 9, 0);
-        assertEquals(1, ChiTietHopDong.soNgayTinhTien(t, t.plusHours(24)));
-        assertEquals(2, ChiTietHopDong.soNgayTinhTien(t, t.plusHours(24).plusNanos(1)));
-        assertThrows(IllegalArgumentException.class, () -> ChiTietHopDong.soNgayTinhTien(t, t));
+        assertEquals(1, ThoiGianThue.soNgayTinhTien(t, t.plusHours(24)));
+        assertEquals(2, ThoiGianThue.soNgayTinhTien(t, t.plusHours(24).plusNanos(1)));
+        assertThrows(IllegalArgumentException.class, () -> ThoiGianThue.soNgayTinhTien(t, t));
     }
 
     @Test
