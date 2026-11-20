@@ -144,4 +144,10 @@ class JdbcNghiepVuTest {
         var old=dat.donThue(nv).stream().filter(d->"CHECK_LEGACY_PICKUP".equals(d.ghiChu())).findFirst().orElseThrow();
         assertEquals("Địa chỉ lịch sử",old.noiNhan());assertEquals("0900",old.nhanXe().dienThoai());assertEquals(ThongTinNhanXe.CachNhan.CUA_HANG,old.nhanXe().cachNhan());
     }
+    @Test void nhanVienLapHoGhiDungKhachVaNhanVienTao() {
+        long id=dat.gui(nv,b.maHoSo(),List.of(gia(false)),tu,den,false,nhanTaiCuaHang(),null);
+        var owner=doc(c->danhSach(c,"SELECT CustomerID,CreatedByEmployeeID FROM dbo.BOOKING WHERE BookingID=?",r->new long[]{r.getLong(1),r.getLong(2)},id).getFirst());
+        assertEquals(b.maHoSo(),owner[0]);assertEquals(nv.maHoSo(),owner[1]);
+        assertTrue(dat.donThue(b).stream().anyMatch(d->d.ma()==id));assertTrue(dat.donThue(a).stream().noneMatch(d->d.ma()==id));
+    }
 }

@@ -107,6 +107,8 @@ Windows: `.\mvnw.cmd clean verify`. Mac: `./mvnw clean verify`.
 
 Chạy `MainApp.java` bằng Run File hoặc Run Project trong NetBeans (Java 21). Terminal có thể dùng `.\mvnw.cmd javafx:run`. `DemoDanhSachXe` là demo bộ nhớ cũ; `DemoXeDatabase` là demo chỉ đọc. Ứng dụng tích hợp hiện tại là `vn.nhom.thuexe.MainApp`.
 
+Nhân viên có ba tab: Quản lý xe / giá, Quản lý đơn thuê, Khách hàng / tài xế. Muốn lập tại quầy, mở Quản lý đơn thuê → Lập đơn hộ khách → chọn xe/thời gian → chọn hồ sơ khách và thông tin nhận xe. Khách đăng nhập có Danh sách xe, Đơn thuê của tôi, Hồ sơ của tôi; không có nút lập hộ hoặc chức năng quản lý.
+
 MainApp dùng `config/database.app.properties`, sao chép từ `config/database.app.example.properties` rồi điền SQL Login được cấp role `thuexe_app`. Demo chỉ đọc tiếp tục dùng `config/database.properties` và `Hoang_demo_read`. Hai file mật khẩu không đưa lên Git. Có thể chỉ định đường dẫn khác bằng `-Dapp.db.config=...` khi chạy Java.
 
 Sau khi đã có cấu trúc 08–10, chạy `14_dia_chi_nhan_xe.sql` một lần để dùng form nhận tại cửa hàng/giao tận nơi. Migration giữ thông tin đơn cũ và cho phép bỏ nơi trả dự kiến; đơn mới chụp địa chỉ/người nhận/điện thoại vào BOOKING. Sau cập nhật cần đóng cửa sổ ứng dụng cũ và chạy lại MainApp. Giao tận nơi không cần thêm địa chỉ khách vào LOCATION; nhân viên dùng “Duyệt địa chỉ giao xe” trước “Xác nhận đơn”.

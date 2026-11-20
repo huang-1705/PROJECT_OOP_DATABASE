@@ -23,15 +23,18 @@ public final class MainApp {
             var menu=new HBox(12,Ui.nhan("THUÊ XE")); menu.setPadding(new javafx.geometry.Insets(18,24,18,24));
             var gap=new Region(); HBox.setHgrow(gap,Priority.ALWAYS); menu.getChildren().add(gap);
             if(phien==null) menu.getChildren().addAll(Ui.nut("Đăng ký",()->dangNhap(true)),Ui.nut("Đăng nhập",()->dangNhap(false)));
-            else menu.getChildren().addAll(Ui.nhan(phien.hoTen()),Ui.nut("Đăng xuất",()->{phien.dangXuat();phien=null;hien();}));
+            else menu.getChildren().addAll(Ui.nhan((phien.vaiTro()==PhienDangNhap.VaiTro.NHAN_VIEN?"Nhân viên · ":"Khách hàng · ")+phien.hoTen()),Ui.nut("Đăng xuất",()->{phien.dangXuat();phien=null;hien();}));
             var tabs=new TabPane();
-            tab(tabs,"Danh sách xe",new DanhMucView(()->phien));
-            if(phien!=null) {
-                tab(tabs,"Đơn thuê",new DonThueView(phien));
-                if(phien.vaiTro()==PhienDangNhap.VaiTro.NHAN_VIEN) {
-                    tab(tabs,"Quản lý xe / giá",new QuanLyXeView(phien));
-                    tab(tabs,"Khách hàng / tài xế",new HoSoView(phien,false));
-                } else tab(tabs,"Hồ sơ của tôi",new HoSoView(phien,true));
+            if(phien!=null && phien.vaiTro()==PhienDangNhap.VaiTro.NHAN_VIEN) {
+                tab(tabs,"Quản lý xe / giá",new QuanLyXeView(phien));
+                tab(tabs,"Quản lý đơn thuê",new DonThueView(phien));
+                tab(tabs,"Khách hàng / tài xế",new HoSoView(phien,false));
+            } else {
+                tab(tabs,"Danh sách xe",new DanhMucView(()->phien));
+                if(phien!=null) {
+                    tab(tabs,"Đơn thuê của tôi",new DonThueView(phien));
+                    tab(tabs,"Hồ sơ của tôi",new HoSoView(phien,true));
+                }
             }
             var root=new BorderPane(tabs,menu,null,null,null);
             var scene=new Scene(root,1120,800);

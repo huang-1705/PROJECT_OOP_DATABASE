@@ -25,6 +25,9 @@ class GiaoDienTest {
         javax.imageio.ImageIO.write(out,"png",Path.of("target",file).toFile());
     }
     @Test void moDanhMucDangNhapNhanVienVaMoForm() throws Exception {
+        vn.nhom.thuexe.repository.Database.doc(c->{if(!c.getCatalog().equals("QUAN_LY_THUE_XE_VERIFY_HOANG"))throw new IllegalStateException("Chỉ kiểm thử giao diện trên database thử");return 0;});
+        new vn.nhom.thuexe.service.DangNhapService().dangKy("verify_ui_customer","Only-for-verification-2026".toCharArray(),
+            new vn.nhom.thuexe.model.KhachHang(0,"Khách kiểm thử giao diện",null,"0900000000",null,null,null,vn.nhom.thuexe.model.KhachHang.TrangThai.HOAT_DONG,null));
         var ready=new CountDownLatch(1);Platform.startup(ready::countDown);assertTrue(ready.await(10,TimeUnit.SECONDS));Platform.setImplicitExit(false);
         Stage stage=fx(()->{var s=new Stage();new MainApp.GiaoDien().start(s);return s;});
         try {
@@ -36,19 +39,40 @@ class GiaoDienTest {
                 for(var n:dialog.getScene().getRoot().lookupAll(".text-field"))if(n instanceof TextField text){if("Tên đăng nhập".equals(n.getAccessibleText()))text.setText("verify_staff");if("Mật khẩu".equals(n.getAccessibleText()))text.setText("Only-for-verification-2026");}
                 button(dialog.getScene().getRoot(),"Đăng nhập").fire();return 0;
             });
-            doi(()->((TabPane)stage.getScene().getRoot().lookup(".tab-pane")).getTabs().size()==4);
-            fx(()->{var tabs=(TabPane)stage.getScene().getRoot().lookup(".tab-pane");tabs.getSelectionModel().select(2);return 0;});
-            doi(()->!((TabPane)stage.getScene().getRoot().lookup(".tab-pane")).getTabs().get(2).getContent().isDisabled());
+            doi(()->tabs(stage).getTabs().stream().map(Tab::getText).toList().equals(java.util.List.of("Quản lý xe / giá","Quản lý đơn thuê","Khách hàng / tài xế")));
+            doi(()->!tabs(stage).getTabs().getFirst().getContent().isDisabled());
             fx(()->{anh(stage.getScene(),"main-nhan-vien.png");button(stage.getScene().getRoot(),"Thêm xe").fire();return 0;});
             fx(()->{
                 var dialog=Window.getWindows().stream().filter(w->w!=stage&&w.isShowing()).findFirst().orElseThrow();
                 button(dialog.getScene().getRoot(),"Lưu xe").fire();
                 assertTrue(dialog.getScene().getRoot().lookupAll(".label").stream().anyMatch(n->n instanceof Label l&&l.getText().contains("không được trống")));
-                anh(dialog.getScene(),"form-xe.png");dialog.hide();button(stage.getScene().getRoot(),"Đăng xuất").fire();
-                assertEquals(1,((TabPane)stage.getScene().getRoot().lookup(".tab-pane")).getTabs().size());return 0;
+                anh(dialog.getScene(),"form-xe.png");dialog.hide();
+                tabs(stage).getSelectionModel().select(1);return 0;
+            });
+            doi(()->!tabs(stage).getTabs().get(1).getContent().isDisabled());
+            fx(()->{button(stage.getScene().getRoot(),"Lập đơn hộ khách").fire();return 0;});
+            doi(()->Window.getWindows().stream().filter(w->w!=stage&&w.isShowing()).anyMatch(w->w.getScene().getRoot().lookupAll(".button").stream().anyMatch(n->n instanceof Button b&&b.getText().equals("Tiếp tục lập đơn hộ khách")&&!b.isDisabled())));
+            fx(()->{
+                var dialog=Window.getWindows().stream().filter(w->w!=stage&&w.isShowing()).findFirst().orElseThrow();
+                assertNotNull(button(dialog.getScene().getRoot(),"Tiếp tục lập đơn hộ khách"));
+                assertTrue(dialog.getScene().getRoot().lookupAll(".button").stream().noneMatch(n->n instanceof Button b&&b.getText().equals("Gửi yêu cầu thuê")));
+                anh(dialog.getScene(),"lap-don-ho-khach.png");dialog.hide();button(stage.getScene().getRoot(),"Đăng xuất").fire();
+                assertEquals(1,tabs(stage).getTabs().size());button(stage.getScene().getRoot(),"Đăng nhập").fire();return 0;
+            });
+            fx(()->{
+                var dialog=Window.getWindows().stream().filter(w->w!=stage&&w.isShowing()).findFirst().orElseThrow();
+                for(var n:dialog.getScene().getRoot().lookupAll(".text-field"))if(n instanceof TextField text){if("Tên đăng nhập".equals(n.getAccessibleText()))text.setText("verify_ui_customer");if("Mật khẩu".equals(n.getAccessibleText()))text.setText("Only-for-verification-2026");}
+                button(dialog.getScene().getRoot(),"Đăng nhập").fire();return 0;
+            });
+            doi(()->tabs(stage).getTabs().stream().map(Tab::getText).toList().equals(java.util.List.of("Danh sách xe","Đơn thuê của tôi","Hồ sơ của tôi")));
+            doi(()->!tabs(stage).getTabs().getFirst().getContent().isDisabled());
+            fx(()->{
+                assertTrue(stage.getScene().getRoot().lookupAll(".button").stream().noneMatch(n->n instanceof Button b&&b.getText().equals("Lập đơn hộ khách")));
+                anh(stage.getScene(),"main-khach-dang-nhap.png");return 0;
             });
         }finally{fx(()->{stage.close();return 0;});Platform.exit();}
     }
+    private TabPane tabs(Stage stage){return (TabPane)stage.getScene().getRoot().lookup(".tab-pane");}
     private void kiemTraFormNhanXe(Stage stage) throws Exception {
         var form=new vn.nhom.thuexe.ui.NhanXeForm(java.util.List.of(new vn.nhom.thuexe.service.DatThueService.DiaDiem(1,"Cửa hàng kiểm thử","12 đường A, phường B, thành phố C",null,"HOAT_DONG")),"Người nhận kiểm thử","0900000000");
         var d=vn.nhom.thuexe.ui.Ui.hopThoai(stage,"Thông tin nhận xe",form);d.show();
