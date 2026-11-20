@@ -29,6 +29,14 @@ public final class Database {
     }
 
     public static <T> T ghi(CongViec<T> job) {
+        return giaoDich(job, "Exclusive");
+    }
+
+    public static <T> T docNhatQuan(CongViec<T> job) {
+        return giaoDich(job, "Shared");
+    }
+
+    private static <T> T giaoDich(CongViec<T> job, String lockMode) {
         return doc(
                 c -> {
                     c.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);
@@ -40,7 +48,7 @@ public final class Database {
                         try (var s = c.prepareCall("{? = call sys.sp_getapplock(?,?,?,?)}")) {
                             s.registerOutParameter(1, Types.INTEGER);
                             s.setString(2, "thuexe-write");
-                            s.setString(3, "Exclusive");
+                            s.setString(3, lockMode);
                             s.setString(4, "Transaction");
                             s.setInt(5, 10000);
                             s.setQueryTimeout(15);
