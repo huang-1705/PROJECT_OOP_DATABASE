@@ -18,7 +18,7 @@ class GiaoDienTest {
         long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(40);
         while(System.nanoTime()<end){if(fx(condition))return;Thread.sleep(75);}fail("Giao diện chưa xử lý xong trong thời gian chờ");
     }
-    private static Button button(Parent root,String text){return root.lookupAll(".button").stream().filter(n->n instanceof Button b&&b.getText().equals(text)).map(n->(Button)n).findFirst().orElseThrow();}
+    private static Button button(Node root,String text){return root.lookupAll(".button").stream().filter(n->n instanceof Button b&&b.getText().equals(text)).map(n->(Button)n).findFirst().orElseThrow();}
     private static void anh(Scene scene,String file) throws Exception {
         var image=scene.snapshot(null);var reader=image.getPixelReader();var out=new java.awt.image.BufferedImage((int)image.getWidth(),(int)image.getHeight(),java.awt.image.BufferedImage.TYPE_INT_ARGB);
         for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,reader.getArgb(x,y));
@@ -47,9 +47,10 @@ class GiaoDienTest {
                 var dialog=Window.getWindows().stream().filter(w->w!=stage&&w.isShowing()).findFirst().orElseThrow();
                 button(dialog.getScene().getRoot(),"Lưu xe").fire();
                 assertTrue(dialog.getScene().getRoot().lookupAll(".label").stream().anyMatch(n->n instanceof Label l&&l.getText().contains("không được trống")));
-                anh(dialog.getScene(),"form-xe.png");dialog.hide();
-                tabs(stage).getSelectionModel().select(1);return 0;
+                anh(dialog.getScene(),"form-xe.png");dialog.hide();return 0;
             });
+            String bienSo=kiemTraXeVaBieuGia(stage);
+            fx(()->{tabs(stage).getSelectionModel().select(1);return 0;});
             doi(()->!tabs(stage).getTabs().get(1).getContent().isDisabled());
             fx(()->{button(stage.getScene().getRoot(),"Lập đơn hộ khách").fire();return 0;});
             doi(()->Window.getWindows().stream().filter(w->w!=stage&&w.isShowing()).anyMatch(w->w.getScene().getRoot().lookupAll(".button").stream().anyMatch(n->n instanceof Button b&&b.getText().equals("Tiếp tục lập đơn hộ khách")&&!b.isDisabled())));
@@ -67,6 +68,7 @@ class GiaoDienTest {
             });
             doi(()->tabs(stage).getTabs().stream().map(Tab::getText).toList().equals(java.util.List.of("Danh sách xe","Đơn thuê của tôi","Hồ sơ của tôi")));
             doi(()->!tabs(stage).getTabs().getFirst().getContent().isDisabled());
+            kiemTraDanhMuc(stage,bienSo);
             fx(()->{
                 assertTrue(stage.getScene().getRoot().lookupAll(".button").stream().noneMatch(n->n instanceof Button b&&b.getText().equals("Lập đơn hộ khách")));
                 anh(stage.getScene(),"main-khach-dang-nhap.png");return 0;
@@ -74,6 +76,71 @@ class GiaoDienTest {
         }finally{fx(()->{stage.close();return 0;});Platform.exit();}
     }
     private TabPane tabs(Stage stage){return (TabPane)stage.getScene().getRoot().lookup(".tab-pane");}
+    private Window cuaSo(String title) {
+        return Window.getWindows().stream().filter(w->w.isShowing()&&w instanceof Stage s&&s.getTitle().equals(title)).findFirst().orElseThrow();
+    }
+    private void nhap(Parent root,String name,String value) {
+        ((TextInputControl)root.lookupAll(".text-input").stream().filter(n->name.equals(n.getAccessibleText())).findFirst().orElseThrow()).setText(value);
+    }
+    @SuppressWarnings("unchecked") private ListView<vn.nhom.thuexe.model.PhienBanXe> danhSachXe(Stage stage) {
+        return (ListView<vn.nhom.thuexe.model.PhienBanXe>)tabs(stage).getTabs().getFirst().getContent().lookup(".list-view");
+    }
+    @SuppressWarnings("unchecked") private ListView<vn.nhom.thuexe.repository.BieuGiaRepository.BanGia> danhSachGia() {
+        return (ListView<vn.nhom.thuexe.repository.BieuGiaRepository.BanGia>)cuaSo("Biểu giá theo phiên bản").getScene().getRoot().lookup(".list-view");
+    }
+    private String kiemTraXeVaBieuGia(Stage stage) throws Exception {
+        String plate="UI-"+java.util.UUID.randomUUID().toString().substring(0,8);
+        fx(()->{
+            button(stage.getScene().getRoot(),"Thêm xe").fire();var form=cuaSo("Thêm xe").getScene().getRoot();
+            nhap(form,"Biển số",plate);nhap(form,"Hãng","Toyota");nhap(form,"Dòng xe","Vios kiểm thử");
+            nhap(form,"Năm sản xuất","2024");nhap(form,"Màu","Trắng");button(form,"Lưu xe").fire();return 0;
+        });
+        doi(()->!danhSachXe(stage).isDisabled()&&danhSachXe(stage).getItems().stream().anyMatch(x->x.xe().getBienSo().equals(plate)));
+        fx(()->{
+            var list=danhSachXe(stage);list.getSelectionModel().select(list.getItems().stream().filter(x->x.xe().getBienSo().equals(plate)).findFirst().orElseThrow());
+            button(stage.getScene().getRoot(),"Sửa xe").fire();var form=cuaSo("Sửa xe").getScene().getRoot();
+            nhap(form,"Màu","Xanh");nhap(form,"Số chỗ ô tô","7");button(form,"Lưu xe").fire();return 0;
+        });
+        doi(()->!danhSachXe(stage).isDisabled()&&danhSachXe(stage).getItems().stream().anyMatch(x->x.xe().getBienSo().equals(plate)&&x.xe().getMauSac().equals("Xanh")&&((vn.nhom.thuexe.model.OTo)x.xe()).getSoCho()==7));
+        fx(()->{
+            var root=tabs(stage).getTabs().getFirst().getContent();((TextField)root.lookup(".text-field")).setText(plate);
+            assertEquals(1,danhSachXe(stage).getItems().size());danhSachXe(stage).getSelectionModel().selectFirst();
+            button(stage.getScene().getRoot(),"Biểu giá").fire();return 0;
+        });
+        doi(()->!button(cuaSo("Biểu giá theo phiên bản").getScene().getRoot(),"Tạo bản nháp").isDisabled());
+        fx(()->{
+            button(cuaSo("Biểu giá theo phiên bản").getScene().getRoot(),"Tạo bản nháp").fire();var form=cuaSo("Soạn biểu giá").getScene().getRoot();
+            nhap(form,"Hiệu lực từ (yyyy-MM-ddTHH:mm)",java.time.LocalDateTime.now().minusSeconds(5).withNano(0).toString());
+            ((TextArea)form.lookup(".text-area")).setText("1,3,500000\n4,*,450000");button(form,"Lưu bản nháp").fire();return 0;
+        });
+        doi(()->!danhSachGia().isDisabled()&&danhSachGia().getItems().size()==1);
+        fx(()->{
+            assertEquals(vn.nhom.thuexe.model.enums.TrangThaiBieuGia.DANG_SOAN,danhSachGia().getItems().getFirst().gia().getTrangThai());
+            danhSachGia().getSelectionModel().selectFirst();button(cuaSo("Biểu giá theo phiên bản").getScene().getRoot(),"Công bố").fire();
+            button(cuaSo("Công bố biểu giá").getScene().getRoot(),"Xác nhận công bố").fire();return 0;
+        });
+        doi(()->!danhSachGia().isDisabled()&&danhSachGia().getItems().getFirst().gia().getTrangThai()==vn.nhom.thuexe.model.enums.TrangThaiBieuGia.DA_CONG_BO);
+        fx(()->{
+            danhSachGia().getSelectionModel().selectFirst();anh(cuaSo("Biểu giá theo phiên bản").getScene(),"nghiem-thu-bieu-gia.png");
+            cuaSo("Biểu giá theo phiên bản").hide();((TextField)tabs(stage).getTabs().getFirst().getContent().lookup(".text-field")).clear();return 0;
+        });return plate;
+    }
+    private void kiemTraDanhMuc(Stage stage,String bienSo) throws Exception {
+        fx(()->{
+            var root=tabs(stage).getTabs().getFirst().getContent();((TextField)root.lookupAll(".text-field").stream().filter(n->n instanceof TextField t&&"Tên xe hoặc biển số".equals(t.getPromptText())).findFirst().orElseThrow()).setText(bienSo);
+            assertEquals(1,root.lookupAll(".check-box").stream().filter(n->n instanceof CheckBox c&&c.getText().equals("Chọn thuê")).count());
+            assertTrue(root.lookupAll(".label").stream().anyMatch(n->n instanceof Label l&&l.getText().contains("7 chỗ")));
+            @SuppressWarnings("unchecked") var loai=(ComboBox<String>)root.lookup(".combo-box");
+            loai.setValue("Xe máy");assertTrue(root.lookupAll(".check-box").stream().noneMatch(n->n instanceof CheckBox c&&c.getText().equals("Chọn thuê")));
+            loai.setValue("Ô tô");
+            @SuppressWarnings("unchecked") var cho=(Spinner<Integer>)root.lookup(".spinner");
+            cho.getValueFactory().setValue(8);assertTrue(root.lookupAll(".check-box").stream().noneMatch(n->n instanceof CheckBox c&&c.getText().equals("Chọn thuê")));
+            cho.getValueFactory().setValue(7);assertTrue(root.lookupAll(".label").stream().anyMatch(n->n instanceof Label l&&l.getText().contains(vn.nhom.thuexe.ui.Ui.tien(new java.math.BigDecimal("500000")))));
+            button(root,"Chi tiết").fire();var detail=cuaSo("Thông tin xe");
+            assertTrue(detail.getScene().getRoot().lookupAll(".label").stream().anyMatch(n->n instanceof Label l&&l.getText().contains(bienSo)&&l.getText().contains("Xanh")));
+            anh(detail.getScene(),"nghiem-thu-chi-tiet-xe.png");detail.hide();anh(stage.getScene(),"nghiem-thu-danh-muc.png");return 0;
+        });
+    }
     private void kiemTraChonKhach(Stage stage) throws Exception {
         var service=new vn.nhom.thuexe.service.HoSoService();
         var nv=new vn.nhom.thuexe.service.DangNhapService().dangNhap("verify_staff","Only-for-verification-2026".toCharArray());
