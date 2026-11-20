@@ -119,6 +119,10 @@ Nhân viên đầu tiên: trên máy chủ đã có quyền Windows SQL Server, 
 
 Để thử lập đơn với dữ liệu giả, chạy `15_khach_cua_hang_tai_xe_mau.sql` sau các migration: có Nguyễn Văn An (DEMO), Cửa hàng thuê xe DEMO và Trần Minh Bình (DEMO). Script có query kiểm tra, chạy lại không thêm trùng và không ghi đè hồ sơ; không tạo tài khoản khách hay đơn thuê sẵn. Khi xác nhận đơn có tài xế cần chọn tài xế, đối chiếu giấy phép và ghi kế hoạch phục vụ/nghỉ.
 
+Sau migration 14, chạy `16_giao_nhan_quyet_toan.sql` đúng một lần. File này tạo HANDOVER_RECORD, SURCHARGE, PAYMENT và các trường chốt/chuyển tự lái; cấp SELECT/INSERT ba bảng mới cho role `thuexe_app`, không cấp sửa/xóa sổ. Database mới cũng cần 16; file 12 có thể cấp role sau 16. Dùng `17_kiem_tra_giao_nhan.sql` để kiểm tra ràng buộc, biên bản và đối soát tiền; đây là query chỉ đọc, không tạo đơn hay giao dịch.
+
+Chọn đơn → Giao nhận / thu hoàn: ghi tiền cọc thực nhận, chọn từng xe để giao/nhận; bổ sung phụ phí đã được khách đồng ý trước Chốt quyết toán, rồi thu thêm hoặc hoàn đúng số dư. Có tài xế được chuyển sang tự lái một lần tại thời điểm bàn giao hiện tại. Khách mở Biên bản / thanh toán để xem đơn mình. Báo cáo thu / hoàn lọc dòng tiền theo ngày giao dịch và trạng thái hiện tại của đơn; xe quá hạn/công nợ là số liệu hiện tại. Thu/hoàn là nhân viên ghi nhận sau đối soát, chưa tích hợp cổng thanh toán.
+
 `.\mvnw.cmd test` chạy kiểm tra quy tắc Java, không tự sửa database. Kiểm thử JDBC đầy đủ trên Windows: `./database/tests/chay_kiem_tra.ps1`; thêm `-GiaoDien` để kiểm tra thao tác JavaFX và xuất ảnh vào target. Script cần sqlcmd/quyền Windows tạo database thử, chỉ dùng tên `QUAN_LY_THUE_XE_VERIFY_HOANG`, từ chối nếu tên đã tồn tại và tự dọn sau kiểm thử. Nó không chạy seed lặp vào database đồ án. Build thành công và kiểm thử database là hai kết quả riêng.
 
 ## 9 Lỗi thường gặp
@@ -139,7 +143,7 @@ Nhân viên đầu tiên: trên máy chủ đã có quyền Windows SQL Server, 
 
 ## 10 Chuyển sang phát triển chức năng
 
-MainApp đã có danh mục/lọc lịch, xe/biểu giá, hồ sơ/đăng nhập và gửi/duyệt đơn lưu SQL Server. Giao/nhận, chuyển sang tự lái giữa chuyến, thu/hoàn tiền và quyết toán vẫn thuộc luồng tiếp theo; không đổi trạng thái SQL bằng tay để giả lập hoàn tất. Nhóm cần dùng phiên `PhienDangNhap` và dữ liệu JDBC này khi tích hợp, tránh chạy song song kho RAM cũ như một nguồn lịch khác.
+MainApp đã nối danh mục, xe/biểu giá, hồ sơ/đăng nhập, đặt/duyệt, giao/nhận, chuyển tự lái một lần, thu/hoàn, quyết toán và báo cáo vào SQL Server. Không đổi trạng thái SQL bằng tay để giả lập hoàn tất. Sai sót ở biên bản chính thức cần đối soát lịch sử, chưa có màn hình sửa/hủy biên bản; giao dịch điều chỉnh tiền tham chiếu bản gốc và chỉ ghi phần tiền thực chênh lệch. Chưa kiểm thử chạy trên máy Mac. Nhóm dùng chung phiên và nguồn JDBC, không dùng kho RAM cũ làm lịch thật.
 
 ## Nguồn chính thức
 

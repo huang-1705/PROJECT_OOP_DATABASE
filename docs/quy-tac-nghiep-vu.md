@@ -141,6 +141,8 @@ Hủy trước giao không phạt trong phiên bản này. Hủy toàn bộ ph�
 
 Chỉ giao CHUA_GIAO thuộc booking đã xác nhận, xe thực tế có thể giao, đủ cọc toàn booking và đủ hồ sơ/tài xế theo hình thức thuê. Mỗi chi tiết có tối đa một GIAO và một NHAN hiệu lực; tối đa hai bản ghi không có nghĩa được lập hai GIAO.
 
+Giao sớm hơn PlannedStart phải hủy/lập lại đơn và chốt giờ mới trước giao. Giao trễ vẫn giữ giá và giờ trả đã chốt; nhân viên xác nhận khách đã đồng ý và ghi thỏa thuận trong biên bản, không tự cộng/giảm tiền. Không giao khi đã hết khoảng thuê dự kiến. Thời điểm thực tế không ở tương lai hoặc trước xác nhận đơn; khoản cọc và xác minh người lái phải có trước lúc giao, không dùng số thu ghi sau đó để hợp thức hóa biên bản lùi ngày.
+
 Mỗi biên bản xác định chi tiết, loại, thời gian thực tế, địa điểm/địa chỉ lịch sử, nhân viên, người đại diện, số km và tình trạng xe. Chỉ nhận xe đã giao; thời gian nhận không trước giao, km nhận không nhỏ hơn km giao. Giao/nhận lặp không tạo biên bản trùng.
 
 Có thể thao tác nhiều xe trên một màn hình nhưng dữ liệu phải theo từng xe; kết quả phải nói đúng xe nào đã lưu. Giao/nhận một xe không đổi trạng thái những xe khác. Xe hỏng nhận lại chuyển bảo trì khi cần, không tự sẵn sàng. Biên bản chính thức được giữ lại; sai sót phải xử lý có dấu vết, không sửa mất lịch sử.
@@ -260,15 +262,15 @@ Hai màn hình dùng cùng service và dữ liệu đã chốt. Hoàng quản l�
 
 ## Các giá trị cấu hình và giới hạn cần nhớ
 
-Nhóm đã có phương án nghiệp vụ để triển khai; không còn để các lựa chọn nền như nhiều xe, làm tròn ngày 24 giờ, cọc toàn booking hay hủy từng xe ở trạng thái “chưa biết dùng cách nào”. Tuy nhiên tỷ lệ giảm trả sớm, giới hạn ưu đãi dài ngày, giá thật, mốc ngày thật, cọc yêu cầu và phí muộn của mỗi lần thuê vẫn là dữ liệu phải nhập/thỏa thuận, không được tự lấy số minh họa làm giá cố định.
+Tỷ lệ giảm trả sớm, giới hạn ưu đãi dài ngày, giá thật, mốc ngày thật, cọc yêu cầu và phí muộn của mỗi lần thuê là dữ liệu phải nhập/thỏa thuận, không lấy số minh họa làm giá cố định.
 
-Một số yêu cầu không được biểu diễn đầy đủ chỉ bằng min–max: trạng thái nháp/đã gửi, ACCOUNT chọn đúng một chủ sở hữu, mức giá đúng xe, lịch không chồng, một GIAO và một NHAN, kiểm tra trước bàn giao và tiền cân bằng trước hoàn tất. Giữ các ghi chú này cùng sơ đồ. Sơ đồ hiện cần đối chiếu quan hệ kiểm tra người lái: mô tả chọn đúng một nhân viên khi hồ sơ đã được ghi nhận, trong khi bản Mermaid cũ còn cho phép chưa có người kiểm tra. Tài liệu này không tự sửa bản vẽ của nhóm hoặc tạo bảng SQL.
+Một số yêu cầu không được biểu diễn đầy đủ chỉ bằng min–max: trạng thái nháp/đã gửi, ACCOUNT chọn đúng một chủ sở hữu, mức giá đúng xe, lịch không chồng, một GIAO và một NHAN, kiểm tra trước bàn giao và tiền cân bằng trước hoàn tất. Hồ sơ người tự lái đã ghi nhận phải có đúng một nhân viên xác minh. Các quy tắc này được kiểm tra bằng ràng buộc SQL kết hợp giao dịch ở service.
 
 ## Đồng bộ thiết kế và triển khai khi đổi sang ngày
 
-Đây là thay đổi tài liệu ngày 10/11/2026, không tự đổi đơn vị của dữ liệu đang có. BieuGia.java, ChiTietHopDong.java và các script SQL hiện cần đối chiếu/chuyển đổi riêng: MinHours/MaxHours/HourlyRate chuyển sang MinDays/MaxDays/DailyRate; PlannedBilledHours/HourlyRateSnapshot chuyển sang PlannedBilledDays/DailyRateSnapshot. Thêm dữ liệu chính sách và ảnh chụp/kết quả trả sớm theo mô tả. Không đơn thuần đổi nhãn giao diện hoặc hiểu giá 100.000/giờ cũ thành 100.000/ngày. Đơn cũ giữ đơn vị/chính sách đã thỏa thuận; kế hoạch migration cần được review trước khi chạy.
+Luồng JDBC dùng MinDays/MaxDays/DailyRate trong biểu giá và PlannedBilledDays/DailyRateSnapshot trong chi tiết đơn. Giá và tỷ lệ được chụp khi gửi; kết quả giảm được lưu lúc chốt quyết toán theo `16_giao_nhan_quyet_toan.sql`. Mã demo/kho RAM cũ không phải nguồn lịch hoặc giá của MainApp. Dữ liệu theo giờ ở bản cũ không được hiểu lại thành giá theo ngày; khi chuyển dữ liệu cũ phải giữ đơn vị/chính sách đã thỏa thuận.
 
-Chính sách mới bỏ phí tài xế theo giờ, thay bằng phụ thu 20% tiền xe; phụ phí muộn theo giờ vẫn giữ riêng. Java, SQL và ảnh/source draw.io cần cập nhật riêng trước khi coi triển khai đã đồng bộ.
+Tài xế hưởng lương cứng; thuê có tài xế phụ thu 20% tiền xe. Phụ phí trả muộn theo giờ giữ riêng theo thỏa thuận đã chốt.
 
 Tỷ lệ giảm trả sớm cấu hình 80% chỉ là ví dụ: giảm 80% giá trị nguyên ngày chưa dùng (gồm phụ thu tài xế khi có), giữ lại 20% phần đó. Không giảm 80% toàn bộ chuyến, không bao gồm phụ phí khác.
 
