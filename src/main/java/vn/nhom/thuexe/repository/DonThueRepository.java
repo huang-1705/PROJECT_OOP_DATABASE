@@ -124,7 +124,8 @@ WHERE d.VehicleID=? AND b.BookingID<>? AND d.DetailStatus<>'HUY_CHUA_GIAO'
 SELECT d.DetailID FROM dbo.BOOKING_DETAIL d JOIN dbo.BOOKING b ON d.BookingID=b.BookingID
 WHERE d.DriverID=? AND b.BookingID<>? AND d.DetailStatus<>'HUY_CHUA_GIAO'
   AND b.BookingStatus IN ('DA_XAC_NHAN','DANG_THUE','DA_TRA_XE','HOAN_TAT')
-  AND ((b.PlannedStart<? AND b.PlannedEnd>?) OR (d.DetailStatus='DANG_THUE' AND b.PlannedEnd<SYSDATETIME()))
+  AND ((b.PlannedStart<? AND COALESCE(d.SelfDriveStartedAt,b.PlannedEnd)>?)
+    OR (d.DetailStatus='DANG_THUE' AND d.SelfDriveStartedAt IS NULL AND b.PlannedEnd<SYSDATETIME()))
 """,
                         r -> r.getLong(1),
                         driver,

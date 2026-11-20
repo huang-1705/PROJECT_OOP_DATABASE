@@ -40,7 +40,7 @@ public final class NguoiLaiService {
                                     """
 SELECT b.BookingID,b.PlannedStart,b.PlannedEnd FROM dbo.BOOKING_DETAIL d JOIN dbo.BOOKING b ON d.BookingID=b.BookingID
 WHERE d.DetailID=? AND d.DetailStatus='CHUA_GIAO' AND b.RentalMode='SELF_DRIVE'
-    AND b.BookingStatus IN ('CHO_DUYET','DA_XAC_NHAN')
+    AND b.BookingStatus IN ('CHO_DUYET','DA_XAC_NHAN','DANG_THUE')
 """,
                                     r ->
                                             new Object[] {
@@ -144,7 +144,7 @@ SELECT r.* FROM dbo.SELF_DRIVE_RECIPIENT r JOIN dbo.BOOKING_DETAIL d ON d.Detail
                         c,
                         """
 SELECT r.IdentityNumber,r.LicenseNumber,r.LicenseExpiryDate,r.DetailID FROM dbo.SELF_DRIVE_RECIPIENT r
-JOIN dbo.BOOKING_DETAIL d ON d.DetailID=r.DetailID WHERE d.BookingID=?
+JOIN dbo.BOOKING_DETAIL d ON d.DetailID=r.DetailID WHERE d.BookingID=? AND d.DetailStatus<>'HUY_CHUA_GIAO'
 """,
                         r ->
                                 new Object[] {

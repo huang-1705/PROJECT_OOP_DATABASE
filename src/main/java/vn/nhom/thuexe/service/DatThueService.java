@@ -51,7 +51,7 @@ public final class DatThueService {
                         danhSach(
                                 c,
                                 "SELECT * FROM dbo.LOCATION WHERE LocationStatus='HOAT_DONG' ORDER"
-                                    + " BY LocationID",
+                                        + " BY LocationID",
                                 r ->
                                         new DiaDiem(
                                                 r.getLong(1),
@@ -204,7 +204,7 @@ public final class DatThueService {
                                 danhSach(
                                         c,
                                         "SELECT DetailedAddress FROM dbo.LOCATION WHERE"
-                                            + " LocationID=? AND LocationStatus='HOAT_DONG'",
+                                                + " LocationID=? AND LocationStatus='HOAT_DONG'",
                                         r -> r.getString(1),
                                         nhan.maCuaHang());
                         if (cuaHang.isEmpty()) {
@@ -319,7 +319,7 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
                     sua(
                             c,
                             "UPDATE dbo.BOOKING_DETAIL SET LateHourlyFeeSnapshot=? WHERE"
-                                + " BookingID=?",
+                                    + " BookingID=?",
                             muon,
                             id);
                     sua(
@@ -376,13 +376,13 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
                             && b.xacNhanDiaChi() == null) {
                         throw new IllegalStateException(
                                 "Nhân viên cần tra địa chỉ và xác nhận giao tận nơi được trước khi"
-                                    + " chốt đơn");
+                                        + " chốt đơn");
                     }
                     if (b.nhanXe().cachNhan() == ThongTinNhanXe.CachNhan.CUA_HANG
                             && danhSach(
                                             c,
                                             "SELECT LocationID FROM dbo.LOCATION WHERE LocationID=?"
-                                                + " AND LocationStatus='HOAT_DONG'",
+                                                    + " AND LocationStatus='HOAT_DONG'",
                                             r -> r.getLong(1),
                                             b.nhanXe().maCuaHang())
                                     .isEmpty()) {
@@ -466,33 +466,40 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
                     sua(
                             c,
                             "UPDATE dbo.BOOKING SET BookingStatus=?,RejectCancelReason=? WHERE"
-                                + " BookingID=?",
+                                    + " BookingID=?",
                             tuChoi ? "TU_CHOI" : "DA_HUY",
                             reason,
                             id);
                     sua(
                             c,
                             "UPDATE dbo.BOOKING_DETAIL SET DetailStatus='HUY_CHUA_GIAO' WHERE"
-                                + " BookingID=?",
+                                    + " BookingID=?",
                             id);
                     return null;
                 });
     }
 
-    public List<DonThue> lichTaiXe(PhienDangNhap p, long driver) {
+    public record LichTaiXe(long ma, LocalDateTime batDau, LocalDateTime ketThuc) {}
+
+    public List<LichTaiXe> lichTaiXe(PhienDangNhap p, long driver) {
         return doc(
                 c -> {
                     DangNhapService.nhanVien(c, p);
-                    return kho.doc(c, null, null).stream()
-                            .filter(b -> Set.of("DA_XAC_NHAN", "DANG_THUE").contains(b.trangThai()))
-                            .filter(
-                                    b ->
-                                            b.chiTiet().stream()
-                                                    .anyMatch(
-                                                            d ->
-                                                                    Objects.equals(
-                                                                            d.maTaiXe(), driver)))
-                            .toList();
+                    return danhSach(
+                            c,
+                            """
+SELECT b.BookingID,b.PlannedStart,COALESCE(d.SelfDriveStartedAt,b.PlannedEnd) AS DriverEnd
+FROM dbo.BOOKING_DETAIL d JOIN dbo.BOOKING b ON b.BookingID=d.BookingID
+WHERE d.DriverID=? AND d.DetailStatus<>'HUY_CHUA_GIAO'
+  AND b.BookingStatus IN ('DA_XAC_NHAN','DANG_THUE','DA_TRA_XE','HOAN_TAT')
+ORDER BY b.PlannedStart
+""",
+                            r ->
+                                    new LichTaiXe(
+                                            r.getLong(1),
+                                            r.getObject(2, LocalDateTime.class),
+                                            r.getObject(3, LocalDateTime.class)),
+                            driver);
                 });
     }
 
@@ -508,8 +515,8 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
                     sua(
                             c,
                             "UPDATE dbo.BOOKING SET"
-                                + " PickupVerifiedAt=SYSDATETIME(),PickupVerifiedByEmployeeID=?"
-                                + " WHERE BookingID=?",
+                                    + " PickupVerifiedAt=SYSDATETIME(),PickupVerifiedByEmployeeID=?"
+                                    + " WHERE BookingID=?",
                             p.maHoSo(),
                             id);
                     return null;

@@ -62,7 +62,9 @@ public final class HoSoService {
                                                 c,
                                                 """
 SELECT d.DetailID FROM dbo.BOOKING_DETAIL d JOIN dbo.BOOKING b ON d.BookingID=b.BookingID
-WHERE d.DriverID=? AND b.BookingStatus IN ('DA_XAC_NHAN','DANG_THUE') AND b.PlannedEnd>SYSDATETIME()
+WHERE d.DriverID=? AND d.DetailStatus<>'HUY_CHUA_GIAO' AND d.SelfDriveStartedAt IS NULL
+  AND b.BookingStatus IN ('DA_XAC_NHAN','DANG_THUE')
+  AND (b.PlannedEnd>SYSDATETIME() OR d.DetailStatus='DANG_THUE')
 """,
                                                 r -> r.getLong(1),
                                                 t.ma())
@@ -70,7 +72,7 @@ WHERE d.DriverID=? AND b.BookingStatus IN ('DA_XAC_NHAN','DANG_THUE') AND b.Plan
                         if (coLich) {
                             throw new IllegalStateException(
                                     "Tài xế đang có lịch đã xác nhận. Xử lý phân công trước khi sửa"
-                                        + " hồ sơ.");
+                                            + " hồ sơ.");
                         }
                     }
                     return kho.luuTaiXe(c, t);
