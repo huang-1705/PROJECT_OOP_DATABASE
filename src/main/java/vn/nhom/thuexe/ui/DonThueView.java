@@ -41,6 +41,11 @@ public final class DonThueView extends BorderPane {
                         });
         list.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> hien(b));
         var bar = new FlowPane(10, 10);
+        bar.getChildren()
+                .add(
+                        Ui.nut(
+                                staff() ? "Giao nhận / thu hoàn" : "Biên bản / thanh toán",
+                                () -> Ui.thu(message, this::xuLy)));
         if (staff()) {
             bar.getChildren().add(Ui.nut("Lập đơn hộ khách", this::lapHo));
         }
@@ -61,7 +66,18 @@ public final class DonThueView extends BorderPane {
                                     () -> Ui.thu(message, this::duyetDiaChi)),
                             Ui.nut("Từ chối", () -> lyDo(true)),
                             Ui.nut("Người lái tự lái", () -> Ui.thu(message, this::nguoiLai)),
-                            Ui.nut("Địa điểm phục vụ", this::diaDiem));
+                            Ui.nut("Địa điểm phục vụ", this::diaDiem),
+                            Ui.nut(
+                                    "Báo cáo thu / hoàn",
+                                    () -> {
+                                        var dialog =
+                                                Ui.hopThoai(
+                                                        getScene().getWindow(),
+                                                        "Báo cáo thu / hoàn",
+                                                        new BaoCaoView(phien));
+                                        dialog.getDialogPane().setPrefSize(1000, 760);
+                                        dialog.show();
+                                    }));
         }
         var top = new VBox(12, bar, message);
         top.setPadding(new Insets(20));
@@ -80,6 +96,20 @@ public final class DonThueView extends BorderPane {
 
     private boolean staff() {
         return phien.vaiTro() == PhienDangNhap.VaiTro.NHAN_VIEN;
+    }
+
+    private void xuLy() {
+        var b = chon();
+        var view = new XuLyDonView(phien, b.ma());
+        var dialog =
+                Ui.hopThoai(
+                        getScene().getWindow(),
+                        (staff() ? "Giao nhận / thu hoàn · đơn #" : "Biên bản / thanh toán · đơn #")
+                                + b.ma(),
+                        view);
+        dialog.getDialogPane().setPrefSize(1080, 760);
+        dialog.setOnHidden(e -> nap());
+        dialog.show();
     }
 
     private void lapHo() {
@@ -193,7 +223,7 @@ public final class DonThueView extends BorderPane {
         var m =
                 Ui.nhan(
                         "Thay điều khoản sẽ yêu cầu khách đồng ý lại. Giá thuê đã chốt được giữ"
-                            + " nguyên.");
+                                + " nguyên.");
         var body = new VBox(12, f, m);
         var d = Ui.hopThoai(getScene().getWindow(), "Đề xuất điều khoản", body);
         body.getChildren()
@@ -411,7 +441,7 @@ public final class DonThueView extends BorderPane {
         var m =
                 Ui.nhan(
                         "Thêm địa điểm cửa hàng hỗ trợ để khách chọn. Không ghi địa chỉ mẫu như địa"
-                            + " chỉ thật.");
+                                + " chỉ thật.");
         var body = new VBox(12, f, m);
         var d = Ui.hopThoai(getScene().getWindow(), "Thêm địa điểm phục vụ", body);
         body.getChildren()
@@ -482,7 +512,13 @@ public final class DonThueView extends BorderPane {
                 () -> new NguoiLaiService().nguoiLai(phien, b.ma()),
                 nguoi -> {
                     var f = new Ui.Form();
-                    var xe = f.chon("Chi tiết xe", b.chiTiet(), null);
+                    var xe =
+                            f.chon(
+                                    "Chi tiết xe",
+                                    b.chiTiet().stream()
+                                            .filter(d -> d.trangThai().equals("CHUA_GIAO"))
+                                            .toList(),
+                                    null);
                     xe.setConverter(
                             new javafx.util.StringConverter<>() {
                                 @Override
@@ -526,7 +562,7 @@ public final class DonThueView extends BorderPane {
                     var m =
                             Ui.nhan(
                                     "Cần đủ người lái đã kiểm tra trước khi giao từng xe. Khách"
-                                        + " đứng tên đơn có thể khác người lái.");
+                                            + " đứng tên đơn có thể khác người lái.");
                     var box = new VBox(12, f, m);
                     var d = Ui.hopThoai(getScene().getWindow(), "Xác minh người lái tự lái", box);
                     box.getChildren()

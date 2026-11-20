@@ -17,8 +17,10 @@ public final class Ui {
     private Ui() {}
 
     public static String tien(BigDecimal value) {
-        return java.text.NumberFormat.getCurrencyInstance(Locale.forLanguageTag("vi-VN"))
-                .format(value);
+        var format = java.text.NumberFormat.getCurrencyInstance(Locale.forLanguageTag("vi-VN"));
+        format.setMinimumFractionDigits(0);
+        format.setMaximumFractionDigits(2);
+        return format.format(value);
     }
 
     public static Label nhan(String text) {
@@ -66,6 +68,36 @@ public final class Ui {
             case "HOAN_TAT" -> "Hoàn tất";
             default -> s;
         };
+    }
+
+    public static String tenMa(String code) {
+        return switch (code) {
+            case "CHUA_GIAO" -> "Chưa giao";
+            case "DANG_THUE" -> "Đang thuê";
+            case "DA_TRA" -> "Đã trả";
+            case "HUY_CHUA_GIAO" -> "Hủy trước giao";
+            case "GIAO" -> "Giao xe";
+            case "NHAN" -> "Nhận lại xe";
+            case "THU" -> "Thu";
+            case "HOAN" -> "Hoàn";
+            case "COC" -> "Cọc";
+            case "THANH_TOAN" -> "Thanh toán";
+            case "HOAN_DU" -> "Hoàn dư";
+            case "DIEU_CHINH" -> "Điều chỉnh";
+            case "CASH" -> "Tiền mặt";
+            case "BANK_TRANSFER" -> "Chuyển khoản";
+            case "MUON" -> "Trả muộn";
+            case "HU_HONG" -> "Hư hỏng";
+            case "NHIEN_LIEU" -> "Nhiên liệu";
+            case "KHAC" -> "Khác";
+            default -> code;
+        };
+    }
+
+    public static String ngayGio(LocalDateTime value) {
+        return value == null
+                ? "chưa có"
+                : java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm:ss").format(value);
     }
 
     public static <T> void chay(Node owner, Label message, Callable<T> job, Consumer<T> done) {

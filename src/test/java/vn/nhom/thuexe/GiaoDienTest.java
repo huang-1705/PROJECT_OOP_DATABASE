@@ -2,6 +2,8 @@ package vn.nhom.thuexe;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import static vn.nhom.thuexe.repository.Database.*;
+
 import javafx.application.Platform;
 import javafx.scene.*;
 import javafx.scene.control.*;
@@ -10,7 +12,12 @@ import javafx.stage.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
+import vn.nhom.thuexe.model.*;
+import vn.nhom.thuexe.service.*;
+
+import java.math.BigDecimal;
 import java.nio.file.*;
+import java.time.*;
 import java.util.concurrent.*;
 import java.util.function.*;
 
@@ -177,12 +184,14 @@ class GiaoDienTest {
                         return 0;
                     });
             String bienSo = kiemTraXeVaBieuGia(stage);
+            long donTaiQuay = taoDonGiaoDien();
             fx(
                     () -> {
                         tabs(stage).getSelectionModel().select(1);
                         return 0;
                     });
             doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
+            kiemTraThuGiaoNhan(stage, donTaiQuay);
             fx(
                     () -> {
                         button(stage.getScene().getRoot(), "Lập đơn hộ khách").fire();
@@ -266,6 +275,7 @@ class GiaoDienTest {
                                                     "Hồ sơ của tôi")));
             doi(() -> !tabs(stage).getTabs().getFirst().getContent().isDisabled());
             kiemTraDanhMuc(stage, bienSo);
+            kiemTraKhachXemBienBan(stage, donTaiQuay);
             fx(
                     () -> {
                         assertTrue(
@@ -288,6 +298,356 @@ class GiaoDienTest {
                     });
             Platform.exit();
         }
+    }
+
+    private long taoDonGiaoDien() {
+        var nv =
+                new DangNhapService()
+                        .dangNhap("verify_staff", "Only-for-verification-2026".toCharArray());
+        long customer =
+                doc(
+                        c ->
+                                danhSach(
+                                                c,
+                                                "SELECT CustomerID FROM dbo.ACCOUNT WHERE"
+                                                        + " Username='verify_ui_customer'",
+                                                r -> r.getLong(1))
+                                        .getFirst());
+        var k = new HoSoService().khachHang(nv, customer);
+        new HoSoService()
+                .luuKhach(
+                        nv,
+                        new KhachHang(
+                                k.ma(),
+                                k.hoTen(),
+                                k.ngaySinh(),
+                                k.dienThoai(),
+                                k.email(),
+                                k.diaChi(),
+                                "000000000099",
+                                k.trangThai(),
+                                k.phienBan()));
+        return new GiaoNhanJdbcTest().tao(false, 1, 100000, 1, customer);
+    }
+
+    private void chonMa(Parent root, String field, String value) {
+        @SuppressWarnings("unchecked")
+        var control =
+                (ComboBox<String>)
+                        root.lookupAll(".combo-box").stream()
+                                .filter(n -> field.equals(n.getAccessibleText()))
+                                .findFirst()
+                                .orElseThrow();
+        control.setValue(value);
+    }
+
+    private boolean dangMo(String title) {
+        return Window.getWindows().stream()
+                .anyMatch(w -> w.isShowing() && w instanceof Stage s && s.getTitle().equals(title));
+    }
+
+    private void ghiTienGiaoDien(Window finance, long booking, String purpose, String amount)
+            throws Exception {
+        String title = "Ghi thu / hoàn · đơn #" + booking;
+        fx(
+                () -> {
+                    button(finance.getScene().getRoot(), "Ghi thu / hoàn").fire();
+                    var root = cuaSo(title).getScene().getRoot();
+                    chonMa(root, "Mục đích", purpose);
+                    if (amount != null) {
+                        nhap(root, "Số tiền (VND)", amount);
+                    }
+                    ((CheckBox)
+                                    root.lookupAll(".check-box").stream()
+                                            .filter(
+                                                    n ->
+                                                            "Xác nhận thực tế"
+                                                                    .equals(n.getAccessibleText()))
+                                            .findFirst()
+                                            .orElseThrow())
+                            .setSelected(true);
+                    button(root, "Ghi nhận tiền thực tế").fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        !dangMo(title)
+                                && !button(finance.getScene().getRoot(), "Nạp lại đơn")
+                                        .isDisabled());
+    }
+
+    private void bienBanGiaoDien(Window finance, boolean giao) throws Exception {
+        fx(
+                () -> {
+                    button(finance.getScene().getRoot(), giao ? "Giao xe" : "Nhận lại xe").fire();
+                    return 0;
+                });
+        String prefix = giao ? "Giao xe · " : "Nhận lại xe · ";
+        doi(
+                () ->
+                        Window.getWindows().stream()
+                                .anyMatch(
+                                        w ->
+                                                w.isShowing()
+                                                        && w instanceof Stage s
+                                                        && s.getTitle().startsWith(prefix)));
+        Window dialog =
+                fx(
+                        () ->
+                                Window.getWindows().stream()
+                                        .filter(
+                                                w ->
+                                                        w.isShowing()
+                                                                && w instanceof Stage s
+                                                                && s.getTitle().startsWith(prefix))
+                                        .findFirst()
+                                        .orElseThrow());
+        fx(
+                () -> {
+                    var root = dialog.getScene().getRoot();
+                    nhap(root, "Số km", giao ? "1000" : "1100");
+                    nhap(root, "Tình trạng xe", "Bình thường, đã kiểm tra cùng khách");
+                    nhap(root, "Ghi chú / thỏa thuận", "Khách đồng ý giữ giá và giờ trả đã chốt");
+                    if (giao) {
+                        ((CheckBox)
+                                        root.lookupAll(".check-box").stream()
+                                                .filter(
+                                                        n ->
+                                                                "Giao trễ"
+                                                                        .equals(
+                                                                                n
+                                                                                        .getAccessibleText()))
+                                                .findFirst()
+                                                .orElseThrow())
+                                .setSelected(true);
+                    } else {
+                        nhap(
+                                root,
+                                "Địa chỉ thực tế",
+                                "12 đường kiểm thử, nơi nhân viên tới nhận xe");
+                    }
+                    button(root, "Lưu biên bản").fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        !dialog.isShowing()
+                                && !button(finance.getScene().getRoot(), "Nạp lại đơn")
+                                        .isDisabled());
+    }
+
+    private void kiemTraThuGiaoNhan(Stage stage, long booking) throws Exception {
+        fx(
+                () -> {
+                    var root = tabs(stage).getTabs().get(1).getContent();
+                    button(root, "Nạp lại").fire();
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    var root = tabs(stage).getTabs().get(1).getContent();
+                    @SuppressWarnings("unchecked")
+                    var list = (ListView<DonThue>) root.lookup(".list-view");
+                    list.getSelectionModel()
+                            .select(
+                                    list.getItems().stream()
+                                            .filter(b -> b.ma() == booking)
+                                            .findFirst()
+                                            .orElseThrow());
+                    button(root, "Giao nhận / thu hoàn").fire();
+                    return 0;
+                });
+        Window finance = fx(() -> cuaSo("Giao nhận / thu hoàn · đơn #" + booking));
+        doi(() -> !button(finance.getScene().getRoot(), "Nạp lại đơn").isDisabled());
+        ghiTienGiaoDien(finance, booking, "COC", "100000");
+        ghiTienGiaoDien(finance, booking, "THANH_TOAN", null);
+        bienBanGiaoDien(finance, true);
+        bienBanGiaoDien(finance, false);
+        fx(
+                () -> {
+                    anh(finance.getScene(), "quyet-toan-tam-tinh.png");
+                    Platform.runLater(
+                            () -> button(finance.getScene().getRoot(), "Chốt quyết toán").fire());
+                    return 0;
+                });
+        fx(
+                () -> {
+                    var alert =
+                            Window.getWindows().stream()
+                                    .filter(
+                                            w ->
+                                                    w.isShowing()
+                                                            && w != stage
+                                                            && w != finance
+                                                            && w
+                                                                    .getScene()
+                                                                    .getRoot()
+                                                                    .lookupAll(".button")
+                                                                    .stream()
+                                                                    .anyMatch(
+                                                                            n ->
+                                                                                    n
+                                                                                                    instanceof
+                                                                                                    Button
+                                                                                                                    b
+                                                                                            && b.getText()
+                                                                                                    .equals(
+                                                                                                            "OK")))
+                                    .findFirst()
+                                    .orElseThrow();
+                    button(alert.getScene().getRoot(), "OK").fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        !button(finance.getScene().getRoot(), "Nạp lại đơn").isDisabled()
+                                && finance.getScene().getRoot().lookupAll(".label").stream()
+                                        .anyMatch(
+                                                n ->
+                                                        n instanceof Label l
+                                                                && l.getText()
+                                                                        .contains("Đã chốt:")));
+        ghiTienGiaoDien(finance, booking, "HOAN_DU", null);
+        var nv =
+                new DangNhapService()
+                        .dangNhap("verify_staff", "Only-for-verification-2026".toCharArray());
+        var result = new QuyetToanService().xem(nv, booking);
+        assertEquals("HOAN_TAT", result.don().trangThai());
+        assertEquals(3, result.giaoDich().size());
+        assertEquals(2, result.bienBan().size());
+        assertEquals(0, result.conPhaiThu().signum());
+        fx(
+                () -> {
+                    for (String action :
+                            java.util.List.of(
+                                    "Giao xe",
+                                    "Nhận lại xe",
+                                    "Chốt quyết toán",
+                                    "Ghi thu / hoàn")) {
+                        assertTrue(button(finance.getScene().getRoot(), action).isDisabled());
+                    }
+                    return 0;
+                });
+        fx(
+                () -> {
+                    anh(finance.getScene(), "quyet-toan-nhan-vien.png");
+                    finance.setWidth(900);
+                    finance.setHeight(650);
+                    return 0;
+                });
+        doi(() -> finance.getScene().getWidth() < 950 && finance.getScene().getHeight() < 670);
+        fx(
+                () -> {
+                    finance.getScene().getRoot().applyCss();
+                    finance.getScene().getRoot().layout();
+                    anh(finance.getScene(), "quyet-toan-900.png");
+                    finance.setWidth(1080);
+                    finance.setHeight(760);
+                    return 0;
+                });
+        doi(() -> finance.getScene().getWidth() > 1000);
+        fx(
+                () -> {
+                    ((TabPane) finance.getScene().getRoot().lookup(".tab-pane"))
+                            .getSelectionModel()
+                            .select(2);
+                    anh(finance.getScene(), "so-thu-hoan.png");
+                    button(finance.getScene().getRoot(), "Đóng").fire();
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    button(tabs(stage).getTabs().get(1).getContent(), "Báo cáo thu / hoàn").fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        !button(cuaSo("Báo cáo thu / hoàn").getScene().getRoot(), "Xem báo cáo")
+                                .isDisabled());
+        fx(
+                () -> {
+                    var report = cuaSo("Báo cáo thu / hoàn");
+                    chonMa(report.getScene().getRoot(), "Trạng thái đơn hiện tại", "CHO_DUYET");
+                    button(report.getScene().getRoot(), "Xem báo cáo").fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        !button(cuaSo("Báo cáo thu / hoàn").getScene().getRoot(), "Xem báo cáo")
+                                .isDisabled());
+        fx(
+                () -> {
+                    var report = cuaSo("Báo cáo thu / hoàn");
+                    assertTrue(
+                            ((TextArea) report.getScene().getRoot().lookup(".text-area"))
+                                    .getText()
+                                    .contains(
+                                            "Tổng thu: "
+                                                    + vn.nhom.thuexe.ui.Ui.tien(BigDecimal.ZERO)));
+                    chonMa(report.getScene().getRoot(), "Trạng thái đơn hiện tại", "ALL");
+                    button(report.getScene().getRoot(), "Xem báo cáo").fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        !button(cuaSo("Báo cáo thu / hoàn").getScene().getRoot(), "Xem báo cáo")
+                                .isDisabled());
+        fx(
+                () -> {
+                    var report = cuaSo("Báo cáo thu / hoàn");
+                    assertTrue(
+                            ((TextArea) report.getScene().getRoot().lookup(".text-area"))
+                                    .getText()
+                                    .contains("Thu ròng:"));
+                    anh(report.getScene(), "bao-cao-thu-hoan.png");
+                    button(report.getScene().getRoot(), "Đóng").fire();
+                    return 0;
+                });
+    }
+
+    private void kiemTraKhachXemBienBan(Stage stage, long booking) throws Exception {
+        fx(
+                () -> {
+                    tabs(stage).getSelectionModel().select(1);
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    var root = tabs(stage).getTabs().get(1).getContent();
+                    @SuppressWarnings("unchecked")
+                    var list = (ListView<DonThue>) root.lookup(".list-view");
+                    list.getSelectionModel()
+                            .select(
+                                    list.getItems().stream()
+                                            .filter(d -> d.ma() == booking)
+                                            .findFirst()
+                                            .orElseThrow());
+                    button(root, "Biên bản / thanh toán").fire();
+                    return 0;
+                });
+        Window finance = fx(() -> cuaSo("Biên bản / thanh toán · đơn #" + booking));
+        doi(() -> !button(finance.getScene().getRoot(), "Nạp lại đơn").isDisabled());
+        fx(
+                () -> {
+                    assertTrue(
+                            finance.getScene().getRoot().lookupAll(".button").stream()
+                                    .noneMatch(
+                                            n ->
+                                                    n instanceof Button b
+                                                            && java.util.List.of(
+                                                                            "Giao xe",
+                                                                            "Nhận lại xe",
+                                                                            "Ghi thu / hoàn",
+                                                                            "Chốt quyết toán")
+                                                                    .contains(b.getText())));
+                    anh(finance.getScene(), "quyet-toan-khach.png");
+                    button(finance.getScene().getRoot(), "Đóng").fire();
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
     }
 
     private TabPane tabs(Stage stage) {
@@ -667,7 +1027,7 @@ class GiaoDienTest {
                                         vn.nhom.thuexe.repository.Database.danhSach(
                                                         c,
                                                         "SELECT COUNT(*) FROM dbo.ACCOUNT WHERE"
-                                                            + " CustomerID=?",
+                                                                + " CustomerID=?",
                                                         r -> r.getInt(1),
                                                         id)
                                                 .getFirst())
