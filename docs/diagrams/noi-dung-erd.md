@@ -2,13 +2,13 @@
 
 ![ERD](erd.png)
 
-Ảnh trên được xuất từ trang ERD_V2 trong file quan-ly-thue-xe-ERD.drawio.svg, theo giá ngày và chính sách tài xế mới. Trang Page-1 giữ bản cũ. Ảnh chưa thể hiện thay đổi địa chỉ nhận xe của migration 14; bảng thuộc tính/quan hệ bên dưới và mo-ta-thiet-ke-du-lieu.md đã cập nhật thiết kế nhận tại cửa hàng hoặc giao tận nơi, bỏ nơi trả dự kiến bắt buộc.
+Ảnh trên được xuất từ trang ERD_V2 trong file quan-ly-thue-xe-ERD.drawio.svg, đã đồng bộ cách nhận xe tại cửa hàng/giao tận nơi, duyệt địa chỉ và chấp thuận điều khoản. Trang Page-1 giữ bản cũ để đối chiếu. Địa điểm trả không bắt buộc biết từ lúc đặt; giờ trả dự kiến vẫn được lưu.
 
 Hệ thống cho thuê ô tô và xe máy, tự lái hoặc có tài xế. Khách hàng gửi yêu cầu; nhân viên kiểm tra, xác nhận, giao/trả xe và ghi nhận tiền. Hướng tới khách du lịch thuê qua đêm/nhiều ngày; một ngày thuê là 24 giờ. Một booking có thể thuê nhiều xe. Chưa có chức năng admin.
 
 ## Thực thể
 
-ERD có **17 thực thể**, **24 quan hệ hình thoi** và **2 chuyên biệt hóa toàn phần, loại trừ**. Hai nhóm chuyên biệt hóa không tính vào 24 quan hệ hình thoi.
+ERD có **17 thực thể**, **25 quan hệ hình thoi** và **2 chuyên biệt hóa toàn phần, loại trừ**. Hai nhóm chuyên biệt hóa không tính vào 25 quan hệ hình thoi.
 
 | Thực thể | Khóa chính | Thuộc tính chính ngoài khóa |
 |---|---|---|
@@ -24,7 +24,7 @@ ERD có **17 thực thể**, **24 quan hệ hình thoi** và **2 chuyên biệt 
 | PRICE_SCHEDULE | ScheduleID | EffectiveFrom, EffectiveTo, ScheduleStatus, MaxLongRentalDiscountPercent, EarlyReturnRefundPercent, DriverSurchargePercent |
 | PRICE_TIER | TierID | MinDays, MaxDays, DailyRate |
 | BOOKING | BookingID | CreatedAt, SubmittedAt, PlannedStart, PlannedEnd, RentalMode, BookingStatus, ConfirmedAt, RequiredDeposit, PickupMethod, PickupAddressSnapshot, PickupContactName, PickupContactPhone, PickupNote, PickupVerifiedAt, TermsSetAt, TermsAcceptedAt, TermsAcceptanceNote, Note, RejectCancelReason |
-| BOOKING_DETAIL | DetailID | PlannedBilledDays, DailyRateSnapshot, VehicleAmountSnapshot, DriverSurchargePercentSnapshot, DriverAmountSnapshot, LateHourlyFeeSnapshot, EarlyReturnRefundPercentSnapshot, UnusedWholeDays, EarlyReturnReductionAmount, SelfDriveStartedAt, ModeChangeApprovedAt, ModeChangeReason, ModeChangeOdometer, ModeChangeVehicleCondition, DriverModeReductionAmount, DetailStatus, Note |
+| BOOKING_DETAIL | DetailID | PlannedBilledDays, DailyRateSnapshot, VehicleAmountSnapshot, DriverSurchargePercentSnapshot, DriverAmountSnapshot, DriverQualificationVerifiedAt, DriverServicePlan, LateHourlyFeeSnapshot, EarlyReturnRefundPercentSnapshot, UnusedWholeDays, EarlyReturnReductionAmount, SelfDriveStartedAt, ModeChangeApprovedAt, ModeChangeReason, ModeChangeOdometer, ModeChangeVehicleCondition, DriverModeReductionAmount, DetailStatus, Note |
 | SELF_DRIVE_RECIPIENT | RecipientID | FullName, IdentityNumber, LicenseNumber, LicenseClass, LicenseExpiryDate, VerifiedAt |
 | HANDOVER_RECORD | RecordID | RecordType, ActualTime, AddressSnapshot, RepresentativeName, Odometer, VehicleCondition, Note |
 | SURCHARGE | SurchargeID | SurchargeType, Amount, Reason, RecordedAt |
@@ -60,6 +60,7 @@ EMPLOYEE chia thành DRIVER hoặc OFFICE_EMPLOYEE. VEHICLE chia thành CAR ho�
 | 22 | GHI_GIAO_DICH | OFFICE_EMPLOYEE – PAYMENT |
 | 23 | DIEU_CHINH | PAYMENT – PAYMENT |
 | 24 | DUYET_CHUYEN_TU_LAI | OFFICE_EMPLOYEE – BOOKING_DETAIL |
+| 25 | CHAP_THUAN_DIEU_KHOAN | ACCOUNT – BOOKING; một tài khoản ghi nhận cho 0..N booking, mỗi booking có 0..1 tài khoản ghi nhận đồng ý điều khoản hiện tại |
 
 Min–max đọc trên ảnh: (0,1) là có thể thiếu và tối đa một; (1,1) bắt buộc đúng một; (0,N) có thể chưa có hoặc có nhiều. FK được thêm khi chuyển quan hệ sang bảng.
 
