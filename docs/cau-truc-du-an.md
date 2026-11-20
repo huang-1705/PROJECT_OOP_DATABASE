@@ -10,6 +10,8 @@ Phạm vi đã chốt: hai giao diện khách hàng/nhân viên, một hợp đ�
 
 Dự án là ứng dụng desktop JavaFX, đã nối danh mục xe, xe/biểu giá, hồ sơ/đăng nhập, đặt/duyệt, giao/nhận, thu/hoàn và quyết toán qua JDBC. Giao diện dựng bằng Java trong `ui/`, dùng CSS chung; chưa dùng FXML. MainApp là ứng dụng tích hợp; các lớp Demo chỉ phục vụ thử riêng.
 
+`KhachHangView` ghép ba tab khách: `DanhMucView` để chọn/đặt xe, `DonCuaToiView` để theo dõi đơn và `HoSoCaNhanView` để cập nhật hồ sơ. Gửi yêu cầu thành công mở đúng đơn vừa tạo. Đơn và hồ sơ nạp lại khi chuyển tab; quyền truy cập vẫn kiểm tra ở service. Nhân viên tiếp tục dùng `DonThueView` và `HoSoView`.
+
 ```mermaid
 flowchart TB
     subgraph CLIENT["Ứng dụng Java trên máy khách"]

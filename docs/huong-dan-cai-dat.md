@@ -123,6 +123,8 @@ Sau migration 14, chạy `16_giao_nhan_quyet_toan.sql` đúng một lần. File 
 
 Chọn đơn → Giao nhận / thu hoàn: ghi tiền cọc thực nhận, chọn từng xe để giao/nhận; bổ sung phụ phí đã được khách đồng ý trước Chốt quyết toán, rồi thu thêm hoặc hoàn đúng số dư. Có tài xế được chuyển sang tự lái một lần tại thời điểm bàn giao hiện tại. Khách mở Biên bản / thanh toán để xem đơn mình. Báo cáo thu / hoàn lọc dòng tiền theo ngày giao dịch và trạng thái hiện tại của đơn; xe quá hạn/công nợ là số liệu hiện tại. Thu/hoàn là nhân viên ghi nhận sau đối soát, chưa tích hợp cổng thanh toán.
 
+View khách: đăng ký/đăng nhập trên MainApp, chọn xe và khoảng thuê trong Danh sách xe, gửi yêu cầu rồi ứng dụng mở đơn vừa tạo trong Đơn thuê của tôi. Tại đây khách xem tiến độ, lọc trạng thái, đọc/đồng ý điều khoản khi cửa hàng đã đề xuất hoặc hủy yêu cầu còn chờ duyệt; Biên bản / thanh toán chỉ để xem. Hồ sơ của tôi cho cập nhật thông tin cá nhân, không có chức năng quản lý khách/tài xế hoặc tự đổi trạng thái tài khoản. Phần view này dùng các bảng hiện có, không cần migration SQL mới.
+
 `.\mvnw.cmd test` chạy kiểm tra quy tắc Java, không tự sửa database. Kiểm thử JDBC đầy đủ trên Windows: `./database/tests/chay_kiem_tra.ps1`; thêm `-GiaoDien` để kiểm tra thao tác JavaFX và xuất ảnh vào target. Script cần sqlcmd/quyền Windows tạo database thử, chỉ dùng tên `QUAN_LY_THUE_XE_VERIFY_HOANG`, từ chối nếu tên đã tồn tại và tự dọn sau kiểm thử. Nó không chạy seed lặp vào database đồ án. Build thành công và kiểm thử database là hai kết quả riêng.
 
 ## 9 Lỗi thường gặp
