@@ -18,6 +18,7 @@ public record DonThue(
         LocalDateTime xacNhanDiaChi,
         LocalDateTime lapDieuKhoan,
         LocalDateTime dongYDieuKhoan,
+        String phuongThucCoc,
         String ghiChu,
         String lyDo,
         byte[] phienBan,
