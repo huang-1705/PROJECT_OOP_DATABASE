@@ -101,17 +101,19 @@ public final class DanhMucView extends BorderPane {
             @SuppressWarnings("unchecked") var locs=(List<DatThueService.DiaDiem>)arr[0];
             @SuppressWarnings("unchecked") var khach=(List<KhachHang>)arr[1];
             var form=new Ui.Form();
-            ComboBox<KhachHang> customer=p.vaiTro()==PhienDangNhap.VaiTro.NHAN_VIEN?form.chon("Lập hộ khách",khach,null):null;
+            ChonKhachForm customer=lapHo?new ChonKhachForm(p,khach):null;
             var contact=customer==null?khach.getFirst():null;
             var nhan=new NhanXeForm(locs,contact==null?"":contact.hoTen(),contact==null?"":contact.dienThoai());
-            if(customer!=null)customer.valueProperty().addListener((o,a,b)->{if(b!=null)nhan.lienHe(b.hoTen(),b.dienThoai());});
+            if(customer!=null)customer.daChonProperty().addListener((o,a,b)->nhan.lienHe(b==null?"":b.hoTen(),b==null?"":b.dienThoai()));
             form.chu("Ghi chú đơn thuê","");var msg=Ui.nhan("Giao tận nơi cần nhân viên tra địa chỉ và xác nhận phục vụ được. Khi trả xe, liên hệ cửa hàng để hẹn nhân viên đến lấy; chưa cần báo địa điểm trả khi đặt.");
-            var body=new VBox(8,form,nhan,Ui.nhan("Tiền thuê: "+gio.getText()+". Chưa giữ lịch; cọc/phí muộn cần đồng ý trước xác nhận."),msg);var d=Ui.hopThoai(getScene().getWindow(),customer==null?"Gửi yêu cầu thuê":"Lập đơn hộ khách",Ui.cuon(body));
+            var body=new VBox(8);if(customer!=null)body.getChildren().add(customer);
+            body.getChildren().addAll(form,nhan,Ui.nhan("Tiền thuê: "+gio.getText()+". Chưa giữ lịch; cọc/phí muộn cần đồng ý trước xác nhận."),msg);
+            var d=Ui.hopThoai(getScene().getWindow(),customer==null?"Gửi yêu cầu thuê":"Lập đơn hộ khách",Ui.cuon(body));
             d.getDialogPane().setPrefHeight(720);
             var gia=chon.values().stream().map(DatThueService.XeHienThi::gia).toList();
             body.getChildren().add(Ui.nut(lapHo?"Lập đơn hộ khách":"Gửi yêu cầu",()->Ui.thu(msg,()->{
-                if(customer!=null&&customer.getValue()==null) throw new IllegalArgumentException("Chọn khách hàng cần lập hộ");
-                long k=customer==null?p.maHoSo():customer.getValue().ma();
+                if(customer!=null&&customer.daChon()==null) throw new IllegalArgumentException("Chọn khách hàng đứng tên đơn");
+                long k=customer==null?p.maHoSo():customer.daChon().ma();
                 var note=form.chu("Ghi chú đơn thuê");var thongTin=nhan.doc();
                 Ui.chay(body,msg,()->service.gui(p,k,gia,daTimTu,daTimDen,daTimTaiXe,thongTin,note),id->{d.close();chon.clear();capNhatGio();hien();message.setText(lapHo?"Đã lập đơn #"+id+" cho khách. Đóng cửa sổ này để trở về Quản lý đơn thuê.":"Đã gửi đơn #"+id+". Xem tiến độ trong tab Đơn thuê của tôi.");});
             })));d.show();

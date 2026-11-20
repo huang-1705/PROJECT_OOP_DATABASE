@@ -41,6 +41,7 @@ class GiaoDienTest {
             });
             doi(()->tabs(stage).getTabs().stream().map(Tab::getText).toList().equals(java.util.List.of("Quản lý xe / giá","Quản lý đơn thuê","Khách hàng / tài xế")));
             doi(()->!tabs(stage).getTabs().getFirst().getContent().isDisabled());
+            kiemTraChonKhach(stage);
             fx(()->{anh(stage.getScene(),"main-nhan-vien.png");button(stage.getScene().getRoot(),"Thêm xe").fire();return 0;});
             fx(()->{
                 var dialog=Window.getWindows().stream().filter(w->w!=stage&&w.isShowing()).findFirst().orElseThrow();
@@ -73,6 +74,38 @@ class GiaoDienTest {
         }finally{fx(()->{stage.close();return 0;});Platform.exit();}
     }
     private TabPane tabs(Stage stage){return (TabPane)stage.getScene().getRoot().lookup(".tab-pane");}
+    private void kiemTraChonKhach(Stage stage) throws Exception {
+        var service=new vn.nhom.thuexe.service.HoSoService();
+        var nv=new vn.nhom.thuexe.service.DangNhapService().dangNhap("verify_staff","Only-for-verification-2026".toCharArray());
+        for(int i=1;i<=3;i++)service.luuKhach(nv,new vn.nhom.thuexe.model.KhachHang(0,"Nguyễn Khách Trùng",null,"0900111222",null,null,"00000000001"+i,
+            i==3?vn.nhom.thuexe.model.KhachHang.TrangThai.NGUNG_SU_DUNG:vn.nhom.thuexe.model.KhachHang.TrangThai.HOAT_DONG,null));
+        var khach=service.khachHang(nv);
+        var picker=fx(()->new vn.nhom.thuexe.ui.ChonKhachForm(nv,khach));
+        var dialog=fx(()->{var d=vn.nhom.thuexe.ui.Ui.hopThoai(stage,"Chọn khách kiểm thử",picker);d.show();return d;});
+        fx(()->{
+            var text=(TextField)picker.lookupAll(".text-field").stream().filter(n->"Tìm khách hàng".equals(n.getAccessibleText())).findFirst().orElseThrow();
+            @SuppressWarnings("unchecked") var list=(ListView<vn.nhom.thuexe.model.KhachHang>)picker.lookup(".list-view");
+            assertNull(picker.daChon());text.setText("nguyen khach trung");assertEquals(2,list.getItems().size());
+            list.getSelectionModel().selectFirst();assertNotNull(picker.daChon());
+            text.setText("0900111222");assertNull(picker.daChon());assertEquals(2,list.getItems().size());
+            text.setText("000000000012");assertEquals(1,list.getItems().size());list.getSelectionModel().selectFirst();assertEquals("000000000012",picker.daChon().cccd());
+            text.setText("khong ton tai");assertNull(picker.daChon());assertTrue(list.getItems().isEmpty());
+            button(picker,"Thêm khách mới").fire();return 0;
+        });
+        fx(()->{
+            var form=Window.getWindows().stream().filter(w->w.isShowing()&&w instanceof Stage s&&s.getTitle().equals("Hồ sơ khách hàng")).findFirst().orElseThrow();
+            for(var n:form.getScene().getRoot().lookupAll(".text-field"))if(n instanceof TextField t) {
+                if("Họ tên".equals(t.getAccessibleText()))t.setText("Khách thêm ngay khi lập đơn");
+                if("Điện thoại".equals(t.getAccessibleText()))t.setText("0900333444");
+                if("CCCD".equals(t.getAccessibleText()))t.setText("000000000014");
+            }
+            button(form.getScene().getRoot(),"Lưu hồ sơ").fire();return 0;
+        });
+        doi(()->picker.daChon()!=null&&picker.daChon().hoTen().equals("Khách thêm ngay khi lập đơn"));
+        long id=fx(()->picker.daChon().ma());
+        assertEquals(0,vn.nhom.thuexe.repository.Database.doc(c->vn.nhom.thuexe.repository.Database.danhSach(c,"SELECT COUNT(*) FROM dbo.ACCOUNT WHERE CustomerID=?",r->r.getInt(1),id).getFirst()).intValue());
+        fx(()->{anh(dialog.getDialogPane().getScene(),"chon-khach-lap-don.png");dialog.close();return 0;});
+    }
     private void kiemTraFormNhanXe(Stage stage) throws Exception {
         var form=new vn.nhom.thuexe.ui.NhanXeForm(java.util.List.of(new vn.nhom.thuexe.service.DatThueService.DiaDiem(1,"Cửa hàng kiểm thử","12 đường A, phường B, thành phố C",null,"HOAT_DONG")),"Người nhận kiểm thử","0900000000");
         var d=vn.nhom.thuexe.ui.Ui.hopThoai(stage,"Thông tin nhận xe",form);d.show();
