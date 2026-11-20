@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 public final class KetNoiDatabase {
-    private KetNoiDatabase() { }
+    private KetNoiDatabase() {}
 
     public static Connection mo() throws IOException, SQLException {
         return mo(System.getProperty("db.config", "config/database.properties"));
@@ -31,13 +31,15 @@ public final class KetNoiDatabase {
         }
         Properties login = new Properties();
         login.setProperty("loginTimeout", "10");
-        for (String key : new String[]{"user", "password"}) {
+        for (String key : new String[] {"user", "password"}) {
             String value = config.getProperty("db." + key, "");
-            if (!value.isBlank() && !value.startsWith("YOUR_")) login.setProperty(key, value);
+            if (!value.isBlank() && !value.startsWith("YOUR_")) {
+                login.setProperty(key, value);
+            }
         }
         boolean windows = url.matches("(?is).*;\\s*integratedSecurity\\s*=\\s*true\\s*(;.*)?");
         if (!windows && (!login.containsKey("user") || !login.containsKey("password"))) {
-            throw new IOException("Cần điền db.user và db.password trong "+file);
+            throw new IOException("Cần điền db.user và db.password trong " + file);
         }
         return DriverManager.getConnection(url, login);
     }

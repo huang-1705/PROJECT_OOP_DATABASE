@@ -48,6 +48,10 @@ VALUES(@customer,@location,@location,DATEADD(DAY,30,SYSDATETIME()),DATEADD(DAY,3
     [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
     Sql-File $path
     Sql-File $path
+    $sql = [IO.File]::ReadAllText((Join-Path $repo 'database/16_giao_nhan_quyet_toan.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
+    $path = Join-Path $repo 'target/verify-handover.sql'
+    [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
+    Sql-File $path
     $bytes = New-Object byte[] 32
     [Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
     $secret = [Convert]::ToBase64String($bytes)+'!a7'

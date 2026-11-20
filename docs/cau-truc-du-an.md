@@ -8,7 +8,7 @@ Phạm vi đã chốt: hai giao diện khách hàng/nhân viên, một hợp đ�
 
 ### Sơ đồ kiến trúc bên trong ứng dụng
 
-Dự án là ứng dụng desktop JavaFX, đã có danh mục xe, quản lý xe/biểu giá, hồ sơ/đăng nhập và đặt/duyệt đơn qua JDBC. Giao diện hiện dựng bằng Java trong `ui/`, dùng CSS chung; chưa dùng FXML. Luồng giao/trả xe và quyết toán còn phải tích hợp tiếp.
+Dự án là ứng dụng desktop JavaFX, đã nối danh mục xe, xe/biểu giá, hồ sơ/đăng nhập, đặt/duyệt, giao/nhận, thu/hoàn và quyết toán qua JDBC. Giao diện dựng bằng Java trong `ui/`, dùng CSS chung; chưa dùng FXML. MainApp là ứng dụng tích hợp; các lớp Demo chỉ phục vụ thử riêng.
 
 ```mermaid
 flowchart TB
@@ -161,6 +161,12 @@ service/DatThueService.java  Quyền, giá, lịch và điều kiện lưu/duy�
 repository/DonThueRepository.java  Đọc đơn/chi tiết từ SQL Server
 model/DonThue.java           Dữ liệu đơn dùng để hiển thị
 resources/vn/nhom/thuexe/css/demo-xe.css  Màu, font và định dạng chung
+ui/XuLyDonView.java          Biên bản, phụ phí, thu/hoàn và quyết toán từng đơn
+ui/BaoCaoView.java           Dòng tiền, lịch thuê, xe quá hạn và công nợ
+service/GiaoNhanService.java Giao/nhận, hủy xe chưa giao, chuyển tự lái một lần
+service/ThanhToanService.java Sổ thu/hoàn, chống ghi lặp và điều chỉnh có gốc
+service/QuyetToanService.java Tạm tính/chốt theo giá và biên bản đã lưu
+service/TinhTienThue.java    Công thức giảm trả sớm, giảm chuyển và phí muộn
 ```
 
 Luồng thao tác:
@@ -241,4 +247,4 @@ Quyền của hai giao diện và quy tắc dùng chung nằm tại [quy-tac-ngh
 
 ## Lưu ý đơn vị giá khi triển khai
 
-Giá xe trong MainApp và SQL hiện tính theo ngày 24 giờ; xem NV10/NV14/NV16 trong [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md). BOOKING_DETAIL giữ số ngày, đơn giá và tỷ lệ đã chốt. Phụ thu tài xế mặc định 20% tiền xe, không tính theo giờ phục vụ; phí muộn theo giờ là khoản riêng. Đổi biểu giá không áp lại cho đơn đã gửi. Luồng thực hiện hoàn tiền trả sớm thuộc phần quyết toán còn phải tích hợp.
+Giá xe trong MainApp và SQL tính theo ngày 24 giờ; xem NV10/NV14/NV16 trong [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md). BOOKING_DETAIL giữ số ngày, đơn giá và tỷ lệ đã chốt. Phụ thu tài xế mặc định 20% tiền xe; phí muộn theo giờ là khoản riêng. Đổi biểu giá không áp lại cho đơn đã gửi. Khoản giảm được lưu khi chốt; PAYMENT chỉ ghi tiền thực đã thu/hoàn. `Database.docNhatQuan` đọc đối soát trong cùng transaction với khóa chia sẻ; thao tác ghi dùng khóa độc quyền.

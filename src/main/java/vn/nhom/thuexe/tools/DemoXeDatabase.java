@@ -1,7 +1,5 @@
 package vn.nhom.thuexe.tools;
 
-import java.util.List;
-import java.util.Locale;
 import javafx.application.Application;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
@@ -10,9 +8,13 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
+
 import vn.nhom.thuexe.model.*;
 import vn.nhom.thuexe.model.enums.LoaiNangLuong;
 import vn.nhom.thuexe.repository.XeRepository;
+
+import java.util.List;
+import java.util.Locale;
 
 public class DemoXeDatabase {
     public static void main(String[] args) {
@@ -39,13 +41,27 @@ public class DemoXeDatabase {
                 ToggleButton button = new ToggleButton(type);
                 button.setToggleGroup(group);
                 button.setSelected(type.equals(selected));
-                button.setOnAction(e -> { button.setSelected(true); selected = type; if (loaded) hienXe(); });
+                button.setOnAction(
+                        e -> {
+                            button.setSelected(true);
+                            selected = type;
+                            if (loaded) {
+                                hienXe();
+                            }
+                        });
                 filters.getChildren().add(button);
             }
-            Region space = new Region(); HBox.setHgrow(space, Priority.ALWAYS);
+            Region space = new Region();
+            HBox.setHgrow(space, Priority.ALWAYS);
             filters.getChildren().addAll(space, reload);
             search.setPromptText("Tìm tên xe hoặc biển số");
-            search.textProperty().addListener((o, oldValue, newValue) -> { if (loaded) hienXe(); });
+            search.textProperty()
+                    .addListener(
+                            (o, oldValue, newValue) -> {
+                                if (loaded) {
+                                    hienXe();
+                                }
+                            });
             VBox top = new VBox(14, title, search, filters, message);
             top.setPadding(new Insets(28, 32, 20, 32));
             cards.setPadding(new Insets(4, 32, 32, 32));
@@ -55,9 +71,16 @@ public class DemoXeDatabase {
             scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
             BorderPane root = new BorderPane(scroll, top, null, null, null);
             Scene scene = new Scene(root, 1040, 760);
-            scene.getStylesheets().add(getClass().getResource("/vn/nhom/thuexe/css/demo-xe.css").toExternalForm());
+            scene.getStylesheets()
+                    .add(
+                            getClass()
+                                    .getResource("/vn/nhom/thuexe/css/demo-xe.css")
+                                    .toExternalForm());
             stage.setTitle("Danh sách xe — SQL Server");
-            stage.setScene(scene); stage.setMinWidth(680); stage.setMinHeight(540); stage.show();
+            stage.setScene(scene);
+            stage.setMinWidth(680);
+            stage.setMinHeight(540);
+            stage.show();
             reload.setOnAction(e -> napXe());
             napXe();
         }
@@ -65,19 +88,37 @@ public class DemoXeDatabase {
         private void napXe() {
             reload.setDisable(true);
             loaded = false;
-            vehicles = List.of(); cards.getChildren().clear();
+            vehicles = List.of();
+            cards.getChildren().clear();
             message.setText("Đang đọc dữ liệu SQL Server…");
-            Task<List<Xe>> task = new Task<>() {
-                @Override protected List<Xe> call() throws Exception { return new XeRepository().docTatCa(); }
-            };
-            task.setOnSucceeded(e -> { vehicles = task.getValue(); loaded = true; reload.setDisable(false); hienXe(); });
-            task.setOnFailed(e -> {
-                reload.setDisable(false);
-                message.setText("Không đọc được dữ liệu. Kiểm tra SQL Server và config/database.properties, rồi nạp lại.");
-                message.setWrapText(true);
-                System.err.println("Đọc xe thất bại: " + task.getException().getClass().getSimpleName());
-            });
-            Thread thread = new Thread(task, "doc-xe-jdbc"); thread.setDaemon(true); thread.start();
+            Task<List<Xe>> task =
+                    new Task<>() {
+                        @Override
+                        protected List<Xe> call() throws Exception {
+                            return new XeRepository().docTatCa();
+                        }
+                    };
+            task.setOnSucceeded(
+                    e -> {
+                        vehicles = task.getValue();
+                        loaded = true;
+                        reload.setDisable(false);
+                        hienXe();
+                    });
+            task.setOnFailed(
+                    e -> {
+                        reload.setDisable(false);
+                        message.setText(
+                                "Không đọc được dữ liệu. Kiểm tra SQL Server và"
+                                    + " config/database.properties, rồi nạp lại.");
+                        message.setWrapText(true);
+                        System.err.println(
+                                "Đọc xe thất bại: "
+                                        + task.getException().getClass().getSimpleName());
+                    });
+            Thread thread = new Thread(task, "doc-xe-jdbc");
+            thread.setDaemon(true);
+            thread.start();
         }
 
         private void hienXe() {
@@ -85,33 +126,59 @@ public class DemoXeDatabase {
             String keyword = search.getText().strip().toLowerCase(Locale.ROOT);
             for (Xe xe : vehicles) {
                 boolean car = xe instanceof OTo;
-                if (selected.equals("Ô tô") && !car || selected.equals("Xe máy") && car) continue;
+                if (selected.equals("Ô tô") && !car || selected.equals("Xe máy") && car) {
+                    continue;
+                }
                 String nameText = xe.getHang() + " " + xe.getDongXe() + " " + xe.getNamSanXuat();
-                if (!(nameText + " " + xe.getBienSo()).toLowerCase(Locale.ROOT).contains(keyword)) continue;
+                if (!(nameText + " " + xe.getBienSo()).toLowerCase(Locale.ROOT).contains(keyword)) {
+                    continue;
+                }
                 Label image = new Label(car ? "Ảnh ô tô" : "Ảnh xe máy");
-                image.setAlignment(Pos.CENTER); image.setMaxWidth(Double.MAX_VALUE); image.setPrefHeight(150);
-                image.setStyle("-fx-background-color:#eaf0ec;-fx-text-fill:#728478;-fx-background-radius:8;");
+                image.setAlignment(Pos.CENTER);
+                image.setMaxWidth(Double.MAX_VALUE);
+                image.setPrefHeight(150);
+                image.setStyle(
+                        "-fx-background-color:#eaf0ec;-fx-text-fill:#728478;-fx-background-radius:8;");
                 Label name = new Label(nameText);
-                name.setWrapText(true); name.setStyle("-fx-font-size:17;-fx-font-weight:bold;");
+                name.setWrapText(true);
+                name.setStyle("-fx-font-size:17;-fx-font-weight:bold;");
                 String detail = car ? ((OTo) xe).getSoCho() + " chỗ" : ((XeMay) xe).getKieuXeMay();
                 Label info = new Label(detail + " • " + tenNangLuong(xe));
-                Button more = new Button("Xem chi tiết"); more.setMaxWidth(Double.MAX_VALUE);
-                more.setOnAction(e -> {
-                    Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                    alert.initOwner(cards.getScene().getWindow());
-                    alert.setHeaderText(name.getText()); alert.setTitle("Thông tin xe");
-                    alert.getDialogPane().setContent(bangChiTiet(xe));
-                    alert.getDialogPane().setMinWidth(440);
-                    alert.showAndWait();
-                });
-                VBox card = new VBox(12, image, name, info, new Label(xe.getBienSo()), new Label(tenTrangThai(xe)), more);
-                card.setMinWidth(280); card.setMaxWidth(280); card.setPrefWidth(280); card.setPadding(new Insets(16));
-                card.setStyle("-fx-background-color:white;-fx-background-radius:12;-fx-border-radius:12;-fx-border-color:#dfe6e0;");
+                Button more = new Button("Xem chi tiết");
+                more.setMaxWidth(Double.MAX_VALUE);
+                more.setOnAction(
+                        e -> {
+                            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                            alert.initOwner(cards.getScene().getWindow());
+                            alert.setHeaderText(name.getText());
+                            alert.setTitle("Thông tin xe");
+                            alert.getDialogPane().setContent(bangChiTiet(xe));
+                            alert.getDialogPane().setMinWidth(440);
+                            alert.showAndWait();
+                        });
+                VBox card =
+                        new VBox(
+                                12,
+                                image,
+                                name,
+                                info,
+                                new Label(xe.getBienSo()),
+                                new Label(tenTrangThai(xe)),
+                                more);
+                card.setMinWidth(280);
+                card.setMaxWidth(280);
+                card.setPrefWidth(280);
+                card.setPadding(new Insets(16));
+                card.setStyle(
+                        "-fx-background-color:white;-fx-background-radius:12;-fx-border-radius:12;-fx-border-color:#dfe6e0;");
                 cards.getChildren().add(card);
             }
-            message.setText(vehicles.isEmpty() ? "Database chưa có xe."
-                    : cards.getChildren().isEmpty() ? "Không có xe phù hợp."
-                    : cards.getChildren().size() + " xe hiển thị từ SQL Server");
+            message.setText(
+                    vehicles.isEmpty()
+                            ? "Database chưa có xe."
+                            : cards.getChildren().isEmpty()
+                                    ? "Không có xe phù hợp."
+                                    : cards.getChildren().size() + " xe hiển thị từ SQL Server");
         }
 
         private String tenNangLuong(Xe xe) {
@@ -130,13 +197,19 @@ public class DemoXeDatabase {
         }
 
         private String thongSo(Double value, String unit) {
-            return value == null ? "Chưa có thông tin"
-                    : java.text.NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).format(value) + " " + unit;
+            return value == null
+                    ? "Chưa có thông tin"
+                    : java.text.NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"))
+                                    .format(value)
+                            + " "
+                            + unit;
         }
 
         private GridPane bangChiTiet(Xe xe) {
             GridPane grid = new GridPane();
-            grid.setHgap(24); grid.setVgap(10); grid.setPadding(new Insets(8));
+            grid.setHgap(24);
+            grid.setVgap(10);
+            grid.setPadding(new Insets(8));
             themDong(grid, "Mã xe", Long.toString(xe.getMaXe()));
             themDong(grid, "Biển số", xe.getBienSo());
             themDong(grid, "Loại xe", xe instanceof OTo ? "Ô tô" : "Xe máy");
@@ -151,8 +224,12 @@ public class DemoXeDatabase {
                 themDong(grid, "Số chỗ", car.getSoCho() + " chỗ");
             } else if (xe instanceof XeMay bike) {
                 themDong(grid, "Kiểu xe máy", bike.getKieuXeMay());
-                themDong(grid, "Dung tích xi-lanh", xe.getLoaiNangLuong() == LoaiNangLuong.DIEN
-                        ? "Không áp dụng" : thongSo(bike.getDungTichXiLanh(), "cc"));
+                themDong(
+                        grid,
+                        "Dung tích xi-lanh",
+                        xe.getLoaiNangLuong() == LoaiNangLuong.DIEN
+                                ? "Không áp dụng"
+                                : thongSo(bike.getDungTichXiLanh(), "cc"));
             }
             return grid;
         }
@@ -160,7 +237,9 @@ public class DemoXeDatabase {
         private void themDong(GridPane grid, String field, String value) {
             Label label = new Label(field);
             label.setStyle("-fx-text-fill:#6e7c73;");
-            Label content = new Label(value); content.setWrapText(true); content.setMaxWidth(280);
+            Label content = new Label(value);
+            content.setWrapText(true);
+            content.setMaxWidth(280);
             grid.addRow(grid.getRowCount(), label, content);
         }
     }

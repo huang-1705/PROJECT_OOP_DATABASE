@@ -7,9 +7,17 @@ public final class XeMay extends Xe {
     private final String kieuXeMay;
     private final Double dungTichXiLanh;
 
-    public XeMay(long maXe, String bienSo, String hang, String dongXe,
-            int namSanXuat, String mauSac, LoaiNangLuong loaiNangLuong,
-            TrangThaiXe trangThai, String kieuXeMay, Double dungTichXiLanh) {
+    public XeMay(
+            long maXe,
+            String bienSo,
+            String hang,
+            String dongXe,
+            int namSanXuat,
+            String mauSac,
+            LoaiNangLuong loaiNangLuong,
+            TrangThaiXe trangThai,
+            String kieuXeMay,
+            Double dungTichXiLanh) {
         super(maXe, bienSo, hang, dongXe, namSanXuat, mauSac, loaiNangLuong, trangThai);
         this.kieuXeMay = kiemTraChuoi(kieuXeMay, "Kiểu xe máy");
         kiemTraSoDuong(dungTichXiLanh, "Dung tích xi-lanh");
@@ -19,12 +27,21 @@ public final class XeMay extends Xe {
         this.dungTichXiLanh = dungTichXiLanh;
     }
 
-    public String getKieuXeMay() { return kieuXeMay; }
-    public Double getDungTichXiLanh() { return dungTichXiLanh; }
+    public String getKieuXeMay() {
+        return kieuXeMay;
+    }
+
+    public Double getDungTichXiLanh() {
+        return dungTichXiLanh;
+    }
 
     @Override
     public String toString() {
-        return "Xe máy: " + super.toString() + ", kiểu=" + kieuXeMay
-                + ", dung tích xi-lanh (cc)=" + dungTichXiLanh;
+        return "Xe máy: "
+                + super.toString()
+                + ", kiểu="
+                + kieuXeMay
+                + ", dung tích xi-lanh (cc)="
+                + dungTichXiLanh;
     }
 }
