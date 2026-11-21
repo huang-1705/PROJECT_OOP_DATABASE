@@ -170,3 +170,9 @@ Trong SSMS, bật Query → SQLCMD Mode và khai báo các biến trên đầu c
 :setvar DriverIDs "0"
 :setvar LocationIDs "0"
 ```
+
+## Nghiệm thu cả bốn phần
+
+Chạy `database/tests/chay_kiem_tra.ps1 -GiaoDien` trên máy Windows có Java 21 và SQL Server cục bộ. Bộ chạy tạo database kiểm thử riêng và tự dọn sau khi xong; không nạp dữ liệu thử vào QUAN_LY_THUE_XE. Chi tiết tình huống, kết quả mong đợi và giới hạn xem [kiểm thử nghiệp vụ](kiem-thu-nghiep-vu.md).
+
+Mở `database/20_kiem_tra_nghiem_thu.sql` trong SSMS để kiểm tra chỉ đọc database đang dùng. Mọi nhóm kết quả phải rỗng; nếu có dòng, đối chiếu trước khi tiếp tục thao tác, không sửa trạng thái SQL bằng tay. Script này kiểm tra dữ liệu hiện có, không thay thế việc chạy các ca nghiệp vụ trên database thử.

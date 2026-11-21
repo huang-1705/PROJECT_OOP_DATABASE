@@ -47,7 +47,7 @@ Nhân viên có thể lập hộ khách; lưu riêng người lập hộ và ng�
 
 ## NV05 Xe, tài xế và người lái tự lái
 
-Xe bảo trì/ngừng phục vụ không được xác nhận cho yêu cầu mới. Trạng thái sẵn sàng chỉ nói tình trạng vận hành, không bảo đảm trống mọi giờ. Biển số không trùng; thông số chỉ bắt buộc khi áp dụng, không yêu cầu xe điện có dung tích xi-lanh.
+Xe bảo trì/ngừng phục vụ không được xác nhận cho yêu cầu mới. Không sửa hồ sơ/thông số xe khi còn lịch đã xác nhận đang giữ hoặc xe thực tế chưa trả; dòng đã hủy không khóa hồ sơ xe. Xe trả sớm vẫn khóa đến hết lịch dự kiến theo NV07. Trạng thái sẵn sàng chỉ nói tình trạng vận hành, không bảo đảm trống mọi giờ. Biển số không trùng; thông số chỉ bắt buộc khi áp dụng, không yêu cầu xe điện có dung tích xi-lanh.
 
 WITH_DRIVER phải có đúng một DRIVER cho mỗi chi tiết trước xác nhận. Tài xế phải đang làm, giấy phép còn hiệu lực/phù hợp và không có lịch trùng. Tiền tài xế tính riêng trên từng xe. SELF_DRIVE không phân công DRIVER và không tính tiền tài xế.
 
@@ -182,7 +182,7 @@ Lưu kết quả NgayChuaDung và GiamTraSom khi chốt quyết toán, cùng că
 
 ## NV15 Cọc và giao dịch thu/hoàn
 
-RequiredDeposit không âm, có thể bằng 0 theo thỏa thuận; là mức phải cọc, không chứng minh đã thu. Tiền thực thu/hoàn được ghi bằng PAYMENT. Cọc áp dụng toàn booking, phải đủ trước giao xe đầu tiên và không thu lại nguyên cọc khi giao xe tiếp theo. Không hoàn cọc cuối khi còn xe chưa xử lý.
+RequiredDeposit không âm và không vượt tổng tiền thuê tại lúc lập điều khoản, có thể bằng 0 theo thỏa thuận. Đây là khoản trả trước tiền thuê, chưa có tiền thế chấp riêng; không chứng minh đã thu. Sau khi hủy bớt xe chưa giao, mức cọc cần đủ = min(RequiredDeposit ban đầu, tổng tiền thuê kế hoạch của các xe không hủy). Giữ RequiredDeposit ban đầu để tra cứu, không sửa lịch sử thỏa thuận. Tiền đã thu vẫn giữ để đối soát cuối, không tự hoàn một phần khi còn xe chưa xử lý. Tiền thực thu/hoàn được ghi bằng PAYMENT. Cọc áp dụng toàn booking, phải đủ trước giao xe đầu tiên và không thu lại nguyên cọc khi giao xe tiếp theo. Không hoàn cọc cuối khi còn xe chưa xử lý.
 
 PAYMENT chỉ ghi tiền thực sự đã thu/hoàn, Amount dương, Direction THU/HOAN, Purpose COC/THANH_TOAN/HOAN_DU/DIEU_CHINH và phương thức CASH/BANK_TRANSFER. Mỗi giao dịch thuộc một booking, có nhân viên và thời điểm ghi; chuyển khoản do nhân viên xác nhận, khách không tự đánh dấu thành công. OperationKey giúp nhận diện việc gửi lặp cùng một thao tác; không ghi hai giao dịch cho một lần bấm bị gửi lại.
 
@@ -285,3 +285,11 @@ Chỉ giảm phụ thu tài xế cho các nguyên khối 24 giờ còn lại, k�
 Ví dụ 4 ngày × 800.000, phụ thu 20%: ban đầu 3.840.000. Chuyển sau 2 ngày còn 2 nguyên ngày: giảm phụ thu 320.000, còn 3.520.000 nếu trả đúng hạn. Nếu sau đó trả sau 3 ngày, tỷ lệ trả sớm 80%: giảm thêm 640.000 tiền xe, không giảm thêm phụ thu ngày cuối đã được miễn; còn 2.880.000 trước phụ phí. Không chuyển hình thức mà trả sau 3 ngày thì giảm 768.000, còn 3.072.000. Các khoản giảm làm giảm nghĩa vụ, chỉ hoàn tiền thực khi số đã thu vượt nghĩa vụ cuối.
 
 Kiểm tra bắt buộc: chặn chuyển lần hai/chuyển ngược/thiếu người duyệt/giấy phép hoặc giờ bàn giao sai; chặn km nhỏ hơn lúc giao; còn dưới 24 giờ không giảm chuyển; một xe chuyển không đổi xe khác; chuyển rồi trả sớm không giảm trùng; số đã thu thiếu thì còn thu, không tự ghi hoàn.
+
+## Cách dùng bản triển khai
+
+Giỏ chọn xe là bản soạn trên giao diện, chưa lưu NHAP vào SQL Server. Đóng ứng dụng sẽ mất giỏ chưa gửi; sau khi gửi, BOOKING bắt đầu ở CHO_DUYET. Việc sửa yêu cầu đã gửi áp dụng hủy/tạo mới theo NV12. Khách liên hệ cửa hàng để hủy đơn đã xác nhận hoặc hủy riêng xe chưa giao; nhân viên ghi nhận lý do tại màn hình giao nhận.
+
+Khách xem tên, số điện thoại và kế hoạch phục vụ của tài xế trong đơn của mình bằng nút Tài xế phụ trách. Không cung cấp danh sách toàn bộ hồ sơ tài xế cho khách. Kết quả sau chuyển tự lái nêu rõ thời điểm chuyển; người lái cũ được giữ để tra lịch sử.
+
+Các ca nghiệm thu và cách chạy xem [kiem-thu-nghiep-vu.md](kiem-thu-nghiep-vu.md).

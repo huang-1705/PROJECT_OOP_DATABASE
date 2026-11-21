@@ -95,3 +95,5 @@ Giữ LateHourlyFeeSnapshot cho phí trả muộn; không giữ đơn giá giờ
 RentalMode là hình thức ban đầu, không ghi đè. Mỗi chi tiết ban đầu có tài xế được nhân viên duyệt chuyển sang tự lái một lần, không chuyển ngược. SELF_DRIVE_RECIPIENT có thể xuất hiện sau chuyển; giữ DRIVER cũ làm lịch sử, hai người phục vụ ở hai khoảng thời gian khác nhau. Quan hệ DUYET_CHUYEN_TU_LAI: OFFICE_EMPLOYEE (0,N), BOOKING_DETAIL (0,1); khi có SelfDriveStartedAt bắt buộc có một người duyệt và người tự lái đã xác minh.
 
 Bản ERD_V2 và ảnh PNG đã có các thuộc tính chuyển hình thức ở BOOKING_DETAIL theo bảng thực thể và quan hệ số 24. Vẫn 17 thực thể, không thêm bảng chặng trong bản đầu. Không dùng biên bản GIAO/NHAN lần thứ ba để ghi việc chuyển. Chi tiết công thức giảm phụ thu và chống trùng giảm trả sớm xem NV12A/NV14.
+
+Cọc là khoản trả trước: mức ban đầu không vượt tiền thuê khi thỏa thuận. Sau hủy chi tiết, mức cần đủ trước giao là min(cọc ban đầu, tiền thuê các xe không hủy); đây là giá trị suy ra, không thêm thực thể/thuộc tính vào hình. Các cột kỹ thuật truy vết và chống lặp trong SQL 16 được đối chiếu tại cuối [mô tả thiết kế](mo-ta-thiet-ke-du-lieu.md).
