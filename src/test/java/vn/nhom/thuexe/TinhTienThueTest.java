@@ -119,4 +119,26 @@ class TinhTienThueTest {
         assertEquals(0, r.phaiTra().signum());
         assertEquals(0, r.ngayChuaDung());
     }
+
+    @Test
+    void giam100PhanTramVanGiuMotNgayVaDungBien24Gio() {
+        var xe = xe(3, true, 100, "DA_TRA");
+        var ngayDau = TinhTienThue.tinh(xe, start, start.plusDays(3), start, null, BigDecimal.ZERO);
+        assertEquals(2, ngayDau.ngayChuaDung());
+        assertEquals(0, ngayDau.phaiTra().compareTo(BigDecimal.valueOf(960000)));
+        var dungMoc =
+                TinhTienThue.tinh(
+                        xe, start, start.plusDays(3), start.plusDays(2), null, BigDecimal.ZERO);
+        assertEquals(1, dungMoc.ngayChuaDung());
+        var quaMoc =
+                TinhTienThue.tinh(
+                        xe,
+                        start,
+                        start.plusDays(3),
+                        start.plusDays(2).plusNanos(1),
+                        null,
+                        BigDecimal.ZERO);
+        assertEquals(0, quaMoc.ngayChuaDung());
+        assertEquals(0, quaMoc.phaiTra().compareTo(BigDecimal.valueOf(2880000)));
+    }
 }

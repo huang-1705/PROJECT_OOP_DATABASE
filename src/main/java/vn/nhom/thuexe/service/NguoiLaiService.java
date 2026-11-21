@@ -68,7 +68,7 @@ SELECT r.RecipientID FROM dbo.SELF_DRIVE_RECIPIENT r JOIN dbo.BOOKING_DETAIL d O
 JOIN dbo.BOOKING b ON d.BookingID=b.BookingID
 WHERE r.DetailID<>? AND (r.IdentityNumber=? OR r.LicenseNumber=?)
   AND d.DetailStatus<>'HUY_CHUA_GIAO' AND b.BookingStatus IN ('DA_XAC_NHAN','DANG_THUE','DA_TRA_XE','HOAN_TAT')
-  AND ((b.PlannedStart<? AND b.PlannedEnd>?) OR (d.DetailStatus='DANG_THUE' AND b.PlannedEnd<SYSDATETIME()))
+  AND ((COALESCE(d.SelfDriveStartedAt,b.PlannedStart)<? AND b.PlannedEnd>?) OR (d.DetailStatus='DANG_THUE' AND b.PlannedEnd<SYSDATETIME()))
 """,
                                     r -> r.getLong(1),
                                     n.maChiTiet(),
@@ -170,7 +170,7 @@ SELECT r.RecipientID FROM dbo.SELF_DRIVE_RECIPIENT r JOIN dbo.BOOKING_DETAIL d O
 JOIN dbo.BOOKING b ON b.BookingID=d.BookingID
 WHERE b.BookingID<>? AND (r.IdentityNumber=? OR r.LicenseNumber=?) AND d.DetailStatus<>'HUY_CHUA_GIAO'
   AND b.BookingStatus IN ('DA_XAC_NHAN','DANG_THUE','DA_TRA_XE','HOAN_TAT')
-  AND ((b.PlannedStart<? AND b.PlannedEnd>?) OR (d.DetailStatus='DANG_THUE' AND b.PlannedEnd<SYSDATETIME()))
+  AND ((COALESCE(d.SelfDriveStartedAt,b.PlannedStart)<? AND b.PlannedEnd>?) OR (d.DetailStatus='DANG_THUE' AND b.PlannedEnd<SYSDATETIME()))
 """,
                             r -> r.getLong(1),
                             booking,

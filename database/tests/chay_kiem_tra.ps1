@@ -39,6 +39,11 @@ VALUES(@customer,@location,@location,DATEADD(DAY,30,SYSDATETIME()),DATEADD(DAY,3
     $path = Join-Path $repo 'target/verify-legacy.sql'
     [IO.File]::WriteAllText($path,$legacy,[Text.UTF8Encoding]::new($false))
     Sql-File $path
+    $sql = [IO.File]::ReadAllText((Join-Path $repo 'database/migrations/07_lua_chon_thanh_toan_coc.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
+    $path = Join-Path $repo 'target/verify-deposit-method.sql'
+    [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
+    Sql-File $path
+    Sql-File $path
     $sql = [IO.File]::ReadAllText((Join-Path $repo 'database/14_dia_chi_nhan_xe.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
     $path = Join-Path $repo 'target/verify-address.sql'
     [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
@@ -53,6 +58,11 @@ VALUES(@customer,@location,@location,DATEADD(DAY,30,SYSDATETIME()),DATEADD(DAY,3
     [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
     Sql-File $path
     $bytes = New-Object byte[] 32
+    $sql = [IO.File]::ReadAllText((Join-Path $repo 'database/migrations/08_quyet_toan_don_tu_choi.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
+    $path = Join-Path $repo 'target/verify-rejected-settlement.sql'
+    [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
+    Sql-File $path
+    Sql-File $path
     [Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
     $secret = [Convert]::ToBase64String($bytes)+'!a7'
     "CREATE LOGIN [$login] WITH PASSWORD=N'$secret',CHECK_POLICY=ON;" | & sqlcmd -S localhost -E -C -b

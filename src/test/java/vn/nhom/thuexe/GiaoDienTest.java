@@ -107,6 +107,7 @@ class GiaoDienTest {
                                             .getFirst()
                                             .getContent()
                                             .isDisabled());
+            kiemTraTacVuNenVaLoiKetNoi(stage);
             fx(
                     () -> {
                         kiemTraFormNhanXe(stage);
@@ -192,6 +193,7 @@ class GiaoDienTest {
                     });
             doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
             kiemTraThuGiaoNhan(stage, donTaiQuay);
+            kiemTraLocDonNhanVien(stage, donTaiQuay);
             fx(
                     () -> {
                         button(stage.getScene().getRoot(), "Lập đơn hộ khách").fire();
@@ -277,6 +279,8 @@ class GiaoDienTest {
             kiemTraDanhMuc(stage, bienSo);
             kiemTraKhachXemBienBan(stage, donTaiQuay);
             kiemTraViewKhach(stage);
+            kiemTraThanhToanCoc(stage);
+            kiemTraLienHeTaiXe(stage);
             fx(
                     () -> {
                         assertTrue(
@@ -472,13 +476,30 @@ class GiaoDienTest {
                                                                                                                     10000)))));
                     assertTrue(button(form, "Tôi xác nhận đồng ý").isDisabled());
                     ((CheckBox) form.lookup(".check-box")).setSelected(true);
+                    assertTrue(button(form, "Tôi xác nhận đồng ý").isDisabled());
+                    chonCachCoc(form, "Thanh toán tại cửa hàng khi nhận xe");
                     button(form, "Tôi xác nhận đồng ý").fire();
                     return 0;
                 });
         doi(
                 () ->
                         !dangMo("Đồng ý điều khoản")
+                                && dangMo("Thanh toán cọc tại cửa hàng")
                                 && !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    button(cuaSo("Thanh toán cọc tại cửa hàng").getScene().getRoot(), "Đóng")
+                            .fire();
+                    return 0;
+                });
+        assertEquals(
+                "CUA_HANG",
+                service.donThue(khach).stream()
+                        .filter(d -> d.ma() == ma)
+                        .findFirst()
+                        .orElseThrow()
+                        .phuongThucCoc());
+        assertTrue(new QuyetToanService().xem(khach, ma).giaoDich().isEmpty());
         assertNotNull(
                 service.donThue(khach).stream()
                         .filter(d -> d.ma() == ma)
@@ -536,6 +557,380 @@ class GiaoDienTest {
                 });
     }
 
+    private void kiemTraTacVuNenVaLoiKetNoi(Stage stage) throws Exception {
+        var batDau = new CountDownLatch(1);
+        var tiepTuc = new CountDownLatch(1);
+        var callback = new java.util.concurrent.atomic.AtomicBoolean();
+        var body = fx(() -> new javafx.scene.layout.VBox(new Label("Đang thử tác vụ")));
+        var message = fx(() -> new Label());
+        var dialog =
+                fx(
+                        () -> {
+                            body.getChildren().add(message);
+                            var d =
+                                    vn.nhom.thuexe.ui.Ui.hopThoai(
+                                            stage, "Kiểm tra cửa sổ đóng", body);
+                            d.show();
+                            vn.nhom.thuexe.ui.Ui.chay(
+                                    body,
+                                    message,
+                                    () -> {
+                                        batDau.countDown();
+                                        if (!tiepTuc.await(10, TimeUnit.SECONDS)) {
+                                            throw new IllegalStateException(
+                                                    "Tác vụ kiểm thử hết thời gian");
+                                        }
+                                        return 1;
+                                    },
+                                    value -> callback.set(true));
+                            return d;
+                        });
+        try {
+            assertTrue(batDau.await(10, TimeUnit.SECONDS));
+            fx(
+                    () -> {
+                        dialog.close();
+                        return 0;
+                    });
+        } finally {
+            tiepTuc.countDown();
+        }
+        doi(() -> !body.isDisabled());
+        assertFalse(callback.get(), "Không gọi callback của cửa sổ đã đóng");
+
+        var form =
+                fx(
+                        () -> {
+                            var b = new javafx.scene.layout.VBox(message);
+                            var d =
+                                    vn.nhom.thuexe.ui.Ui.hopThoai(
+                                            stage, "Kiểm tra khôi phục kết nối", b);
+                            d.show();
+                            return d;
+                        });
+        String cu = System.getProperty("app.db.config");
+        try {
+            System.setProperty("app.db.config", "target/khong-co-cau-hinh-ket-noi.properties");
+            fx(
+                    () -> {
+                        vn.nhom.thuexe.ui.Ui.chay(
+                                form.getDialogPane().getContent(),
+                                message,
+                                () -> new DatThueService().diaDiem(),
+                                value -> fail("Không được nối bằng cấu hình thiếu"));
+                        return 0;
+                    });
+            doi(() -> !form.getDialogPane().getContent().isDisabled());
+            fx(
+                    () -> {
+                        assertTrue(message.getStyleClass().contains("error"));
+                        assertFalse(message.getText().isBlank());
+                        return 0;
+                    });
+        } finally {
+            if (cu == null) {
+                System.clearProperty("app.db.config");
+            } else {
+                System.setProperty("app.db.config", cu);
+            }
+        }
+        var daNap = new java.util.concurrent.atomic.AtomicBoolean();
+        fx(
+                () -> {
+                    vn.nhom.thuexe.ui.Ui.chay(
+                            form.getDialogPane().getContent(),
+                            message,
+                            () -> new DatThueService().diaDiem(),
+                            value -> daNap.set(!value.isEmpty()));
+                    return 0;
+                });
+        doi(() -> !form.getDialogPane().getContent().isDisabled());
+        assertTrue(daNap.get());
+        fx(
+                () -> {
+                    assertFalse(message.getStyleClass().contains("error"));
+                    form.close();
+                    return 0;
+                });
+    }
+
+    private void kiemTraLocDonNhanVien(Stage stage, long booking) throws Exception {
+        fx(
+                () -> {
+                    tabs(stage).getSelectionModel().select(1);
+                    button(tabs(stage).getTabs().get(1).getContent(), "Nạp lại").fire();
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    var root = tabs(stage).getTabs().get(1).getContent();
+                    nhap((Parent) root, "Tìm đơn thuê", "KHONG_CO_DON_NAY");
+                    var list = (ListView<?>) root.lookup("#don-nhan-vien");
+                    assertTrue(list.getItems().isEmpty());
+                    nhap((Parent) root, "Tìm đơn thuê", Long.toString(booking));
+                    assertTrue(
+                            list.getItems().stream().anyMatch(o -> ((DonThue) o).ma() == booking));
+                    anh(stage.getScene(), "nghiem-thu-loc-don.png");
+                    nhap((Parent) root, "Tìm đơn thuê", "");
+                    return 0;
+                });
+    }
+
+    private void kiemTraLienHeTaiXe(Stage stage) throws Exception {
+        var khach =
+                new DangNhapService()
+                        .dangNhap("verify_ui_customer", "Only-for-verification-2026".toCharArray());
+        long booking = new GiaoNhanJdbcTest().tao(true, 1, 0, 1, khach.maHoSo());
+        fx(
+                () -> {
+                    tabs(stage).getSelectionModel().select(1);
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    var view =
+                            (vn.nhom.thuexe.ui.DonCuaToiView)
+                                    tabs(stage).getTabs().get(1).getContent();
+                    view.moDon(booking);
+                    view.nap();
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    var root = tabs(stage).getTabs().get(1).getContent();
+                    assertFalse(button(root, "Tài xế phụ trách").isDisabled());
+                    button(root, "Tài xế phụ trách").fire();
+                    return 0;
+                });
+        doi(() -> dangMo("Tài xế phụ trách · đơn #" + booking));
+        fx(
+                () -> {
+                    var dialog = cuaSo("Tài xế phụ trách · đơn #" + booking);
+                    assertTrue(
+                            dialog.getScene().getRoot().lookupAll(".label").stream()
+                                    .anyMatch(
+                                            n ->
+                                                    n instanceof Label l
+                                                            && l.getText()
+                                                                    .contains(
+                                                                            "Tài xế thử giao nhận")
+                                                            && l.getText().contains("0900")));
+                    anh(dialog.getScene(), "nghiem-thu-tai-xe-phu-trach.png");
+                    button(dialog.getScene().getRoot(), "Đóng").fire();
+                    return 0;
+                });
+        khach.dangXuat();
+    }
+
+    private void chonCachCoc(Node root, String text) {
+        ((RadioButton)
+                        root.lookupAll(".radio-button").stream()
+                                .filter(n -> n instanceof RadioButton r && text.equals(r.getText()))
+                                .findFirst()
+                                .orElseThrow())
+                .fire();
+    }
+
+    private void kiemTraThanhToanCoc(Stage stage) throws Exception {
+        var auth = new DangNhapService();
+        var nv = auth.dangNhap("verify_staff", "Only-for-verification-2026".toCharArray());
+        var khach = auth.dangNhap("verify_ui_customer", "Only-for-verification-2026".toCharArray());
+        var service = new DatThueService();
+        var start = LocalDateTime.now().plusDays(20);
+        var end = start.plusDays(1);
+        var xe =
+                service.timXe(start, end, false).stream()
+                        .filter(x -> x.khaDung())
+                        .findFirst()
+                        .orElseThrow();
+        var store =
+                service.diaDiem().stream()
+                        .filter(l -> l.trangThai().equals("HOAT_DONG"))
+                        .findFirst()
+                        .orElseThrow();
+        long id =
+                service.gui(
+                        khach,
+                        khach.maHoSo(),
+                        java.util.List.of(xe.gia()),
+                        start,
+                        end,
+                        false,
+                        new ThongTinNhanXe(
+                                ThongTinNhanXe.CachNhan.CUA_HANG,
+                                store.ma(),
+                                null,
+                                "Khách giao diện",
+                                "0900000000",
+                                null),
+                        null);
+        service.deXuatDieuKhoan(
+                nv,
+                id,
+                new QuyetToanService().xem(nv, id).don().phienBan(),
+                BigDecimal.valueOf(100000),
+                BigDecimal.valueOf(10000));
+        fx(
+                () -> {
+                    tabs(stage).getSelectionModel().select(1);
+                    var view =
+                            (vn.nhom.thuexe.ui.DonCuaToiView)
+                                    tabs(stage).getTabs().get(1).getContent();
+                    view.moDon(id);
+                    view.nap();
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    button(tabs(stage).getTabs().get(1).getContent(), "Đồng ý điều khoản").fire();
+                    var form = cuaSo("Đồng ý điều khoản").getScene().getRoot();
+                    chonCachCoc(form, "Đặt cọc trực tuyến bằng chuyển khoản");
+                    assertTrue(button(form, "Tôi xác nhận đồng ý").isDisabled());
+                    ((CheckBox) form.lookup(".check-box")).setSelected(true);
+                    button(form, "Tôi xác nhận đồng ý").fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        dangMo("Hướng dẫn đặt cọc")
+                                && !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        var k = new QuyetToanService().xem(khach, id);
+        assertEquals("BANK_TRANSFER", k.don().phuongThucCoc());
+        assertEquals("CHO_DUYET", k.don().trangThai());
+        assertTrue(k.giaoDich().isEmpty());
+        fx(
+                () -> {
+                    var root = cuaSo("Hướng dẫn đặt cọc").getScene().getRoot();
+                    var qr =
+                            (javafx.scene.image.ImageView)
+                                    root.lookupAll("ImageView").stream().findFirst().orElseThrow();
+                    assertNotNull(qr.getImage());
+                    assertFalse(qr.getImage().isError());
+                    assertTrue(
+                            root.lookupAll(".label").stream()
+                                    .anyMatch(
+                                            n ->
+                                                    n instanceof Label l
+                                                            && l.getText()
+                                                                    .equals(
+                                                                            "Nội dung cần nhập:"
+                                                                                + " Tien coc thue"
+                                                                                + " xe HD "
+                                                                                    + id)));
+                    anh(root.getScene(), "thanh-toan-coc-qr.png");
+                    button(root, "Đóng").fire();
+                    return 0;
+                });
+        var dialog =
+                fx(
+                        () -> {
+                            var d =
+                                    vn.nhom.thuexe.ui.Ui.hopThoai(
+                                            stage,
+                                            "Đối soát cọc chờ duyệt",
+                                            new vn.nhom.thuexe.ui.XuLyDonView(nv, id));
+                            d.show();
+                            return d;
+                        });
+        Window finance = fx(() -> dialog.getDialogPane().getScene().getWindow());
+        doi(() -> !button(finance.getScene().getRoot(), "Nạp lại đơn").isDisabled());
+        ghiTienGiaoDien(finance, id, "COC", "50000", "BANK_TRANSFER");
+        fx(
+                () -> {
+                    dialog.close();
+                    button(tabs(stage).getTabs().get(1).getContent(), "Xem hướng dẫn chuyển khoản")
+                            .fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        dangMo("Hướng dẫn đặt cọc")
+                                && !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    var root = cuaSo("Hướng dẫn đặt cọc").getScene().getRoot();
+                    assertTrue(
+                            root.lookupAll(".label").stream()
+                                    .anyMatch(
+                                            n ->
+                                                    n instanceof Label l
+                                                            && l.getText()
+                                                                    .equals(
+                                                                            "Cọc còn cần nộp theo"
+                                                                                + " sổ đã đối soát:"
+                                                                                + " "
+                                                                                    + vn.nhom.thuexe
+                                                                                            .ui.Ui
+                                                                                            .tien(
+                                                                                                    BigDecimal
+                                                                                                            .valueOf(
+                                                                                                                    50000)))));
+                    button(root, "Đóng").fire();
+                    return 0;
+                });
+        k = new QuyetToanService().xem(nv, id);
+        new ThanhToanService()
+                .ghiNhan(
+                        nv,
+                        id,
+                        k.don().phienBan(),
+                        new ThanhToanService.YeuCau(
+                                java.util.UUID.randomUUID(),
+                                "THU",
+                                "COC",
+                                "BANK_TRANSFER",
+                                BigDecimal.valueOf(50000),
+                                null,
+                                "UI-" + id,
+                                "Đã đối soát",
+                                null,
+                                true));
+        fx(
+                () -> {
+                    button(tabs(stage).getTabs().get(1).getContent(), "Xem hướng dẫn chuyển khoản")
+                            .fire();
+                    return 0;
+                });
+        doi(
+                () ->
+                        dangMo("Tiền cọc đã đủ")
+                                && !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    assertFalse(dangMo("Hướng dẫn đặt cọc"));
+                    button(cuaSo("Tiền cọc đã đủ").getScene().getRoot(), "Đóng").fire();
+                    return 0;
+                });
+        assertEquals("CHO_DUYET", new QuyetToanService().xem(khach, id).don().trangThai());
+        service.ketThucChoDuyet(
+                khach,
+                id,
+                new QuyetToanService().xem(khach, id).don().phienBan(),
+                false,
+                "Kết thúc luồng kiểm thử chuyển khoản");
+        new QuyetToanService().chot(nv, id, new QuyetToanService().xem(nv, id).don().phienBan());
+        new ThanhToanService()
+                .ghiNhan(
+                        nv,
+                        id,
+                        new QuyetToanService().xem(nv, id).don().phienBan(),
+                        new ThanhToanService.YeuCau(
+                                java.util.UUID.randomUUID(),
+                                "HOAN",
+                                "HOAN_DU",
+                                "BANK_TRANSFER",
+                                BigDecimal.valueOf(100000),
+                                null,
+                                "UI-HOAN-" + id,
+                                "Hoàn sau hủy đơn",
+                                null,
+                                true));
+    }
+
     private long taoDonGiaoDien() {
         var nv =
                 new DangNhapService()
@@ -584,12 +979,22 @@ class GiaoDienTest {
 
     private void ghiTienGiaoDien(Window finance, long booking, String purpose, String amount)
             throws Exception {
+        ghiTienGiaoDien(finance, booking, purpose, amount, null);
+    }
+
+    private void ghiTienGiaoDien(
+            Window finance, long booking, String purpose, String amount, String method)
+            throws Exception {
         String title = "Ghi thu / hoàn · đơn #" + booking;
         fx(
                 () -> {
                     button(finance.getScene().getRoot(), "Ghi thu / hoàn").fire();
                     var root = cuaSo(title).getScene().getRoot();
                     chonMa(root, "Mục đích", purpose);
+                    if (method != null) {
+                        chonMa(root, "Phương thức", method);
+                        nhap(root, "Mã đối chiếu (có thể trống)", "UI-COC-" + booking);
+                    }
                     if (amount != null) {
                         nhap(root, "Số tiền (VND)", amount);
                     }
@@ -684,7 +1089,7 @@ class GiaoDienTest {
                 () -> {
                     var root = tabs(stage).getTabs().get(1).getContent();
                     @SuppressWarnings("unchecked")
-                    var list = (ListView<DonThue>) root.lookup(".list-view");
+                    var list = (ListView<DonThue>) root.lookup("#don-nhan-vien");
                     list.getSelectionModel()
                             .select(
                                     list.getItems().stream()

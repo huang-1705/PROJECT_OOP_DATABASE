@@ -1,18 +1,18 @@
 package vn.nhom.thuexe.ui;
 
 import javafx.geometry.Insets;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
 import vn.nhom.thuexe.model.DonThue;
 import vn.nhom.thuexe.model.ThongTinNhanXe;
 import vn.nhom.thuexe.service.*;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
-import java.time.format.DateTimeFormatter;
 
 public final class DonCuaToiView extends BorderPane {
     private final PhienDangNhap phien;
@@ -27,6 +27,7 @@ public final class DonCuaToiView extends BorderPane {
     private final Button dongY = Ui.nut("Đồng ý điều khoản", this::dongY);
     private final Button huongDanCoc = Ui.nut("Xem hướng dẫn chuyển khoản", this::xemHuongDanCoc);
     private final Button huy = Ui.nut("Hủy yêu cầu chờ duyệt", this::huy);
+    private final Button taiXe = Ui.nut("Tài xế phụ trách", this::xemTaiXe);
     private List<DonThue> duLieu = List.of();
     private Long donCanMo;
 
@@ -117,7 +118,7 @@ public final class DonCuaToiView extends BorderPane {
                         14,
                         tieuDe,
                         huongDan,
-                        new FlowPane(10, 10, lichSu, dongY, huongDanCoc, huy),
+                        new FlowPane(10, 10, lichSu, taiXe, dongY, huongDanCoc, huy),
                         chiTiet);
         noiDung.setPadding(new Insets(20));
         var split = new SplitPane(danhSach, Ui.cuon(noiDung));
@@ -171,6 +172,7 @@ public final class DonCuaToiView extends BorderPane {
     }
 
     private void hien(DonThue don) {
+        taiXe.setDisable(don == null || don.chiTiet().stream().noneMatch(d -> d.maTaiXe() != null));
         lichSu.setDisable(don == null);
         dongY.setDisable(
                 don == null
@@ -179,7 +181,8 @@ public final class DonCuaToiView extends BorderPane {
                         || don.dongYDieuKhoan() != null);
         huongDanCoc.setDisable(
                 don == null
-                        || !don.trangThai().equals("CHO_DUYET")
+                        || !java.util.Set.of("CHO_DUYET", "DA_XAC_NHAN").contains(don.trangThai())
+                        || don.cocCanDu().signum() == 0
                         || !"BANK_TRANSFER".equals(don.phuongThucCoc()));
         huy.setDisable(don == null || !don.trangThai().equals("CHO_DUYET"));
         if (don == null) {
@@ -243,15 +246,23 @@ public final class DonCuaToiView extends BorderPane {
         }
         text.append("\nTiền thuê theo đơn: ")
                 .append(Ui.tien(don.tong()))
-                .append("\nCọc yêu cầu: ")
+                .append("\nCọc thỏa thuận ban đầu: ")
                 .append(Ui.tien(don.coc()))
+                .append(" · Cọc cần đủ theo các xe còn thuê: ")
+                .append(Ui.tien(don.cocCanDu()))
                 .append(" (trả trước, không cộng thêm vào tiền thuê)")
                 .append("\nGiảm tiền và phụ phí thực tế xem trong Biên bản / thanh toán.");
         if (don.phuongThucCoc() != null) {
             text.append("\nCách thanh toán cọc: ")
-                    .append(don.phuongThucCoc().equals("BANK_TRANSFER") ? "Chuyển khoản" : "Tại cửa hàng");
+                    .append(
+                            don.phuongThucCoc().equals("BANK_TRANSFER")
+                                    ? "Chuyển khoản"
+                                    : "Tại cửa hàng");
             if (don.phuongThucCoc().equals("BANK_TRANSFER")) {
-                text.append("\nTrạng thái cọc chuyển khoản: Chờ nhân viên xác nhận.");
+                text.append(
+                        "\n"
+                            + "Chọn chuyển khoản chưa chứng minh đã trả tiền. Xem giao dịch thực tế"
+                            + " trong Biên bản / thanh toán.");
             }
         }
         if (don.ghiChu() != null) {
@@ -272,9 +283,12 @@ public final class DonCuaToiView extends BorderPane {
                                     ? "Cửa hàng đã đề xuất điều khoản. Đọc chi tiết rồi chọn Đồng ý"
                                             + " điều khoản."
                                     : don.phuongThucCoc() != null
-                                            && don.phuongThucCoc().equals("BANK_TRANSFER")
-                                            ? "Em đã chọn chuyển khoản tiền cọc. Khoản cọc đang chờ nhân viên xác nhận; đơn chưa được giữ lịch."
-                                            : "Em đã đồng ý điều khoản. Chờ cửa hàng xác nhận và giữ lịch xe.";
+                                                    && don.phuongThucCoc().equals("BANK_TRANSFER")
+                                            ? "Em đã chọn chuyển khoản tiền cọc. Nhân viên ghi nhận"
+                                                    + " khi đối soát được tiền; đơn chưa được giữ"
+                                                    + " lịch dù đã cọc."
+                                            : "Em đã đồng ý điều khoản. Chờ cửa hàng xác nhận và"
+                                                    + " giữ lịch xe.";
             case "DA_XAC_NHAN" ->
                     "Đơn đã giữ lịch. Liên hệ cửa hàng để đối soát cọc trước khi nhận xe.";
             case "DANG_THUE" ->
@@ -285,9 +299,52 @@ public final class DonCuaToiView extends BorderPane {
             case "DA_HUY" ->
                     "Yêu cầu đã hủy. Nếu có tiền đã thu, xem tiến độ hoàn trong lịch sử thanh"
                             + " toán.";
-            case "TU_CHOI" -> "Cửa hàng đã từ chối yêu cầu. Em có thể chọn xe hoặc thời gian khác.";
+            case "TU_CHOI" ->
+                    "Cửa hàng đã từ chối yêu cầu. Nếu đã nộp cọc, xem tiến độ hoàn trong lịch sử"
+                            + " thanh toán; liên hệ cửa hàng để đối soát.";
             default -> "Liên hệ cửa hàng nếu cần hỗ trợ với đơn này.";
         };
+    }
+
+    private void xemTaiXe() {
+        var don = danhSach.getSelectionModel().getSelectedItem();
+        if (don == null) {
+            return;
+        }
+        Ui.chay(
+                this,
+                thongBao,
+                () -> service.taiXePhuTrach(phien, don.ma()),
+                rows -> {
+                    var noiDung = new VBox(14);
+                    noiDung.setPadding(new Insets(16));
+                    if (rows.isEmpty()) {
+                        noiDung.getChildren().add(Ui.nhan("Chưa phân công tài xế cho đơn này."));
+                    }
+                    for (var t : rows) {
+                        String trangThai =
+                                t.chuyenTuLai() == null
+                                        ? Ui.tenMa(t.trangThaiXe())
+                                        : "Đã chuyển tự lái từ " + Ui.ngayGio(t.chuyenTuLai());
+                        noiDung.getChildren()
+                                .add(
+                                        Ui.nhan(
+                                                t.bienSo()
+                                                        + " · "
+                                                        + t.hoTen()
+                                                        + "\nĐiện thoại: "
+                                                        + t.dienThoai()
+                                                        + "\nKế hoạch phục vụ: "
+                                                        + Objects.toString(
+                                                                t.keHoach(), "Chưa ghi nhận")
+                                                        + "\n"
+                                                        + trangThai));
+                    }
+                    var cuon = Ui.cuon(noiDung);
+                    cuon.setPrefViewportHeight(300);
+                    Ui.hopThoai(getScene().getWindow(), "Tài xế phụ trách · đơn #" + don.ma(), cuon)
+                            .show();
+                });
     }
 
     private DonThue chon() {
@@ -333,7 +390,7 @@ public final class DonCuaToiView extends BorderPane {
                                 .append(xe.tyLeTraSom().stripTrailingZeros().toPlainString())
                                 .append(
                                         "% giá trị phần nguyên ngày chưa dùng, gồm phụ thu tài xế"
-                                            + " khi có.");
+                                                + " khi có.");
                     }
                     var doc =
                             Ui.nhan(
@@ -356,7 +413,12 @@ public final class DonCuaToiView extends BorderPane {
                     var cachThanhToan = new ToggleGroup();
                     taiCuaHang.setToggleGroup(cachThanhToan);
                     chuyenKhoan.setToggleGroup(cachThanhToan);
-                    var chonCach = new VBox(8, Ui.nhan("Chọn cách thanh toán tiền cọc"), taiCuaHang, chuyenKhoan);
+                    var chonCach =
+                            new VBox(
+                                    8,
+                                    Ui.nhan("Chọn cách thanh toán tiền cọc"),
+                                    taiCuaHang,
+                                    chuyenKhoan);
                     var thongTinCoc = Ui.nhan("Số tiền cọc: " + Ui.tien(don.coc()));
                     var msg = Ui.nhan("");
                     var body = new VBox(16, doc, thongTinCoc, chonCach, xacNhan, msg);
@@ -368,46 +430,93 @@ public final class DonCuaToiView extends BorderPane {
                             Ui.nut(
                                     "Tôi xác nhận đồng ý",
                                     () ->
-                                            {
-                                                String phuongThuc = chuyenKhoan.isSelected()
-                                                        ? "BANK_TRANSFER"
-                                                        : taiCuaHang.isSelected() ? "CUA_HANG" : null;
-                                                if (phuongThuc == null) {
-                                                    throw new IllegalArgumentException("Chọn cách thanh toán tiền cọc");
-                                                }
-                                                Ui.chay(
-                                                    body,
+                                            Ui.thu(
                                                     msg,
                                                     () -> {
-                                                        service.dongYDieuKhoan(
-                                                                phien,
-                                                                don.ma(),
-                                                                don.phienBan(),
-                                                                null,
-                                                                phuongThuc);
-                                                        return phuongThuc;
-                                                    },
-                                                    ketQua -> {
-                                                        dialog.close();
-                                                        if (ketQua.equals("BANK_TRANSFER")) {
-                                                            hienChuyenKhoan(don);
-                                                        } else {
-                                                            var gio = don.batDau().format(DateTimeFormatter.ofPattern("HH:mm"));
-                                                            var ngay = don.batDau().format(DateTimeFormatter.ofPattern("dd/MM/uuuu"));
-                                                            new Alert(Alert.AlertType.INFORMATION,
-                                                                    "Hẹn gặp quý khách tại cửa hàng vào " + ngay + " vào lúc " + gio,
-                                                                    ButtonType.OK).showAndWait();
+                                                        String phuongThuc =
+                                                                chuyenKhoan.isSelected()
+                                                                        ? "BANK_TRANSFER"
+                                                                        : taiCuaHang.isSelected()
+                                                                                ? "CUA_HANG"
+                                                                                : null;
+                                                        if (phuongThuc == null) {
+                                                            throw new IllegalArgumentException(
+                                                                    "Chọn cách thanh toán tiền"
+                                                                            + " cọc");
                                                         }
-                                                        nap();
-                                                    });
-                                            });
-                    luu.disableProperty().bind(xacNhan.selectedProperty().not());
+                                                        Ui.chay(
+                                                                body,
+                                                                msg,
+                                                                () -> {
+                                                                    service.dongYDieuKhoan(
+                                                                            phien,
+                                                                            don.ma(),
+                                                                            don.phienBan(),
+                                                                            null,
+                                                                            phuongThuc);
+                                                                    return phuongThuc;
+                                                                },
+                                                                ketQua -> {
+                                                                    dialog.close();
+                                                                    if (ketQua.equals(
+                                                                            "BANK_TRANSFER")) {
+                                                                        moHuongDanCoc(don.ma());
+                                                                    } else {
+                                                                        var gio =
+                                                                                don.batDau()
+                                                                                        .format(
+                                                                                                DateTimeFormatter
+                                                                                                        .ofPattern(
+                                                                                                                "HH:mm"));
+                                                                        var ngay =
+                                                                                don.batDau()
+                                                                                        .format(
+                                                                                                DateTimeFormatter
+                                                                                                        .ofPattern(
+                                                                                                                "dd/MM/uuuu"));
+                                                                        Ui.hopThoai(
+                                                                                        getScene()
+                                                                                                .getWindow(),
+                                                                                        "Thanh toán"
+                                                                                            + " cọc tại"
+                                                                                            + " cửa hàng",
+                                                                                        Ui.nhan(
+                                                                                                "Lịch nhận"
+                                                                                                    + " dự kiến:"
+                                                                                                    + " "
+                                                                                                        + ngay
+                                                                                                        + " lúc "
+                                                                                                        + gio
+                                                                                                        + ". Yêu"
+                                                                                                        + " cầu đang"
+                                                                                                        + " chờ duyệt;"
+                                                                                                        + " chỉ giữ"
+                                                                                                        + " lịch"
+                                                                                                        + " khi cửa"
+                                                                                                        + " hàng"
+                                                                                                        + " xác nhận."
+                                                                                                        + " Cửa hàng"
+                                                                                                        + " ghi nhận"
+                                                                                                        + " cọc sau"
+                                                                                                        + " khi thực"
+                                                                                                        + " nhận"
+                                                                                                        + " tiền."))
+                                                                                .show();
+                                                                        nap();
+                                                                    }
+                                                                });
+                                                    }));
+                    luu.disableProperty()
+                            .bind(
+                                    xacNhan.selectedProperty()
+                                            .not()
+                                            .or(cachThanhToan.selectedToggleProperty().isNull()));
                     body.getChildren().add(luu);
                     dialog.show();
                 });
     }
 
-    private void hienChuyenKhoan(DonThue don) {
+    private void hienChuyenKhoan(DonThue don, java.math.BigDecimal conCoc) {
         var imageUrl = getClass().getResource("/vn/nhom/thuexe/qr-tien-coc.png");
         if (imageUrl == null) {
             Ui.loi(thongBao, new IllegalStateException("Không tìm thấy mã QR thanh toán"));
@@ -420,21 +529,49 @@ public final class DonCuaToiView extends BorderPane {
         qr.setSmooth(false);
         var chuTaiKhoan = Ui.nhan("Chủ tài khoản: NGUYEN HOANG THAI DUY");
         chuTaiKhoan.setStyle("-fx-font-weight: bold;");
-        var noiDung = Ui.nhan("Nội dung: Tien coc thue xe");
+        var noiDung = Ui.nhan("Nội dung cần nhập: Tien coc thue xe HD " + don.ma());
         noiDung.setStyle("-fx-font-weight: bold;");
-        var body = new VBox(10,
-                Ui.nhan("Đặt cọc đơn thuê #" + don.ma() + " · Chờ nhân viên xác nhận"),
-                qr,
-                Ui.nhan("Số tài khoản: 0945751009"),
-                chuTaiKhoan,
-                noiDung,
-                Ui.nhan("Số tiền: " + Ui.tien(don.coc())),
-                Ui.nhan("Sau khi chuyển khoản, vui lòng chờ cửa hàng đối soát. Đơn chưa được giữ lịch cho đến khi được xác nhận."));
+        var body =
+                new VBox(
+                        10,
+                        Ui.nhan("Đặt cọc đơn thuê #" + don.ma() + " · Đối soát tại cửa hàng"),
+                        qr,
+                        Ui.nhan("Số tài khoản: 0945751009"),
+                        chuTaiKhoan,
+                        noiDung,
+                        Ui.nhan("Cọc còn cần nộp theo sổ đã đối soát: " + Ui.tien(conCoc)),
+                        Ui.nhan(
+                                "Kiểm tra người nhận, sửa số tiền và nội dung trong ứng dụng ngân"
+                                    + " hàng theo đơn này. Nếu vừa chuyển mà cửa hàng chưa đối"
+                                    + " soát, không chuyển lặp; liên hệ cửa hàng. Đã cọc chưa đồng"
+                                    + " nghĩa đã giữ lịch xe. Nếu đơn bị hủy/từ chối, cửa hàng đối"
+                                    + " soát hoàn cọc."));
         body.setPadding(new Insets(18));
         body.setAlignment(javafx.geometry.Pos.CENTER);
         var dialog = Ui.hopThoai(getScene().getWindow(), "Hướng dẫn đặt cọc", Ui.cuon(body));
         dialog.getDialogPane().setPrefSize(420, 600);
-        dialog.showAndWait();
+        dialog.show();
+    }
+
+    private void moHuongDanCoc(long ma) {
+        Ui.chay(
+                this,
+                thongBao,
+                () -> new QuyetToanService().huongDanCoc(phien, ma),
+                k -> {
+                    if (k.cocConThieu().signum() > 0) {
+                        hienChuyenKhoan(k.don(), k.cocConThieu());
+                    } else {
+                        Ui.hopThoai(
+                                        getScene().getWindow(),
+                                        "Tiền cọc đã đủ",
+                                        Ui.nhan(
+                                                "Sổ thu/hoàn đã ghi nhận đủ mức cọc hiện tại. Không"
+                                                        + " cần chuyển thêm tiền cọc."))
+                                .show();
+                    }
+                    nap();
+                });
     }
 
     private void xemHuongDanCoc() {
@@ -445,7 +582,7 @@ public final class DonCuaToiView extends BorderPane {
                     if (!"BANK_TRANSFER".equals(don.phuongThucCoc())) {
                         throw new IllegalStateException("Đơn này chưa chọn chuyển khoản tiền cọc");
                     }
-                    hienChuyenKhoan(don);
+                    moHuongDanCoc(don.ma());
                 });
     }
 

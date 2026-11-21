@@ -273,6 +273,133 @@ class GiaoNhanJdbcTest {
     }
 
     @Test
+    void cccdChiDuocDoiSauKhiTraXeChotVaHoanHetTien() {
+        nv =
+                new DangNhapService()
+                        .dangNhap("verify_staff", "Only-for-verification-2026".toCharArray());
+        String so =
+                String.format(
+                        "%012d",
+                        Math.floorMod(UUID.randomUUID().getMostSignificantBits(), 999999999999L));
+        var hoSo = new HoSoService();
+        long khach =
+                hoSo.luuKhach(
+                        nv,
+                        new KhachHang(
+                                0,
+                                "Khách đối chiếu CCCD",
+                                null,
+                                "0901234567",
+                                null,
+                                null,
+                                so,
+                                KhachHang.TrangThai.HOAT_DONG,
+                                null));
+        tao(false, 1, 2000000, 1, khach);
+        ghiTien(payment("THU", "COC", BigDecimal.valueOf(2000000)));
+        long xe = don().chiTiet().getFirst().ma();
+        luu(bb(xe, "GIAO", null, 100, false));
+        var k = hoSo.khachHang(nv, khach);
+        var doi =
+                new KhachHang(
+                        k.ma(),
+                        k.hoTen(),
+                        k.ngaySinh(),
+                        k.dienThoai(),
+                        k.email(),
+                        k.diaChi(),
+                        null,
+                        k.trangThai(),
+                        k.phienBan());
+        assertThrows(IllegalStateException.class, () -> hoSo.luuKhach(nv, doi));
+        luu(bb(xe, "NHAN", null, 200, false));
+        assertThrows(IllegalStateException.class, () -> hoSo.luuKhach(nv, doi));
+        quyet.chot(nv, booking, don().phienBan());
+        assertTrue(xem().conPhaiThu().signum() < 0);
+        assertThrows(IllegalStateException.class, () -> hoSo.luuKhach(nv, doi));
+        ghiTien(payment("HOAN", "HOAN_DU", xem().conPhaiThu().negate()));
+        assertEquals("HOAN_TAT", don().trangThai());
+        hoSo.luuKhach(nv, doi);
+        assertNull(hoSo.khachHang(nv, khach).cccd());
+    }
+
+    @Test
+    void huyBotXeGiamCocCanDuVaVanGiaoDuocXeConLai() {
+        tao(false, 2, 5000000, 1);
+        var ds = don().chiTiet();
+        giao.huyChiTiet(nv, booking, don().phienBan(), ds.getFirst().ma(), "Khách chỉ lấy một xe");
+        assertEquals(0, don().coc().compareTo(BigDecimal.valueOf(5000000)));
+        assertEquals(0, don().cocCanDu().compareTo(BigDecimal.valueOf(3200000)));
+        ghiTien(payment("THU", "COC", BigDecimal.valueOf(3200000)));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> ghiTien(payment("THU", "COC", BigDecimal.ONE)));
+        luu(bb(ds.getLast().ma(), "GIAO", null, 100, false));
+        assertEquals("DANG_THUE", don().trangThai());
+        assertEquals(1, xem().bienBan().size());
+    }
+
+    @Test
+    void huyBotXeKhongTuHoanCocDaThuTruocKhiXuLyHetXe() {
+        tao(false, 2, 5000000, 1);
+        ghiTien(payment("THU", "COC", BigDecimal.valueOf(5000000)));
+        var ds = don().chiTiet();
+        giao.huyChiTiet(nv, booking, don().phienBan(), ds.getFirst().ma(), "Khách hủy một xe");
+        assertEquals(1, xem().giaoDich().size());
+        assertThrows(
+                IllegalStateException.class,
+                () -> ghiTien(payment("HOAN", "HOAN_DU", BigDecimal.valueOf(1800000))));
+        luu(bb(ds.getLast().ma(), "GIAO", null, 100, false));
+        assertEquals(0, xem().thucThuRong().compareTo(BigDecimal.valueOf(5000000)));
+    }
+
+    @Test
+    void xeQuaHanChuaTraVanKhoaSuaHoSoDuDaHetLichDuKien() {
+        tao(false, 1, 0, 100);
+        var d = don().chiTiet().getFirst();
+        luu(bb(d.ma(), "GIAO", start, 100, false));
+        var x =
+                new XeService()
+                        .tatCa().stream()
+                                .filter(v -> v.xe().getMaXe() == d.maXe())
+                                .findFirst()
+                                .orElseThrow();
+        assertThrows(
+                IllegalStateException.class,
+                () -> new XeService().luu(nv, x.xe(), x.phienBan(), false));
+        luu(bb(d.ma(), "NHAN", null, 200, false));
+        new XeService().luu(nv, x.xe(), x.phienBan(), false);
+    }
+
+    @Test
+    void baoCaoBaXeHaiGiaoDichKhongNhanTienLenSauPhepNoi() {
+        nv =
+                new DangNhapService()
+                        .dangNhap("verify_staff", "Only-for-verification-2026".toCharArray());
+        var tu = now().toLocalDate().minusDays(1);
+        var den = tu.plusDays(2);
+        var service = new ThongKeService();
+        var truoc = service.xem(nv, tu, den);
+        var thuTruoc =
+                truoc.dongTien().stream()
+                        .map(ThongKeService.DongTien::thu)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+        tao(false, 3, 5000000, 1);
+        ghiTien(payment("THU", "COC", BigDecimal.valueOf(5000000)));
+        ghiTien(payment("THU", "THANH_TOAN", BigDecimal.valueOf(4600000)));
+        var sau = service.xem(nv, tu, den);
+        var thuSau =
+                sau.dongTien().stream()
+                        .map(ThongKeService.DongTien::thu)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+        assertEquals(0, thuSau.subtract(thuTruoc).compareTo(BigDecimal.valueOf(9600000)));
+        assertEquals(truoc.soDonCoGiaoDich() + 1, sau.soDonCoGiaoDich());
+        assertEquals(truoc.soDonBatDau() + 1, sau.soDonBatDau());
+        assertEquals(truoc.soXeBatDau() + 3, sau.soXeBatDau());
+        assertTrue(sau.congNo().stream().noneMatch(d -> d.don() == booking));
+    }
+
+    @Test
     void cocPhaiDuTruocGiaoVaLapThaoTacKhongGhiHaiLan() {
         tao(false, 1, 500000, 1);
         long d = don().chiTiet().getFirst().ma();

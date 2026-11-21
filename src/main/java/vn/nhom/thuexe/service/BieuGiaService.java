@@ -10,7 +10,7 @@ import java.util.*;
 
 public final class BieuGiaService {
     public List<BieuGiaRepository.BanGia> tatCa(PhienDangNhap p, long xe) {
-        return doc(
+        return docNhatQuan(
                 c -> {
                     DangNhapService.nhanVien(c, p);
                     return new BieuGiaRepository().tatCa(c, xe);
@@ -62,7 +62,7 @@ WHERE ScheduleID=? AND VehicleID=? AND ScheduleStatus='DANG_SOAN' AND Version=?
                         sua(
                                 c,
                                 "INSERT dbo.PRICE_TIER(TierID,ScheduleID,MinDays,MaxDays,DailyRate)"
-                                    + " VALUES(?,?,?,?,?)",
+                                        + " VALUES(?,?,?,?,?)",
                                 maMoi(c, "TierIDSequence"),
                                 id,
                                 m.ngayToiThieu(),
@@ -131,7 +131,7 @@ SELECT ScheduleID FROM dbo.PRICE_SCHEDULE WHERE VehicleID=? AND ScheduleStatus='
                             sua(
                                     c,
                                     "UPDATE dbo.PRICE_SCHEDULE SET ScheduleStatus='DA_CONG_BO'"
-                                        + " WHERE ScheduleID=? AND Version=?",
+                                            + " WHERE ScheduleID=? AND Version=?",
                                     id,
                                     version));
                     return null;

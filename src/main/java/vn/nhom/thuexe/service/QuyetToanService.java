@@ -15,6 +15,22 @@ public final class QuyetToanService {
         return docNhatQuan(c -> tongHop(c, p, don));
     }
 
+    public KetQuaQuyetToan huongDanCoc(PhienDangNhap p, long don) {
+        return docNhatQuan(
+                c -> {
+                    var k = tongHop(c, p, don);
+                    if (!Set.of("CHO_DUYET", "DA_XAC_NHAN").contains(k.don().trangThai())
+                            || !"BANK_TRANSFER".equals(k.don().phuongThucCoc())) {
+                        throw new IllegalStateException(
+                                "Đơn không còn ở trạng thái nhận cọc chuyển khoản");
+                    }
+                    if (k.cocConThieu().signum() > 0) {
+                        DatThueService.kiemTraHoSoNhanCoc(c, k.don().maKhach());
+                    }
+                    return k;
+                });
+    }
+
     public void chot(PhienDangNhap p, long don, byte[] version) {
         ghi(
                 c -> {
@@ -147,7 +163,7 @@ WHERE DetailID=?
         if (k.chotLuc() != null
                 && k.duXeDeChot()
                 && k.conPhaiThu().signum() == 0
-                && !k.don().trangThai().equals("DA_HUY")) {
+                && !Set.of("DA_HUY", "TU_CHOI").contains(k.don().trangThai())) {
             sua(c, "UPDATE dbo.BOOKING SET BookingStatus='HOAN_TAT' WHERE BookingID=?", id);
         }
     }

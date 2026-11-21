@@ -9,7 +9,7 @@ import java.util.*;
 
 public final class XeService {
     public List<PhienBanXe> tatCa() {
-        return doc(
+        return docNhatQuan(
                 c -> {
                     var versions = new HashMap<Long, byte[]>();
                     danhSach(
@@ -49,25 +49,26 @@ public final class XeService {
                         if (car != (xe instanceof OTo)) {
                             throw new IllegalArgumentException("Không đổi loại xe khi sửa");
                         }
-                        if (xe.getTrangThai() != vn.nhom.thuexe.model.enums.TrangThaiXe.SAN_SANG
-                                && !danhSach(
-                                                c,
-                                                """
+                        if (!danhSach(
+                                        c,
+                                        """
 SELECT d.DetailID FROM dbo.BOOKING_DETAIL d JOIN dbo.BOOKING b ON b.BookingID=d.BookingID
-WHERE d.VehicleID=? AND b.BookingStatus IN ('DA_XAC_NHAN','DANG_THUE') AND b.PlannedEnd>SYSDATETIME()
+WHERE d.VehicleID=? AND d.DetailStatus<>'HUY_CHUA_GIAO'
+  AND b.BookingStatus IN ('DA_XAC_NHAN','DANG_THUE','DA_TRA_XE','HOAN_TAT')
+  AND (b.PlannedEnd>SYSDATETIME() OR d.DetailStatus='DANG_THUE')
 """,
-                                                r -> r.getLong(1),
-                                                id)
-                                        .isEmpty()) {
+                                        r -> r.getLong(1),
+                                        id)
+                                .isEmpty()) {
                             throw new IllegalStateException(
-                                    "Xe đang có lịch đã xác nhận. Xử lý đơn thuê trước khi đổi tình"
-                                        + " trạng.");
+                                    "Xe đang giữ lịch hoặc chưa trả. Xử lý đơn thuê trước khi sửa"
+                                            + " hồ sơ xe.");
                         }
                         if (xe instanceof XeMay) {
                             sua(
                                     c,
                                     "UPDATE dbo.MOTORBIKE SET EngineCapacity=NULL WHERE"
-                                        + " VehicleID=?",
+                                            + " VehicleID=?",
                                     id);
                         }
                         dungMotDong(
@@ -124,7 +125,7 @@ VALUES(?,?,?,?,?,?,?,?,?)
                             sua(
                                     c,
                                     "INSERT dbo.MOTORBIKE(VehicleID,MotorbikeType,EngineCapacity)"
-                                        + " VALUES(?,?,?)",
+                                            + " VALUES(?,?,?)",
                                     id,
                                     m.getKieuXeMay(),
                                     m.getDungTichXiLanh());
@@ -133,8 +134,8 @@ VALUES(?,?,?,?,?,?,?,?,?)
                                     sua(
                                             c,
                                             "UPDATE dbo.MOTORBIKE SET"
-                                                + " MotorbikeType=?,EngineCapacity=? WHERE"
-                                                + " VehicleID=?",
+                                                    + " MotorbikeType=?,EngineCapacity=? WHERE"
+                                                    + " VehicleID=?",
                                             m.getKieuXeMay(),
                                             m.getDungTichXiLanh(),
                                             id));

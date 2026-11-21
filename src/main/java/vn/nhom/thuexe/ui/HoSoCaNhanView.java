@@ -76,9 +76,10 @@ public final class HoSoCaNhanView extends BorderPane {
         var luuY =
                 Ui.nhan(
                         hoSo.cccd() == null
-                                ? "Em cần bổ sung CCCD trước khi cửa hàng xác nhận đơn thuê."
+                                ? "Em cần bổ sung CCCD trước khi nộp cọc hoặc cửa hàng xác nhận đơn"
+                                      + " thuê."
                                 : "Khi nhận xe, mang giấy tờ để nhân viên đối chiếu. Tự lái cần"
-                                      + " giấy phép phù hợp.");
+                                        + " giấy phép phù hợp.");
         luuY.setWrapText(true);
         noiDung.getChildren().addAll(f, luuY);
         sua.setDisable(false);

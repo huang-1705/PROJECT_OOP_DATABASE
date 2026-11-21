@@ -113,7 +113,9 @@ MainApp dùng `config/database.app.properties`, sao chép từ `config/database.
 
 Sau khi đã có cấu trúc 08–10, chạy `14_dia_chi_nhan_xe.sql` một lần để dùng form nhận tại cửa hàng/giao tận nơi. Migration giữ thông tin đơn cũ và cho phép bỏ nơi trả dự kiến; đơn mới chụp địa chỉ/người nhận/điện thoại vào BOOKING. Sau cập nhật cần đóng cửa sổ ứng dụng cũ và chạy lại MainApp. Giao tận nơi không cần thêm địa chỉ khách vào LOCATION; nhân viên dùng “Duyệt địa chỉ giao xe” trước “Xác nhận đơn”.
 
-Database đã có năm bảng xe/giá: chạy một lần các file `08_ho_so_tai_khoan.sql`, `09_quan_ly_xe_gia.sql`, `10_dat_thue.sql`, rồi quản trị viên cấp SQL Login và chạy `12_quyen_ung_dung.sql` với biến SQLCMD `AppLogin`. Database mới: chạy `01_xe.sql`, `03_bieu_gia.sql`, các file 08–10 và 12. Không chạy migration 06 trên cấu trúc giá ngày mới. Dùng file 02, 04, 11 để xem dữ liệu và ràng buộc; file 11 không xuất mật khẩu/hash.
+Database đã có năm bảng xe/giá: chạy một lần các file `08_ho_so_tai_khoan.sql`, `09_quan_ly_xe_gia.sql`, `10_dat_thue.sql`, rồi quản trị viên cấp SQL Login và chạy `12_quyen_ung_dung.sql` với biến SQLCMD `AppLogin`. Database mới: chạy `01_xe.sql`, `03_bieu_gia.sql`, các file 08–10 và 12. Sau `10_dat_thue.sql`, chạy `database/migrations/07_lua_chon_thanh_toan_coc.sql` nếu database tạo trước PR thanh toán của Duy. Tiếp theo chạy `14_dia_chi_nhan_xe.sql`, `16_giao_nhan_quyet_toan.sql`, rồi `database/migrations/08_quyet_toan_don_tu_choi.sql`. Hai migration 07/08 có thể chạy lại, không nạp lại dữ liệu mẫu. Cập nhật Git không tự cập nhật cấu trúc SQL: quản trị viên chỉ chạy migration trên server chung một lần; các máy Tailscale dùng cùng database chỉ cập nhật code và khởi động lại ứng dụng. Thiếu DepositPaymentMethod có thể làm danh sách đơn báo lỗi dù đăng nhập được.
+
+Không chạy migration 06 trên cấu trúc giá ngày mới. Dùng file 02, 04, 11 để xem dữ liệu và ràng buộc; file 11 không xuất mật khẩu/hash.
 
 Nhân viên đầu tiên: trên máy chủ đã có quyền Windows SQL Server, Run File `tools/TaoNhanVienNoiBo.java`, tự nhập mật khẩu, họ tên và điện thoại. Công cụ tạo EMPLOYEE → OFFICE_EMPLOYEE → ACCOUNT trong một transaction; không lưu mật khẩu rõ và không dùng form đăng ký khách để cấp quyền nhân viên. Đăng nhập MainApp, thêm địa chỉ cửa hàng trong tab Đơn thuê nếu muốn nhận tại quầy; giao tận nơi dùng địa chỉ khách nhập và không yêu cầu tạo LOCATION mới.
 
@@ -138,8 +140,8 @@ View khách: đăng ký/đăng nhập trên MainApp, chọn xe và khoảng thu�
 | Error 18456 | Server đã từ chối login; kiểm tra mixed mode, login enabled, mật khẩu và Reason/State trong server log |
 | Cannot open database | Kiểm tra tên database, ONLINE, User Mapping và quyền |
 | Không thấy bảng | Database có thể rỗng, nhầm database hoặc filter/metadata/quyền; kiểm tra truy vấn ở mục 7 |
-| Missing database config | Copy mẫu; chạy từ root hoặc chỉ định db.config |
-| Missing or placeholder configuration | Chưa thay YOUR_SQL_LOGIN/PASSWORD, hoặc file trống |
+| Không tìm thấy file cấu hình | Copy config/database.app.example.properties thành config/database.app.properties; chạy từ root hoặc chỉ định app.db.config |
+| Thiếu db.url hoặc db.user/db.password | Điền các giá trị trong cấu hình; không để YOUR_SQL_LOGIN/PASSWORD |
 | No suitable driver | Chạy qua Maven để có dependency; không chạy file Java đơn lẻ thiếu classpath |
 | Lỗi certificate | Kiểm tra đúng host và cấu hình chứng chỉ; trustServerCertificate chỉ cho môi trường thử đã xác nhận |
 
@@ -170,3 +172,9 @@ Trong SSMS, bật Query → SQLCMD Mode và khai báo các biến trên đầu c
 :setvar DriverIDs "0"
 :setvar LocationIDs "0"
 ```
+
+## Nghiệm thu cả bốn phần
+
+Chạy `database/tests/chay_kiem_tra.ps1 -GiaoDien` trên máy Windows có Java 21 và SQL Server cục bộ. Bộ chạy tạo database kiểm thử riêng và tự dọn sau khi xong; không nạp dữ liệu thử vào QUAN_LY_THUE_XE. Chi tiết tình huống, kết quả mong đợi và giới hạn xem [kiểm thử nghiệp vụ](kiem-thu-nghiep-vu.md).
+
+Mở `database/20_kiem_tra_nghiem_thu.sql` trong SSMS để kiểm tra chỉ đọc database đang dùng. Mọi nhóm kết quả phải rỗng; nếu có dòng, đối chiếu trước khi tiếp tục thao tác, không sửa trạng thái SQL bằng tay. Script này kiểm tra dữ liệu hiện có, không thay thế việc chạy các ca nghiệp vụ trên database thử.

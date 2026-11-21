@@ -23,7 +23,7 @@ Khách không tự xác nhận booking, đổi giá, phân công tài xế hoặ
 
 ## NV02 Hồ sơ và tài khoản
 
-1. CUSTOMER có CustomerID duy nhất; họ tên và số điện thoại bắt buộc. CCCD có thể thiếu khi mới lập nhưng phải đủ trước xác nhận thuê; không trùng khi được cung cấp. Số điện thoại không mặc định duy nhất.
+1. CUSTOMER có CustomerID duy nhất; họ tên và số điện thoại bắt buộc. CCCD có thể thiếu khi mới lập nhưng phải đủ trước nhận cọc hoặc xác nhận thuê; không trùng khi được cung cấp. Khách và nhân viên không được đổi hoặc xóa CCCD khi còn đơn đã xác nhận chưa xử lý xong xe, chưa chốt quyết toán hoặc chưa cân bằng thu/hoàn. Đơn chờ duyệt đã nhận cọc cũng khóa CCCD cho tới khi hủy/từ chối, chốt và hoàn đủ; đơn chờ duyệt chưa nhận tiền chưa khóa CCCD; thông tin liên hệ vẫn được cập nhật bằng phiên bản hồ sơ hiện tại. Số điện thoại không mặc định duy nhất.
 2. EMPLOYEE chia toàn phần, loại trừ thành DRIVER và OFFICE_EMPLOYEE. VEHICLE chia tương tự thành CAR và MOTORBIKE. Xăng/điện là loại năng lượng của xe. Không cho một đối tượng đồng thời thuộc hai loại con trong cùng nhóm chuyên biệt hóa.
 3. ACCOUNT có tên đăng nhập duy nhất và thông tin băm mật khẩu. Mỗi tài khoản thuộc đúng một CUSTOMER hoặc một OFFICE_EMPLOYEE; không được thuộc cả hai hoặc không thuộc ai. Vai trò phải khớp hồ sơ. Mỗi hồ sơ có tối đa một tài khoản; nhân viên phải có tài khoản hoạt động để dùng ứng dụng.
 4. Hồ sơ khách có thể tồn tại không có tài khoản khi nhân viên lập hộ. DRIVER chưa cần tài khoản riêng. Một người làm nhân viên vẫn có thể có hồ sơ khách khi thuê xe.
@@ -39,7 +39,7 @@ Hồ sơ khách, nhân viên, xe, địa điểm và dữ liệu nghiệp vụ �
 
 ## NV04 Một booking nhiều xe
 
-Mỗi BOOKING thuộc đúng một khách đứng tên. Nháp có thể chưa có xe; gửi yêu cầu phải có ít nhất một BOOKING_DETAIL. Mỗi chi tiết thuộc đúng một booking, tham chiếu đúng một xe và không lặp cặp booking–xe.
+Mỗi BOOKING thuộc đúng một khách đứng tên. Giỏ chưa gửi có thể chưa có xe và chỉ nằm trên giao diện; BOOKING chỉ được tạo sau khi gửi, phải có ít nhất một BOOKING_DETAIL. Mỗi chi tiết thuộc đúng một booking, tham chiếu đúng một xe và không lặp cặp booking–xe.
 
 Tất cả xe trong cùng booking có chung thời gian dự kiến, hình thức SELF_DRIVE/WITH_DRIVER và cách/địa chỉ nhận xe. Khác một trong những điều kiện này thì tạo booking khác. Không yêu cầu địa điểm trả từ lúc đặt. Thời gian, địa điểm và tình trạng giao/nhận thực tế vẫn theo từng xe. Không lưu danh sách xe trong một ô, không dùng Xe1/Xe2/Xe3.
 
@@ -47,7 +47,7 @@ Nhân viên có thể lập hộ khách; lưu riêng người lập hộ và ng�
 
 ## NV05 Xe, tài xế và người lái tự lái
 
-Xe bảo trì/ngừng phục vụ không được xác nhận cho yêu cầu mới. Trạng thái sẵn sàng chỉ nói tình trạng vận hành, không bảo đảm trống mọi giờ. Biển số không trùng; thông số chỉ bắt buộc khi áp dụng, không yêu cầu xe điện có dung tích xi-lanh.
+Xe bảo trì/ngừng phục vụ không được xác nhận cho yêu cầu mới. Không sửa hồ sơ/thông số xe khi còn lịch đã xác nhận đang giữ hoặc xe thực tế chưa trả; dòng đã hủy không khóa hồ sơ xe. Xe trả sớm vẫn khóa đến hết lịch dự kiến theo NV07. Trạng thái sẵn sàng chỉ nói tình trạng vận hành, không bảo đảm trống mọi giờ. Biển số không trùng; thông số chỉ bắt buộc khi áp dụng, không yêu cầu xe điện có dung tích xi-lanh.
 
 WITH_DRIVER phải có đúng một DRIVER cho mỗi chi tiết trước xác nhận. Tài xế phải đang làm, giấy phép còn hiệu lực/phù hợp và không có lịch trùng. Tiền tài xế tính riêng trên từng xe. SELF_DRIVE không phân công DRIVER và không tính tiền tài xế.
 
@@ -71,7 +71,7 @@ Kết thúc dự kiến phải sau bắt đầu. Khoảng giữ lịch là [bắ
 TrungLich = BatDauMoi < KetThucCu AND KetThucMoi > BatDauCu
 ```
 
-Kiểm tra riêng từng xe, từng tài xế và người lái tự lái khi có. Nháp/chờ duyệt/từ chối/hủy không giữ lịch. Chi tiết chưa hủy của booking xác nhận giữ lịch; xe trả sớm vẫn giữ đến hết dự kiến trong bản đầu. Hủy chi tiết trước giao giải phóng lịch của chi tiết đó.
+Kiểm tra riêng từng xe, từng tài xế và người lái tự lái khi có. Giỏ chưa gửi và đơn chờ duyệt/từ chối/hủy không giữ lịch. Chi tiết chưa hủy của booking xác nhận giữ lịch; xe trả sớm vẫn giữ đến hết dự kiến trong bản đầu. Hủy chi tiết trước giao giải phóng lịch của chi tiết đó.
 
 Xe thực tế chưa trả quá hạn không được giao lượt mới dù giờ dự kiến đã hết; nhân viên phải xử lý ảnh hưởng lượt sau. Khi tài xế còn thực hiện chuyến chưa kết thúc cũng không phân công bàn giao chuyến khác trùng thực tế. Không tự dời lịch khách khác hoặc coi giờ dự kiến là bằng chứng đã nhận lại xe.
 
@@ -79,7 +79,7 @@ Xe thực tế chưa trả quá hạn không được giao lượt mới dù gi�
 
 Sau gửi, nhân viên lập điều khoản tiền cọc và phí muộn mỗi giờ/xe. Khách xem và đồng ý trước xác nhận; lập hộ tại quầy cho phép nhân viên ghi nhận sự đồng ý kèm căn cứ. Lưu thời điểm lập, thời điểm đồng ý, tài khoản ghi nhận và ghi chú. Sửa hai khoản này khi còn chờ duyệt phải xóa xác nhận đồng ý cũ và yêu cầu đồng ý lại. Cọc là khoản trả trước, không cộng thêm vào tổng tiền thuê. Lập/đồng ý điều khoản chưa giữ lịch.
 
-Luồng chung: lập nháp → chọn xe/thời gian/địa điểm/hình thức → xem báo giá → gửi CHO_DUYET → nhân viên kiểm tra → xác nhận hoặc từ chối có lý do. Nhân viên lập hộ cũng qua các điều kiện gửi và xác nhận, không bỏ kiểm tra.
+Luồng chung: soạn giỏ tạm trên giao diện → chọn xe/thời gian/địa điểm/hình thức → xem báo giá → gửi CHO_DUYET → nhân viên kiểm tra → xác nhận hoặc từ chối có lý do. Nhân viên lập hộ cũng qua các điều kiện gửi và xác nhận, không bỏ kiểm tra.
 
 Gửi yêu cầu phải có đủ thông tin khách, khoảng thời gian hợp lệ, cách/địa chỉ và liên hệ nhận xe, ít nhất một xe và giá hợp lệ cho từng xe. Nhận tại cửa hàng yêu cầu LOCATION còn phục vụ; giao tận nơi không cần LOCATION và được gửi chờ nhân viên kiểm tra địa chỉ. Gửi chưa giữ xe. Khi xác nhận phải duyệt được địa chỉ tận nơi, kiểm tra lại toàn bộ xe/tài xế/hồ sơ và điều khoản cọc/phí muộn khách đã đồng ý. Giấy tờ người lái tự lái phải đủ trước giao theo NV05.
 
@@ -89,7 +89,6 @@ Nếu một chi tiết xung đột thì không xác nhận dở các chi tiết 
 
 | Trạng thái BOOKING | Ý nghĩa/điều kiện |
 |---|---|
-| NHAP | Đang soạn; được sửa, có thể thiếu xe/thông tin |
 | CHO_DUYET | Đã gửi đủ yêu cầu; chưa giữ tài nguyên |
 | TU_CHOI | Nhân viên từ chối, có lý do; không giữ lịch |
 | DA_XAC_NHAN | Đủ điều kiện xác nhận, có người và thời điểm xác nhận |
@@ -98,7 +97,7 @@ Nếu một chi tiết xung đột thì không xác nhận dở các chi tiết 
 | HOAN_TAT | Xe xử lý xong, quyết toán chốt và tiền cân bằng |
 | DA_HUY | Hủy toàn bộ trước khi giao xe nào; có thể còn phải hoàn |
 
-Luồng chính: NHAP → CHO_DUYET → DA_XAC_NHAN → DANG_THUE → DA_TRA_XE → HOAN_TAT. CHO_DUYET có thể thành TU_CHOI; hồ sơ trước giao có thể DA_HUY khi được xử lý hủy. Không dùng DA_HUY để thay cho việc nhận lại xe đã giao. Khi DA_TRA_XE nhưng còn phải thu hoặc hoàn thì chưa HOAN_TAT.
+Luồng trạng thái được lưu: CHO_DUYET → DA_XAC_NHAN → DANG_THUE → DA_TRA_XE → HOAN_TAT. CHO_DUYET có thể thành TU_CHOI; hồ sơ trước giao có thể DA_HUY khi được xử lý hủy. Không dùng DA_HUY để thay cho việc nhận lại xe đã giao. Khi DA_TRA_XE nhưng còn phải thu hoặc hoàn thì chưa HOAN_TAT.
 
 Mỗi chi tiết có CHUA_GIAO → DANG_THUE → DA_TRA hoặc CHUA_GIAO → HUY_CHUA_GIAO. Nhận một xe không tự đánh dấu các xe khác đã trả. Trạng thái tổng được tổng hợp nhất quán từ chi tiết và tình trạng quyết toán, không cho sửa tùy ý thành hoàn tất.
 
@@ -123,7 +122,7 @@ Biểu giá còn chứa EarlyReturnRefundPercent từ 0 đến 100%, áp dụng 
 
 ## NV11 Giá đã chốt và phụ thu có tài xế
 
-Khi gửi, lưu mức giá, PlannedBilledDays, DailyRateSnapshot, VehicleAmountSnapshot và EarlyReturnRefundPercentSnapshot cho từng chi tiết. Khi xác nhận giữ giá xe đã gửi; thay giá niêm yết không sửa đơn chờ hoặc đơn cũ. Nháp được tính lại. Thay nội dung xe/thời gian/hình thức sau gửi xử lý theo NV12, không ghi đè thỏa thuận.
+Khi gửi, lưu mức giá, PlannedBilledDays, DailyRateSnapshot, VehicleAmountSnapshot và EarlyReturnRefundPercentSnapshot cho từng chi tiết. Khi xác nhận giữ giá xe đã gửi; thay giá niêm yết không sửa đơn chờ hoặc đơn cũ. Giỏ chưa gửi được tính lại. Thay nội dung xe/thời gian/hình thức sau gửi xử lý theo NV12, không ghi đè thỏa thuận.
 
 Tài xế hưởng lương cố định; không quản lý lương trong đồ án và không tính tiền khách theo giờ lái. WITH_DRIVER: DriverAmountSnapshot = VehicleAmountSnapshot × DriverSurchargePercentSnapshot / 100; tỷ lệ bản đầu là 20%. SELF_DRIVE: tỷ lệ và phụ thu bằng 0. PRICE_SCHEDULE lưu DriverSurchargePercent để chốt theo phiên bản; khi gửi chụp tỷ lệ và tiền phụ thu từng xe. Giá xe là giá sau mức ưu đãi dài ngày, không giảm thêm lần nữa. Thay cấu hình không sửa đơn đã gửi. Vẫn cần tài xế đủ điều kiện, không trùng lịch và kế hoạch phục vụ/nghỉ trước xác nhận; không mặc định phục vụ liên tục 24 giờ.
 
@@ -131,7 +130,7 @@ LateHourlyFeeSnapshot là mức phí muộn mỗi giờ đã thỏa thuận, kh�
 
 ## NV12 Thay đổi và hủy
 
-Nháp được sửa trước gửi. Với yêu cầu đã gửi, thay danh sách xe, thời gian, hình thức hoặc địa chỉ nhận xe thì xử lý hủy yêu cầu cũ và tạo yêu cầu mới với khách, báo giá/kiểm tra lịch lại; không xóa lịch sử. Địa chỉ hẹn lấy lại xe được thống nhất khi khách liên hệ trả, không phải địa điểm trả đã chốt từ lúc đặt. Không tự đổi xe/tài xế giữa chuyến; ngoại lệ chuyển có tài xế sang tự lái theo NV12A không hủy đơn đã giao.
+Giỏ tạm trên giao diện được sửa trước gửi, chưa phải bản ghi BOOKING. Với yêu cầu đã gửi, thay danh sách xe, thời gian, hình thức hoặc địa chỉ nhận xe thì xử lý hủy yêu cầu cũ và tạo yêu cầu mới với khách, báo giá/kiểm tra lịch lại; không xóa lịch sử. Địa chỉ hẹn lấy lại xe được thống nhất khi khách liên hệ trả, không phải địa điểm trả đã chốt từ lúc đặt. Không tự đổi xe/tài xế giữa chuyến; ngoại lệ chuyển có tài xế sang tự lái theo NV12A không hủy đơn đã giao.
 
 Nhân viên xử lý hủy theo yêu cầu/thỏa thuận với khách, ghi lý do. Được hủy riêng chi tiết CHUA_GIAO, kể cả khi xe khác đã giao. Dòng hủy không tính tiền thuê hoặc phí muộn, vẫn giữ giá cũ để tra cứu; không đổi mức giá các xe còn lại. Nếu chưa xe nào giao và hủy hết, booking thành DA_HUY. Nếu đã có xe giao, tiếp tục theo dõi nhận các xe đó và quyết toán.
 
@@ -182,11 +181,15 @@ Lưu kết quả NgayChuaDung và GiamTraSom khi chốt quyết toán, cùng că
 
 ## NV15 Cọc và giao dịch thu/hoàn
 
-RequiredDeposit không âm, có thể bằng 0 theo thỏa thuận; là mức phải cọc, không chứng minh đã thu. Tiền thực thu/hoàn được ghi bằng PAYMENT. Cọc áp dụng toàn booking, phải đủ trước giao xe đầu tiên và không thu lại nguyên cọc khi giao xe tiếp theo. Không hoàn cọc cuối khi còn xe chưa xử lý.
+RequiredDeposit không âm và không vượt tổng tiền thuê tại lúc lập điều khoản, có thể bằng 0 theo thỏa thuận. Đây là khoản trả trước tiền thuê, chưa có tiền thế chấp riêng; không chứng minh đã thu. Sau khi hủy bớt xe chưa giao, mức cọc cần đủ = min(RequiredDeposit ban đầu, tổng tiền thuê kế hoạch của các xe không hủy). Giữ RequiredDeposit ban đầu để tra cứu, không sửa lịch sử thỏa thuận. Tiền đã thu vẫn giữ để đối soát cuối, không tự hoàn một phần khi còn xe chưa xử lý. Tiền thực thu/hoàn được ghi bằng PAYMENT. Cọc áp dụng toàn booking, phải đủ trước giao xe đầu tiên và không thu lại nguyên cọc khi giao xe tiếp theo. Không hoàn cọc cuối khi còn xe chưa xử lý.
 
 PAYMENT chỉ ghi tiền thực sự đã thu/hoàn, Amount dương, Direction THU/HOAN, Purpose COC/THANH_TOAN/HOAN_DU/DIEU_CHINH và phương thức CASH/BANK_TRANSFER. Mỗi giao dịch thuộc một booking, có nhân viên và thời điểm ghi; chuyển khoản do nhân viên xác nhận, khách không tự đánh dấu thành công. OperationKey giúp nhận diện việc gửi lặp cùng một thao tác; không ghi hai giao dịch cho một lần bấm bị gửi lại.
 
-Khi khách đồng ý điều khoản cọc, khách chọn thanh toán tại cửa hàng hoặc chuyển khoản. Chuyển khoản chỉ lưu lựa chọn/chờ đối soát, không tạo PAYMENT và không được coi là đã thu cho đến khi nhân viên xác nhận giao dịch thực tế. Thanh toán tại cửa hàng hiện lịch hẹn theo PlannedStart. Hướng dẫn chuyển khoản hiển thị QR, số tài khoản, chủ tài khoản, nội dung và số cọc đã thỏa thuận.
+Khi khách đồng ý điều khoản, khách chọn CUA_HANG hoặc BANK_TRANSFER; lựa chọn lưu ở BOOKING.DepositPaymentMethod, không tự tạo PAYMENT. Hồ sơ phải có CCCD trước khi chấp thuận điều khoản có cọc, xem QR còn thiếu cọc và ghi thu cọc. Nhân viên có thể ghi thu cọc khi CHO_DUYET sau khi khách chấp thuận điều khoản; ở trạng thái này chỉ nhận THU/COC, không nhận tiền thuê còn lại. Tổng cọc thu không vượt mức còn thiếu. Đã nhận cọc vẫn chưa giữ xe/tài xế: chỉ DA_XAC_NHAN mới giữ lịch. Hai đơn đã cọc cùng xe vẫn phải kiểm tra lịch khi xác nhận; đơn không phục vụ được cần từ chối và hoàn cọc sau đối soát.
+
+Đơn đã nhận cọc khóa sửa cọc/phí muộn, đổi lựa chọn thanh toán và CCCD trong thời gian xử lý. Muốn đổi yêu cầu thì hủy, chốt và hoàn tiền rồi lập lại; không xóa giao dịch cũ. Đơn bị hủy hoặc từ chối trước giao không phạt: hủy toàn bộ chi tiết, chốt nghĩa vụ bằng 0 rồi hoàn toàn bộ tiền thực còn giữ. Có thể hoàn từng phần; chưa hoàn đủ vẫn còn công nợ phải hoàn. Không cho hoàn khi đơn còn CHO_DUYET.
+
+Thanh toán tại cửa hàng hiển thị giờ nhận dự kiến, không khẳng định lịch đã được xác nhận. QR sử dụng tài khoản của Duy theo thống nhất của nhóm; màn hình đọc số cọc còn thiếu từ sổ đã đối soát, dùng được khi CHO_DUYET hoặc DA_XAC_NHAN và báo đủ cọc khi không còn thiếu. Đây là QR tài khoản cố định: khách phải kiểm tra người nhận, sửa số tiền và nhập nội dung có mã đơn trong ứng dụng ngân hàng. Nếu vừa chuyển mà nhân viên chưa đối soát thì liên hệ cửa hàng, không chuyển lặp. Chưa có kết nối ngân hàng để tự xác nhận tiền.
 
 Với khoản thu CASH có CashTendered thì CashTendered phải ít nhất bằng Amount; ChangeAmount = CashTendered − Amount. Chỉ Amount tham gia tổng tiền booking. Không cộng cả tiền khách đưa và số tiền được ghi nhận.
 
@@ -206,11 +209,11 @@ ConPhaiThu > 0 thì còn thu; < 0 thì còn hoàn; = 0 thì tiền cân bằng. 
 
 Ví dụ hai xe có tiền đã chốt 800.000 và 600.000, đã thu cọc 1.000.000, không phụ phí thì còn thu 400.000. Nếu tổng phải trả 900.000 và đã thu 1.000.000 thì còn hoàn 100.000. Không trừ 1.000.000 riêng cho cả hai xe.
 
-Quyết toán cuối chỉ khi mọi chi tiết DA_TRA hoặc HUY_CHUA_GIAO. Nếu từng giao xe, booking chỉ HOAN_TAT khi tiền cân bằng và không còn nghĩa vụ. Booking hủy trước giao giữ DA_HUY, theo dõi hoàn tiền đến khi xong; không đổi thành HOAN_TAT để che nghĩa vụ hoàn. Khi mới nhận một phần xe chỉ có tạm tính.
+Quyết toán cuối chỉ khi mọi chi tiết DA_TRA hoặc HUY_CHUA_GIAO. Nếu từng giao xe, booking chỉ HOAN_TAT khi tiền cân bằng và không còn nghĩa vụ. Booking hủy trước giao giữ DA_HUY, booking bị từ chối giữ TU_CHOI, theo dõi hoàn tiền đến khi xong; không đổi thành HOAN_TAT để che nghĩa vụ hoàn. Khi mới nhận một phần xe chỉ có tạm tính.
 
 ## NV17 Báo cáo và truy vết
 
-Khách xem hồ sơ thuê, xe, biên bản, phụ phí và tiền thuộc mình. Nhân viên xem booking theo trạng thái, lượt xe thuê, xe quá hạn, thu/hoàn/thu ròng theo ngày giao dịch và công nợ tại thời điểm báo cáo. Số booking khác số xe được thuê. Bộ lọc thời gian phải nêu dùng ngày tạo, lịch thuê hay ngày giao dịch.
+Khách xem hồ sơ thuê, xe, biên bản, phụ phí và tiền thuộc mình. Nhân viên xem booking theo trạng thái, lượt xe thuê, xe quá hạn, thu/hoàn/thu ròng theo ngày giao dịch và công nợ tại thời điểm báo cáo. Công nợ bỏ qua tiền thuê dự kiến của CHO_DUYET, nhưng gồm khoản phải hoàn của DA_HUY/TU_CHOI đã nhận cọc. Dòng tiền theo ngày vẫn ghi các khoản cọc thực thu khi chờ duyệt. Số booking khác số xe được thuê. Bộ lọc thời gian phải nêu dùng ngày tạo, lịch thuê hay ngày giao dịch.
 
 Một booking ba xe và hai giao dịch có thể tạo sáu dòng khi ghép dữ liệu; không cộng tiền trực tiếp trên kết quả bị nhân dòng. Tổng hợp theo đúng cấp trước khi ghép. Không gọi tiền cọc hoặc thu ròng là doanh thu kế toán khi chưa có quy tắc ghi nhận doanh thu.
 
@@ -218,7 +221,7 @@ Giữ được người lập hộ/xác nhận, người kiểm tra giấy phép
 
 ## NV18 Điều kiện triển khai để không phá quy tắc
 
-Các quy tắc quyền/chủ sở hữu/trạng thái phải được kiểm tra tại service, không chỉ ẩn nút. Chỉ repository truy cập SQL nghiệp vụ. Khi một thao tác cần cập nhật nhiều bản ghi liên quan, phải bảo đảm cùng thành công hoặc cùng không được ghi dở.
+Các quy tắc quyền/chủ sở hữu/trạng thái phải được kiểm tra tại service, không chỉ ẩn nút. Repository đọc/ánh xạ dữ liệu dùng chung; service có thể thực hiện câu SQL trong transaction nghiệp vụ do mình điều phối, cùng Connection và kiểm tra quyền. View không truy cập SQL trực tiếp. Khi một thao tác cần cập nhật nhiều bản ghi liên quan, phải bảo đảm cùng thành công hoặc cùng không được ghi dở.
 
 Xác nhận lịch phải kiểm tra và ghi trong cùng transaction với chiến lược khóa/cô lập phù hợp. PK/FK và kiểm tra trùng mã không tự ngăn mọi khoảng giờ chồng lấn; cần thử hai phiên đồng thời. Ghi giao dịch và thay trạng thái liên quan phải chống gửi lặp và rollback khi lỗi. Cách tổ chức code xem tài liệu cấu trúc; thay đổi schema qua script được review, không chạy SQL chỉ vì sửa tài liệu.
 
@@ -231,7 +234,7 @@ Hai màn hình dùng cùng service và dữ liệu đã chốt. Hoàng quản l�
 | Mã | Tình huống | Kết quả cần đạt |
 |---|---|---|
 | T01 | Khách A mở booking của B hoặc tự chọn quyền nhân viên | Bị từ chối |
-| T02 | Gửi nháp chưa có xe; hoặc thiếu thông tin nhận xe bắt buộc | Không gửi thành công |
+| T02 | Gửi giỏ tạm chưa có xe; hoặc thiếu thông tin nhận xe bắt buộc | Không gửi thành công |
 | T02B | Giao tận nơi đủ địa chỉ/liên hệ, không chọn nơi trả | Gửi chờ duyệt được; chưa xác nhận đơn nếu nhân viên chưa duyệt địa chỉ |
 | T03 | Booking hai xe, một xe bận tại xác nhận | Không xác nhận dở |
 | T04 | Hai phiên cùng xác nhận một xe trùng giờ | Tối đa một phiên thành công |
@@ -266,7 +269,7 @@ Hai màn hình dùng cùng service và dữ liệu đã chốt. Hoàng quản l�
 
 Tỷ lệ giảm trả sớm, giới hạn ưu đãi dài ngày, giá thật, mốc ngày thật, cọc yêu cầu và phí muộn của mỗi lần thuê là dữ liệu phải nhập/thỏa thuận, không lấy số minh họa làm giá cố định.
 
-Một số yêu cầu không được biểu diễn đầy đủ chỉ bằng min–max: trạng thái nháp/đã gửi, ACCOUNT chọn đúng một chủ sở hữu, mức giá đúng xe, lịch không chồng, một GIAO và một NHAN, kiểm tra trước bàn giao và tiền cân bằng trước hoàn tất. Hồ sơ người tự lái đã ghi nhận phải có đúng một nhân viên xác minh. Các quy tắc này được kiểm tra bằng ràng buộc SQL kết hợp giao dịch ở service.
+Một số yêu cầu không được biểu diễn đầy đủ chỉ bằng min–max: giỏ chưa gửi/đơn đã gửi, ACCOUNT chọn đúng một chủ sở hữu, mức giá đúng xe, lịch không chồng, một GIAO và một NHAN, kiểm tra trước bàn giao và tiền cân bằng trước hoàn tất. Hồ sơ người tự lái đã ghi nhận phải có đúng một nhân viên xác minh. Các quy tắc này được kiểm tra bằng ràng buộc SQL kết hợp giao dịch ở service.
 
 ## Đồng bộ thiết kế và triển khai khi đổi sang ngày
 
@@ -287,3 +290,11 @@ Chỉ giảm phụ thu tài xế cho các nguyên khối 24 giờ còn lại, k�
 Ví dụ 4 ngày × 800.000, phụ thu 20%: ban đầu 3.840.000. Chuyển sau 2 ngày còn 2 nguyên ngày: giảm phụ thu 320.000, còn 3.520.000 nếu trả đúng hạn. Nếu sau đó trả sau 3 ngày, tỷ lệ trả sớm 80%: giảm thêm 640.000 tiền xe, không giảm thêm phụ thu ngày cuối đã được miễn; còn 2.880.000 trước phụ phí. Không chuyển hình thức mà trả sau 3 ngày thì giảm 768.000, còn 3.072.000. Các khoản giảm làm giảm nghĩa vụ, chỉ hoàn tiền thực khi số đã thu vượt nghĩa vụ cuối.
 
 Kiểm tra bắt buộc: chặn chuyển lần hai/chuyển ngược/thiếu người duyệt/giấy phép hoặc giờ bàn giao sai; chặn km nhỏ hơn lúc giao; còn dưới 24 giờ không giảm chuyển; một xe chuyển không đổi xe khác; chuyển rồi trả sớm không giảm trùng; số đã thu thiếu thì còn thu, không tự ghi hoàn.
+
+## Cách dùng bản triển khai
+
+Giỏ chọn xe là bản soạn tạm trên giao diện, không có trạng thái NHAP trong BOOKING. Đóng ứng dụng sẽ mất giỏ chưa gửi; sau khi gửi, BOOKING bắt đầu ở CHO_DUYET. Việc sửa yêu cầu đã gửi áp dụng hủy/tạo mới theo NV12. Khách liên hệ cửa hàng để hủy đơn đã xác nhận hoặc hủy riêng xe chưa giao; nhân viên ghi nhận lý do tại màn hình giao nhận.
+
+Khách xem tên, số điện thoại và kế hoạch phục vụ của tài xế trong đơn của mình bằng nút Tài xế phụ trách. Không cung cấp danh sách toàn bộ hồ sơ tài xế cho khách. Kết quả sau chuyển tự lái nêu rõ thời điểm chuyển; người lái cũ được giữ để tra lịch sử.
+
+Các ca nghiệm thu và cách chạy xem [kiem-thu-nghiep-vu.md](kiem-thu-nghiep-vu.md).

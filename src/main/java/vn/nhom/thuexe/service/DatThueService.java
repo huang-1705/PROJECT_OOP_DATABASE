@@ -130,7 +130,7 @@ public final class DatThueService {
 
     public List<XeHienThi> timXe(LocalDateTime tu, LocalDateTime den, boolean driver) {
         int days = ThoiGianThue.soNgayTinhTien(tu, den);
-        return doc(
+        return docNhatQuan(
                 c -> {
                     var now = bayGio(c);
                     if (tu.isBefore(now)) {
@@ -230,6 +230,11 @@ public final class DatThueService {
                                     "Xe không còn khả dụng. Em lọc lại danh sách.");
                         }
                     }
+                    KiemTra.tien(
+                            daXem.stream()
+                                    .map(GiaThue::tong)
+                                    .reduce(BigDecimal.ZERO, BigDecimal::add),
+                            "Tổng tiền thuê nhiều xe");
                     long id =
                             danhSach(
                                             c,
@@ -277,7 +282,7 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
     }
 
     public List<DonThue> donThue(PhienDangNhap p) {
-        return doc(
+        return docNhatQuan(
                 c -> {
                     DangNhapService.kiemTra(c, p);
                     return kho.doc(
@@ -315,7 +320,16 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
         ghi(
                 c -> {
                     DangNhapService.nhanVien(c, p);
-                    lay(c, p, id, version);
+                    var don = lay(c, p, id, version);
+                    if (!new GiaoNhanRepository().thanhToan(c, id).isEmpty()) {
+                        throw new IllegalStateException(
+                                "Đơn đã nhận cọc, không sửa điều khoản. Cần hủy và đối soát hoàn"
+                                        + " trước khi lập lại.");
+                    }
+                    if (coc.compareTo(don.tong()) > 0) {
+                        throw new IllegalArgumentException(
+                                "Cọc trả trước không được vượt tổng tiền thuê");
+                    }
                     sua(
                             c,
                             "UPDATE dbo.BOOKING_DETAIL SET LateHourlyFeeSnapshot=? WHERE"
@@ -338,28 +352,30 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
     }
 
     public void dongYDieuKhoan(
-            PhienDangNhap p,
-            long id,
-            byte[] version,
-            String ghiNhanTaiQuay,
-            String phuongThucCoc) {
+            PhienDangNhap p, long id, byte[] version, String ghiNhanTaiQuay, String phuongThucCoc) {
         if (phuongThucCoc != null && !Set.of("CUA_HANG", "BANK_TRANSFER").contains(phuongThucCoc)) {
             throw new IllegalArgumentException("Chọn cách thanh toán tiền cọc hợp lệ");
         }
         ghi(
                 c -> {
                     var b = lay(c, p, id, version);
+                    if (!new GiaoNhanRepository().thanhToan(c, id).isEmpty()) {
+                        throw new IllegalStateException(
+                                "Đơn đã nhận cọc, không thay đổi chấp thuận hoặc phương thức cọc.");
+                    }
                     if (b.lapDieuKhoan() == null) {
                         throw new IllegalStateException(
                                 "Nhân viên chưa lập điều khoản cọc/phí muộn");
+                    }
+                    if (b.coc().signum() > 0) {
+                        kiemTraHoSoNhanCoc(c, b.maKhach());
                     }
                     String note =
                             p.vaiTro() == PhienDangNhap.VaiTro.NHAN_VIEN
                                     ? KiemTra.chuoi(
                                             ghiNhanTaiQuay, "Căn cứ khách đồng ý tại quầy", 500)
                                     : null;
-                    if (p.vaiTro() == PhienDangNhap.VaiTro.KHACH_HANG
-                            && phuongThucCoc == null) {
+                    if (p.vaiTro() == PhienDangNhap.VaiTro.KHACH_HANG && phuongThucCoc == null) {
                         throw new IllegalArgumentException("Chọn cách thanh toán tiền cọc");
                     }
                     sua(
@@ -373,6 +389,12 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
                             id);
                     return null;
                 });
+    }
+
+    static void kiemTraHoSoNhanCoc(Connection c, long khach) throws SQLException {
+        if (new HoSoRepository().khachHang(c, khach).cccd() == null) {
+            throw new IllegalStateException("Bổ sung CCCD trong hồ sơ khách trước khi nhận cọc.");
+        }
     }
 
     public void xacNhan(PhienDangNhap p, long id, byte[] version, Map<Long, PhanCong> phanCong) {
@@ -497,6 +519,38 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
     }
 
     public record LichTaiXe(long ma, LocalDateTime batDau, LocalDateTime ketThuc) {}
+
+    public record TaiXePhuTrach(
+            String bienSo,
+            String hoTen,
+            String dienThoai,
+            String keHoach,
+            LocalDateTime chuyenTuLai,
+            String trangThaiXe) {}
+
+    public List<TaiXePhuTrach> taiXePhuTrach(PhienDangNhap p, long booking) {
+        return docNhatQuan(
+                c -> {
+                    QuyetToanService.layDon(c, p, booking);
+                    return danhSach(
+                            c,
+                            """
+SELECT v.LicensePlate,e.FullName,e.Phone,d.DriverServicePlan,d.SelfDriveStartedAt,d.DetailStatus
+FROM dbo.BOOKING_DETAIL d JOIN dbo.VEHICLE v ON v.VehicleID=d.VehicleID
+JOIN dbo.EMPLOYEE e ON e.EmployeeID=d.DriverID
+WHERE d.BookingID=? ORDER BY d.DetailID
+""",
+                            r ->
+                                    new TaiXePhuTrach(
+                                            r.getString(1),
+                                            r.getString(2),
+                                            r.getString(3),
+                                            r.getString(4),
+                                            r.getObject(5, LocalDateTime.class),
+                                            r.getString(6)),
+                            booking);
+                });
+    }
 
     public List<LichTaiXe> lichTaiXe(PhienDangNhap p, long driver) {
         return doc(

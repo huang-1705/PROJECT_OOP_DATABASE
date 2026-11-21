@@ -176,7 +176,7 @@ Luồng thao tác:
 Người dùng bấm nút JavaFX
     → Handler trong view đọc form
     → Service kiểm tra/xử lý nghiệp vụ
-    → Repository dùng JDBC khi cần truy cập dữ liệu
+    → JDBC trong repository hoặc transaction của service
     → SQL Server trả kết quả
     → Kết quả/lỗi được đưa lại view để hiện lên màn hình
 ```
@@ -247,3 +247,5 @@ Quyền của hai giao diện và quy tắc dùng chung nằm tại [quy-tac-ngh
 ## Lưu ý đơn vị giá khi triển khai
 
 Giá xe trong MainApp và SQL tính theo ngày 24 giờ; xem NV10/NV14/NV16 trong [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md). BOOKING_DETAIL giữ số ngày, đơn giá và tỷ lệ đã chốt. Phụ thu tài xế mặc định 20% tiền xe; phí muộn theo giờ là khoản riêng. Đổi biểu giá không áp lại cho đơn đã gửi. Khoản giảm được lưu khi chốt; PAYMENT chỉ ghi tiền thực đã thu/hoàn. `Database.docNhatQuan` đọc đối soát trong cùng transaction với khóa chia sẻ; thao tác ghi dùng khóa độc quyền.
+
+Khi tác vụ nền kết thúc, Ui chỉ cập nhật cửa sổ/scene vẫn đang hiển thị. Đóng form không hoàn tác câu lệnh đã gửi tới database; mở lại và nạp lại để đối chiếu kết quả nếu đã bấm lưu. Quy tắc transaction và chống lặp vẫn được xử lý tại service/SQL.

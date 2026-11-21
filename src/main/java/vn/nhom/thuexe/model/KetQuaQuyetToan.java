@@ -47,6 +47,13 @@ public record KetQuaQuyetToan(
         return phaiTra().subtract(thucThuRong());
     }
 
+    public BigDecimal cocConThieu() {
+        return don.cocCanDu()
+                .subtract(thucThuRong())
+                .max(BigDecimal.ZERO)
+                .min(conPhaiThu().max(BigDecimal.ZERO));
+    }
+
     public boolean duXeDeChot() {
         return !cacXe.isEmpty()
                 && cacXe.stream()

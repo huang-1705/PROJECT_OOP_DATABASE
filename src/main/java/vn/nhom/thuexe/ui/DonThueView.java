@@ -15,11 +15,33 @@ public final class DonThueView extends BorderPane {
     private final ListView<DonThue> list = new ListView<>();
     private final Label message = Ui.nhan("");
     private final TextArea detail = new TextArea();
+    private final ComboBox<String> trangThai = new ComboBox<>();
+    private final TextField timKiem = new TextField();
+    private List<DonThue> duLieu = List.of();
 
     public DonThueView(PhienDangNhap p) {
         phien = p;
         detail.setEditable(false);
         detail.setWrapText(true);
+        list.setId("don-nhan-vien");
+        list.setPlaceholder(Ui.nhan("Không có đơn phù hợp với bộ lọc."));
+        trangThai
+                .getItems()
+                .addAll(
+                        "Tất cả",
+                        "Chờ duyệt",
+                        "Đã xác nhận",
+                        "Đang thuê",
+                        "Đã trả xe",
+                        "Hoàn tất",
+                        "Đã hủy",
+                        "Từ chối");
+        trangThai.setValue("Tất cả");
+        trangThai.setAccessibleText("Lọc trạng thái đơn nhân viên");
+        timKiem.setPromptText("Tìm mã đơn, tên khách hoặc biển số");
+        timKiem.setAccessibleText("Tìm đơn thuê");
+        trangThai.valueProperty().addListener((o, cu, moi) -> loc());
+        timKiem.textProperty().addListener((o, cu, moi) -> loc());
         list.setCellFactory(
                 v ->
                         new ListCell<>() {
@@ -36,7 +58,10 @@ public final class DonThueView extends BorderPane {
                                                         + " · "
                                                         + Ui.trangThaiDon(b.trangThai())
                                                         + " · "
-                                                        + b.batDau());
+                                                        + Ui.ngayGio(b.batDau()));
+                                setWrapText(true);
+                                prefWidthProperty().bind(list.widthProperty().subtract(24));
+                                setMaxWidth(Double.MAX_VALUE);
                             }
                         });
         list.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> hien(b));
@@ -79,7 +104,7 @@ public final class DonThueView extends BorderPane {
                                         dialog.show();
                                     }));
         }
-        var top = new VBox(12, bar, message);
+        var top = new VBox(12, bar, new FlowPane(12, 10, trangThai, timKiem), message);
         top.setPadding(new Insets(20));
         setTop(top);
         var split = new SplitPane(list, detail);
@@ -134,10 +159,44 @@ public final class DonThueView extends BorderPane {
                 message,
                 () -> service.donThue(phien),
                 rows -> {
-                    list.getItems().setAll(rows);
-                    detail.clear();
-                    message.setText(rows.size() + " đơn thuê");
+                    duLieu = rows;
+                    loc();
                 });
+    }
+
+    private void loc() {
+        var cu = list.getSelectionModel().getSelectedItem();
+        var q = timKiem.getText().strip().toLowerCase(Locale.ROOT);
+        var rows =
+                duLieu.stream()
+                        .filter(
+                                b ->
+                                        trangThai.getValue().equals("Tất cả")
+                                                || Ui.trangThaiDon(b.trangThai())
+                                                        .equals(trangThai.getValue()))
+                        .filter(
+                                b ->
+                                        Long.toString(b.ma()).contains(q)
+                                                || b.tenKhach().toLowerCase(Locale.ROOT).contains(q)
+                                                || b.chiTiet().stream()
+                                                        .anyMatch(
+                                                                d ->
+                                                                        d.bienSo()
+                                                                                .toLowerCase(
+                                                                                        Locale.ROOT)
+                                                                                .contains(q)))
+                        .toList();
+        list.getItems().setAll(rows);
+        if (cu != null) {
+            rows.stream()
+                    .filter(b -> b.ma() == cu.ma())
+                    .findFirst()
+                    .ifPresent(b -> list.getSelectionModel().select(b));
+        }
+        if (list.getSelectionModel().getSelectedItem() == null) {
+            hien(null);
+        }
+        message.setText(rows.size() + " / " + duLieu.size() + " đơn thuê");
     }
 
     private void hien(DonThue b) {
@@ -198,8 +257,10 @@ public final class DonThueView extends BorderPane {
         }
         s.append("Tổng tiền thuê: ")
                 .append(Ui.tien(b.tong()))
-                .append("\nCọc yêu cầu: ")
+                .append("\nCọc thỏa thuận ban đầu: ")
                 .append(Ui.tien(b.coc()))
+                .append(" · Cọc cần đủ theo các xe còn thuê: ")
+                .append(Ui.tien(b.cocCanDu()))
                 .append(" (là khoản trả trước, không cộng vào tiền thuê)\n")
                 .append(
                         b.lapDieuKhoan() == null
