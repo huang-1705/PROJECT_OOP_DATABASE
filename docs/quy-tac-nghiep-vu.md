@@ -186,6 +186,8 @@ RequiredDeposit không âm, có thể bằng 0 theo thỏa thuận; là mức ph
 
 PAYMENT chỉ ghi tiền thực sự đã thu/hoàn, Amount dương, Direction THU/HOAN, Purpose COC/THANH_TOAN/HOAN_DU/DIEU_CHINH và phương thức CASH/BANK_TRANSFER. Mỗi giao dịch thuộc một booking, có nhân viên và thời điểm ghi; chuyển khoản do nhân viên xác nhận, khách không tự đánh dấu thành công. OperationKey giúp nhận diện việc gửi lặp cùng một thao tác; không ghi hai giao dịch cho một lần bấm bị gửi lại.
 
+Khi khách đồng ý điều khoản cọc, khách chọn thanh toán tại cửa hàng hoặc chuyển khoản. Chuyển khoản chỉ lưu lựa chọn/chờ đối soát, không tạo PAYMENT và không được coi là đã thu cho đến khi nhân viên xác nhận giao dịch thực tế. Thanh toán tại cửa hàng hiện lịch hẹn theo PlannedStart. Hướng dẫn chuyển khoản hiển thị QR, số tài khoản, chủ tài khoản, nội dung và số cọc đã thỏa thuận.
+
 Với khoản thu CASH có CashTendered thì CashTendered phải ít nhất bằng Amount; ChangeAmount = CashTendered − Amount. Chỉ Amount tham gia tổng tiền booking. Không cộng cả tiền khách đưa và số tiền được ghi nhận.
 
 Giao dịch điều chỉnh tham chiếu đúng một giao dịch gốc cùng booking, không tự tham chiếu hoặc tạo vòng; giao dịch thông thường không có gốc. Điều chỉnh chỉ ghi phần chênh lệch theo chiều thu/hoàn khi đã được đối soát, không cộng lại nguyên số tiền gốc. Sai sót sổ ghi tiền không được giả thành một khoản thu/hoàn thực tế chưa xảy ra; phải đối soát và giữ dấu vết xử lý. Không xóa/sửa tùy tiện giao dịch đã ghi và không hoàn vượt số tiền thực còn giữ.

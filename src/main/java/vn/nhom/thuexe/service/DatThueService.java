@@ -325,7 +325,7 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
                     sua(
                             c,
                             "UPDATE dbo.BOOKING SET"
-                                + " RequiredDeposit=?,TermsSetAt=SYSDATETIME(),TermsAcceptedAt=NULL,TermsAcceptedByAccountID=NULL,TermsAcceptanceNote=NULL"
+                                + " RequiredDeposit=?,TermsSetAt=SYSDATETIME(),TermsAcceptedAt=NULL,TermsAcceptedByAccountID=NULL,TermsAcceptanceNote=NULL,DepositPaymentMethod=NULL"
                                 + " WHERE BookingID=?",
                             coc,
                             id);
@@ -334,6 +334,18 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
     }
 
     public void dongYDieuKhoan(PhienDangNhap p, long id, byte[] version, String ghiNhanTaiQuay) {
+        dongYDieuKhoan(p, id, version, ghiNhanTaiQuay, null);
+    }
+
+    public void dongYDieuKhoan(
+            PhienDangNhap p,
+            long id,
+            byte[] version,
+            String ghiNhanTaiQuay,
+            String phuongThucCoc) {
+        if (phuongThucCoc != null && !Set.of("CUA_HANG", "BANK_TRANSFER").contains(phuongThucCoc)) {
+            throw new IllegalArgumentException("Chọn cách thanh toán tiền cọc hợp lệ");
+        }
         ghi(
                 c -> {
                     var b = lay(c, p, id, version);
@@ -346,13 +358,18 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
                                     ? KiemTra.chuoi(
                                             ghiNhanTaiQuay, "Căn cứ khách đồng ý tại quầy", 500)
                                     : null;
+                    if (p.vaiTro() == PhienDangNhap.VaiTro.KHACH_HANG
+                            && phuongThucCoc == null) {
+                        throw new IllegalArgumentException("Chọn cách thanh toán tiền cọc");
+                    }
                     sua(
                             c,
                             "UPDATE dbo.BOOKING SET"
-                                + " TermsAcceptedAt=SYSDATETIME(),TermsAcceptedByAccountID=?,TermsAcceptanceNote=?"
+                                + " TermsAcceptedAt=SYSDATETIME(),TermsAcceptedByAccountID=?,TermsAcceptanceNote=?,DepositPaymentMethod=?"
                                 + " WHERE BookingID=?",
                             p.maTaiKhoan(),
                             note,
+                            phuongThucCoc,
                             id);
                     return null;
                 });
