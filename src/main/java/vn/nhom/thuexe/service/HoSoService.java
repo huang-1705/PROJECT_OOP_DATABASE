@@ -35,6 +35,28 @@ public final class HoSoService {
                     }
                     DangNhapService.chuHoSo(c, p, k.ma());
                     var cu = kho.khachHang(c, k.ma());
+                    if (!Objects.equals(cu.cccd(), k.cccd())) {
+                        var cacDon =
+                                danhSach(
+                                        c,
+                                        """
+SELECT BookingID FROM dbo.BOOKING WHERE CustomerID=?
+    AND ConfirmedAt IS NOT NULL AND BookingStatus<>'HOAN_TAT'
+""",
+                                        r -> r.getLong(1),
+                                        k.ma());
+                        for (long maDon : cacDon) {
+                            var don = QuyetToanService.tongHop(c, p, maDon);
+                            if (don.chotLuc() == null
+                                    || !don.duXeDeChot()
+                                    || don.conPhaiThu().signum() != 0) {
+                                throw new IllegalStateException(
+                                        "Chưa được đổi CCCD vì đơn #"
+                                                + maDon
+                                                + " chưa xử lý xong xe hoặc thu/hoàn tiền.");
+                            }
+                        }
+                    }
                     if (p.vaiTro() == PhienDangNhap.VaiTro.KHACH_HANG
                             && k.trangThai() != cu.trangThai()) {
                         throw new SecurityException("Khách không được tự sửa trạng thái hồ sơ.");

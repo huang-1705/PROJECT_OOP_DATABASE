@@ -217,7 +217,7 @@ class JdbcNghiepVuTest {
                                 danhSach(
                                                 c,
                                                 "SELECT COUNT(*) FROM dbo.BOOKING_DETAIL WHERE"
-                                                    + " VehicleID IN (?,?)",
+                                                        + " VehicleID IN (?,?)",
                                                 r -> r.getLong(1),
                                                 mot,
                                                 hai)
@@ -352,6 +352,59 @@ class JdbcNghiepVuTest {
                 nv, id, d.phienBan(), BigDecimal.valueOf(500000), BigDecimal.valueOf(50000));
         d = don(id);
         dat.dongYDieuKhoan(a, id, d.phienBan(), null);
+    }
+
+    private void doiCccd(PhienDangNhap actor, String so) {
+        var k = new HoSoService().khachHang(actor, a.maHoSo());
+        new HoSoService()
+                .luuKhach(
+                        actor,
+                        new KhachHang(
+                                k.ma(),
+                                k.hoTen(),
+                                k.ngaySinh(),
+                                k.dienThoai(),
+                                k.email(),
+                                k.diaChi(),
+                                so,
+                                k.trangThai(),
+                                k.phienBan()));
+    }
+
+    @Test
+    void khoaCccdSauXacNhanNhungVanSuaDuocLienHe() {
+        long id = gui(false);
+        doiCccd(a, cccd());
+        dieuKhoan(id);
+        dat.xacNhan(nv, id, don(id).phienBan(), Map.of());
+        var k = new HoSoService().khachHang(a, a.maHoSo());
+        assertThrows(IllegalStateException.class, () -> doiCccd(a, cccd()));
+        assertThrows(IllegalStateException.class, () -> doiCccd(nv, null));
+        assertArrayEquals(k.phienBan(), new HoSoService().khachHang(a, a.maHoSo()).phienBan());
+        new HoSoService()
+                .luuKhach(
+                        a,
+                        new KhachHang(
+                                k.ma(),
+                                k.hoTen(),
+                                k.ngaySinh(),
+                                "0901234567",
+                                "lienhe@example.test",
+                                "Địa chỉ liên hệ mới",
+                                k.cccd(),
+                                k.trangThai(),
+                                k.phienBan()));
+        assertEquals("0901234567", new HoSoService().khachHang(a, a.maHoSo()).dienThoai());
+        new GiaoNhanService()
+                .huyChiTiet(
+                        nv,
+                        id,
+                        don(id).phienBan(),
+                        don(id).chiTiet().getFirst().ma(),
+                        "Khách hủy trước giao");
+        assertThrows(IllegalStateException.class, () -> doiCccd(a, cccd()));
+        new QuyetToanService().chot(nv, id, don(id).phienBan());
+        doiCccd(a, cccd());
     }
 
     @Test

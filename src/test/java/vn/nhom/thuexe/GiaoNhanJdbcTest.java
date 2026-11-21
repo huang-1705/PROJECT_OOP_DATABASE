@@ -273,6 +273,57 @@ class GiaoNhanJdbcTest {
     }
 
     @Test
+    void cccdChiDuocDoiSauKhiTraXeChotVaHoanHetTien() {
+        nv =
+                new DangNhapService()
+                        .dangNhap("verify_staff", "Only-for-verification-2026".toCharArray());
+        String so =
+                String.format(
+                        "%012d",
+                        Math.floorMod(UUID.randomUUID().getMostSignificantBits(), 999999999999L));
+        var hoSo = new HoSoService();
+        long khach =
+                hoSo.luuKhach(
+                        nv,
+                        new KhachHang(
+                                0,
+                                "Khách đối chiếu CCCD",
+                                null,
+                                "0901234567",
+                                null,
+                                null,
+                                so,
+                                KhachHang.TrangThai.HOAT_DONG,
+                                null));
+        tao(false, 1, 2000000, 1, khach);
+        ghiTien(payment("THU", "COC", BigDecimal.valueOf(2000000)));
+        long xe = don().chiTiet().getFirst().ma();
+        luu(bb(xe, "GIAO", null, 100, false));
+        var k = hoSo.khachHang(nv, khach);
+        var doi =
+                new KhachHang(
+                        k.ma(),
+                        k.hoTen(),
+                        k.ngaySinh(),
+                        k.dienThoai(),
+                        k.email(),
+                        k.diaChi(),
+                        null,
+                        k.trangThai(),
+                        k.phienBan());
+        assertThrows(IllegalStateException.class, () -> hoSo.luuKhach(nv, doi));
+        luu(bb(xe, "NHAN", null, 200, false));
+        assertThrows(IllegalStateException.class, () -> hoSo.luuKhach(nv, doi));
+        quyet.chot(nv, booking, don().phienBan());
+        assertTrue(xem().conPhaiThu().signum() < 0);
+        assertThrows(IllegalStateException.class, () -> hoSo.luuKhach(nv, doi));
+        ghiTien(payment("HOAN", "HOAN_DU", xem().conPhaiThu().negate()));
+        assertEquals("HOAN_TAT", don().trangThai());
+        hoSo.luuKhach(nv, doi);
+        assertNull(hoSo.khachHang(nv, khach).cccd());
+    }
+
+    @Test
     void huyBotXeGiamCocCanDuVaVanGiaoDuocXeConLai() {
         tao(false, 2, 5000000, 1);
         var ds = don().chiTiet();
