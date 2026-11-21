@@ -189,13 +189,23 @@ public final class XuLyDonView extends BorderPane {
                 .setDisable(!open || selected == null || !selected.trangThai().equals("DA_TRA"));
         thaoTac.get("Chốt quyết toán").setDisable(!open || !data.duXeDeChot());
         boolean moneyState =
-                Set.of("DA_XAC_NHAN", "DANG_THUE", "DA_TRA_XE", "HOAN_TAT", "DA_HUY")
+                Set.of(
+                                "CHO_DUYET",
+                                "DA_XAC_NHAN",
+                                "DANG_THUE",
+                                "DA_TRA_XE",
+                                "HOAN_TAT",
+                                "DA_HUY",
+                                "TU_CHOI")
                         .contains(data.don().trangThai());
         boolean due =
                 data.conPhaiThu().signum() > 0
                         || data.conPhaiThu().signum() < 0
                                 && data.chotLuc() != null
                                 && data.duXeDeChot();
+        if (data.don().trangThai().equals("CHO_DUYET")) {
+            due = data.don().dongYDieuKhoan() != null && data.cocConThieu().signum() > 0;
+        }
         thaoTac.get("Ghi thu / hoàn").setDisable(!moneyState || !due);
     }
 
@@ -464,12 +474,16 @@ public final class XuLyDonView extends BorderPane {
                 f.chon(
                         "Mục đích",
                         List.of("COC", "THANH_TOAN", "HOAN_DU", "DIEU_CHINH"),
-                        direction.getValue().equals("HOAN") ? "HOAN_DU" : "THANH_TOAN");
+                        direction.getValue().equals("HOAN")
+                                ? "HOAN_DU"
+                                : b.trangThai().equals("CHO_DUYET") ? "COC" : "THANH_TOAN");
         var method = f.chon("Phương thức", List.of("CASH", "BANK_TRANSFER"), "CASH");
         vietHoaDonVi(direction);
         vietHoaDonVi(purpose);
         vietHoaDonVi(method);
-        f.chu("Số tiền (VND)", data.conPhaiThu().abs());
+        f.chu(
+                "Số tiền (VND)",
+                b.trangThai().equals("CHO_DUYET") ? data.cocConThieu() : data.conPhaiThu().abs());
         var tendered = f.chu("Tiền khách đưa (có thể trống)", "");
         Runnable cash =
                 () -> {
@@ -502,7 +516,8 @@ public final class XuLyDonView extends BorderPane {
                 Ui.nhan(
                         "Cọc là một phần tiền đã thu. Chỉ ghi số thực nhận, không cộng tiền khách"
                             + " đưa. Hoàn chỉ sau chốt đủ xe; điều chỉnh phải có giao dịch gốc và"
-                            + " căn cứ.");
+                            + " căn cứ. Đơn chờ duyệt chỉ thu cọc đã được khách chấp thuận; cọc"
+                            + " chưa giữ lịch xe.");
         var body = new VBox(10, f, msg);
         var dialog =
                 Ui.hopThoai(

@@ -23,7 +23,7 @@ Khách không tự xác nhận booking, đổi giá, phân công tài xế hoặ
 
 ## NV02 Hồ sơ và tài khoản
 
-1. CUSTOMER có CustomerID duy nhất; họ tên và số điện thoại bắt buộc. CCCD có thể thiếu khi mới lập nhưng phải đủ trước xác nhận thuê; không trùng khi được cung cấp. Khách và nhân viên không được đổi hoặc xóa CCCD khi còn đơn đã xác nhận chưa xử lý xong xe, chưa chốt quyết toán hoặc chưa cân bằng thu/hoàn. Đơn chờ duyệt chưa khóa CCCD; thông tin liên hệ vẫn được cập nhật bằng phiên bản hồ sơ hiện tại. Số điện thoại không mặc định duy nhất.
+1. CUSTOMER có CustomerID duy nhất; họ tên và số điện thoại bắt buộc. CCCD có thể thiếu khi mới lập nhưng phải đủ trước nhận cọc hoặc xác nhận thuê; không trùng khi được cung cấp. Khách và nhân viên không được đổi hoặc xóa CCCD khi còn đơn đã xác nhận chưa xử lý xong xe, chưa chốt quyết toán hoặc chưa cân bằng thu/hoàn. Đơn chờ duyệt đã nhận cọc cũng khóa CCCD cho tới khi hủy/từ chối, chốt và hoàn đủ; đơn chờ duyệt chưa nhận tiền chưa khóa CCCD; thông tin liên hệ vẫn được cập nhật bằng phiên bản hồ sơ hiện tại. Số điện thoại không mặc định duy nhất.
 2. EMPLOYEE chia toàn phần, loại trừ thành DRIVER và OFFICE_EMPLOYEE. VEHICLE chia tương tự thành CAR và MOTORBIKE. Xăng/điện là loại năng lượng của xe. Không cho một đối tượng đồng thời thuộc hai loại con trong cùng nhóm chuyên biệt hóa.
 3. ACCOUNT có tên đăng nhập duy nhất và thông tin băm mật khẩu. Mỗi tài khoản thuộc đúng một CUSTOMER hoặc một OFFICE_EMPLOYEE; không được thuộc cả hai hoặc không thuộc ai. Vai trò phải khớp hồ sơ. Mỗi hồ sơ có tối đa một tài khoản; nhân viên phải có tài khoản hoạt động để dùng ứng dụng.
 4. Hồ sơ khách có thể tồn tại không có tài khoản khi nhân viên lập hộ. DRIVER chưa cần tài khoản riêng. Một người làm nhân viên vẫn có thể có hồ sơ khách khi thuê xe.
@@ -185,6 +185,12 @@ RequiredDeposit không âm và không vượt tổng tiền thuê tại lúc l�
 
 PAYMENT chỉ ghi tiền thực sự đã thu/hoàn, Amount dương, Direction THU/HOAN, Purpose COC/THANH_TOAN/HOAN_DU/DIEU_CHINH và phương thức CASH/BANK_TRANSFER. Mỗi giao dịch thuộc một booking, có nhân viên và thời điểm ghi; chuyển khoản do nhân viên xác nhận, khách không tự đánh dấu thành công. OperationKey giúp nhận diện việc gửi lặp cùng một thao tác; không ghi hai giao dịch cho một lần bấm bị gửi lại.
 
+Khi khách đồng ý điều khoản, khách chọn CUA_HANG hoặc BANK_TRANSFER; lựa chọn lưu ở BOOKING.DepositPaymentMethod, không tự tạo PAYMENT. Hồ sơ phải có CCCD trước khi chấp thuận điều khoản có cọc, xem QR còn thiếu cọc và ghi thu cọc. Nhân viên có thể ghi thu cọc khi CHO_DUYET sau khi khách chấp thuận điều khoản; ở trạng thái này chỉ nhận THU/COC, không nhận tiền thuê còn lại. Tổng cọc thu không vượt mức còn thiếu. Đã nhận cọc vẫn chưa giữ xe/tài xế: chỉ DA_XAC_NHAN mới giữ lịch. Hai đơn đã cọc cùng xe vẫn phải kiểm tra lịch khi xác nhận; đơn không phục vụ được cần từ chối và hoàn cọc sau đối soát.
+
+Đơn đã nhận cọc khóa sửa cọc/phí muộn, đổi lựa chọn thanh toán và CCCD trong thời gian xử lý. Muốn đổi yêu cầu thì hủy, chốt và hoàn tiền rồi lập lại; không xóa giao dịch cũ. Đơn bị hủy hoặc từ chối trước giao không phạt: hủy toàn bộ chi tiết, chốt nghĩa vụ bằng 0 rồi hoàn toàn bộ tiền thực còn giữ. Có thể hoàn từng phần; chưa hoàn đủ vẫn còn công nợ phải hoàn. Không cho hoàn khi đơn còn CHO_DUYET.
+
+Thanh toán tại cửa hàng hiển thị giờ nhận dự kiến, không khẳng định lịch đã được xác nhận. QR sử dụng tài khoản của Duy theo thống nhất của nhóm; màn hình đọc số cọc còn thiếu từ sổ đã đối soát, dùng được khi CHO_DUYET hoặc DA_XAC_NHAN và báo đủ cọc khi không còn thiếu. Đây là QR tài khoản cố định: khách phải kiểm tra người nhận, sửa số tiền và nhập nội dung có mã đơn trong ứng dụng ngân hàng. Nếu vừa chuyển mà nhân viên chưa đối soát thì liên hệ cửa hàng, không chuyển lặp. Chưa có kết nối ngân hàng để tự xác nhận tiền.
+
 Với khoản thu CASH có CashTendered thì CashTendered phải ít nhất bằng Amount; ChangeAmount = CashTendered − Amount. Chỉ Amount tham gia tổng tiền booking. Không cộng cả tiền khách đưa và số tiền được ghi nhận.
 
 Giao dịch điều chỉnh tham chiếu đúng một giao dịch gốc cùng booking, không tự tham chiếu hoặc tạo vòng; giao dịch thông thường không có gốc. Điều chỉnh chỉ ghi phần chênh lệch theo chiều thu/hoàn khi đã được đối soát, không cộng lại nguyên số tiền gốc. Sai sót sổ ghi tiền không được giả thành một khoản thu/hoàn thực tế chưa xảy ra; phải đối soát và giữ dấu vết xử lý. Không xóa/sửa tùy tiện giao dịch đã ghi và không hoàn vượt số tiền thực còn giữ.
@@ -203,11 +209,11 @@ ConPhaiThu > 0 thì còn thu; < 0 thì còn hoàn; = 0 thì tiền cân bằng. 
 
 Ví dụ hai xe có tiền đã chốt 800.000 và 600.000, đã thu cọc 1.000.000, không phụ phí thì còn thu 400.000. Nếu tổng phải trả 900.000 và đã thu 1.000.000 thì còn hoàn 100.000. Không trừ 1.000.000 riêng cho cả hai xe.
 
-Quyết toán cuối chỉ khi mọi chi tiết DA_TRA hoặc HUY_CHUA_GIAO. Nếu từng giao xe, booking chỉ HOAN_TAT khi tiền cân bằng và không còn nghĩa vụ. Booking hủy trước giao giữ DA_HUY, theo dõi hoàn tiền đến khi xong; không đổi thành HOAN_TAT để che nghĩa vụ hoàn. Khi mới nhận một phần xe chỉ có tạm tính.
+Quyết toán cuối chỉ khi mọi chi tiết DA_TRA hoặc HUY_CHUA_GIAO. Nếu từng giao xe, booking chỉ HOAN_TAT khi tiền cân bằng và không còn nghĩa vụ. Booking hủy trước giao giữ DA_HUY, booking bị từ chối giữ TU_CHOI, theo dõi hoàn tiền đến khi xong; không đổi thành HOAN_TAT để che nghĩa vụ hoàn. Khi mới nhận một phần xe chỉ có tạm tính.
 
 ## NV17 Báo cáo và truy vết
 
-Khách xem hồ sơ thuê, xe, biên bản, phụ phí và tiền thuộc mình. Nhân viên xem booking theo trạng thái, lượt xe thuê, xe quá hạn, thu/hoàn/thu ròng theo ngày giao dịch và công nợ tại thời điểm báo cáo. Số booking khác số xe được thuê. Bộ lọc thời gian phải nêu dùng ngày tạo, lịch thuê hay ngày giao dịch.
+Khách xem hồ sơ thuê, xe, biên bản, phụ phí và tiền thuộc mình. Nhân viên xem booking theo trạng thái, lượt xe thuê, xe quá hạn, thu/hoàn/thu ròng theo ngày giao dịch và công nợ tại thời điểm báo cáo. Công nợ bỏ qua tiền thuê dự kiến của CHO_DUYET, nhưng gồm khoản phải hoàn của DA_HUY/TU_CHOI đã nhận cọc. Dòng tiền theo ngày vẫn ghi các khoản cọc thực thu khi chờ duyệt. Số booking khác số xe được thuê. Bộ lọc thời gian phải nêu dùng ngày tạo, lịch thuê hay ngày giao dịch.
 
 Một booking ba xe và hai giao dịch có thể tạo sáu dòng khi ghép dữ liệu; không cộng tiền trực tiếp trên kết quả bị nhân dòng. Tổng hợp theo đúng cấp trước khi ghép. Không gọi tiền cọc hoặc thu ròng là doanh thu kế toán khi chưa có quy tắc ghi nhận doanh thu.
 

@@ -351,7 +351,192 @@ class JdbcNghiepVuTest {
         dat.deXuatDieuKhoan(
                 nv, id, d.phienBan(), BigDecimal.valueOf(500000), BigDecimal.valueOf(50000));
         d = don(id);
-        dat.dongYDieuKhoan(a, id, d.phienBan(), null);
+        dat.dongYDieuKhoan(a, id, d.phienBan(), null, "CUA_HANG");
+    }
+
+    private ThanhToanService.YeuCau tienCoc(UUID key, String chieu, String mucDich, long tien) {
+        return new ThanhToanService.YeuCau(
+                key,
+                chieu,
+                mucDich,
+                "BANK_TRANSFER",
+                BigDecimal.valueOf(tien),
+                null,
+                "HD-" + suffix,
+                "Đối soát thực tế trong database kiểm thử",
+                null,
+                true);
+    }
+
+    private long ghiTien(long id, ThanhToanService.YeuCau n) {
+        return new ThanhToanService().ghiNhan(nv, id, don(id).phienBan(), n);
+    }
+
+    @Test
+    void luaChonPhuongThucCocKhongTuTaoGiaoDichVaDieuKhoanMoiXoaLuaChon() {
+        long id = gui(false);
+        dat.deXuatDieuKhoan(
+                nv, id, don(id).phienBan(), BigDecimal.valueOf(500000), BigDecimal.ZERO);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> dat.dongYDieuKhoan(a, id, don(id).phienBan(), null));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> dat.dongYDieuKhoan(a, id, don(id).phienBan(), null, "CREDIT_CARD"));
+        assertThrows(
+                SecurityException.class,
+                () -> dat.dongYDieuKhoan(b, id, don(id).phienBan(), null, "BANK_TRANSFER"));
+        dat.dongYDieuKhoan(a, id, don(id).phienBan(), null, "BANK_TRANSFER");
+        assertEquals("BANK_TRANSFER", don(id).phuongThucCoc());
+        assertTrue(new QuyetToanService().xem(a, id).giaoDich().isEmpty());
+        dat.deXuatDieuKhoan(
+                nv, id, don(id).phienBan(), BigDecimal.valueOf(400000), BigDecimal.ZERO);
+        assertNull(don(id).phuongThucCoc());
+        assertNull(don(id).dongYDieuKhoan());
+        dat.dongYDieuKhoan(a, id, don(id).phienBan(), null, "CUA_HANG");
+        assertEquals("CUA_HANG", don(id).phuongThucCoc());
+    }
+
+    @Test
+    void thuCocChoDuyetKhongGiuLichVaKhoaThongTinKhiDangGiuTien() {
+        long id = gui(false);
+        var thu = tienCoc(UUID.randomUUID(), "THU", "COC", 500000);
+        assertThrows(IllegalStateException.class, () -> ghiTien(id, thu));
+        dieuKhoan(id);
+        var version = don(id).phienBan();
+        long payment = new ThanhToanService().ghiNhan(nv, id, version, thu);
+        assertEquals(payment, new ThanhToanService().ghiNhan(nv, id, version, thu));
+        var k = new QuyetToanService().xem(a, id);
+        assertEquals(1, k.giaoDich().size());
+        assertEquals("CHO_DUYET", don(id).trangThai());
+        assertTrue(
+                dat.timXe(tu, den, false).stream()
+                        .filter(x -> x.duLieu().xe().getMaXe() == vehicle)
+                        .findFirst()
+                        .orElseThrow()
+                        .khaDung());
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> ghiTien(id, tienCoc(UUID.randomUUID(), "THU", "COC", 1)));
+        assertThrows(
+                IllegalStateException.class,
+                () -> ghiTien(id, tienCoc(UUID.randomUUID(), "THU", "THANH_TOAN", 1)));
+        assertThrows(
+                IllegalStateException.class,
+                () ->
+                        dat.deXuatDieuKhoan(
+                                nv, id, don(id).phienBan(), BigDecimal.ONE, BigDecimal.ZERO));
+        assertThrows(
+                IllegalStateException.class,
+                () -> dat.dongYDieuKhoan(a, id, don(id).phienBan(), null, "BANK_TRANSFER"));
+        assertThrows(IllegalStateException.class, () -> doiCccd(a, cccd()));
+        assertThrows(
+                SecurityException.class,
+                () -> new ThanhToanService().ghiNhan(a, id, don(id).phienBan(), thu));
+    }
+
+    @Test
+    void thieuCccdKhongChapThuanCocKhongHienQrVaKhongGhiThu() {
+        long id = gui(false);
+        doiCccd(a, null);
+        dat.deXuatDieuKhoan(
+                nv, id, don(id).phienBan(), BigDecimal.valueOf(500000), BigDecimal.ZERO);
+        assertThrows(
+                IllegalStateException.class,
+                () -> dat.dongYDieuKhoan(a, id, don(id).phienBan(), null, "BANK_TRANSFER"));
+        assertNull(don(id).dongYDieuKhoan());
+        doiCccd(a, cccd());
+        dat.dongYDieuKhoan(a, id, don(id).phienBan(), null, "BANK_TRANSFER");
+        assertEquals(id, new QuyetToanService().huongDanCoc(a, id).don().ma());
+        assertThrows(SecurityException.class, () -> new QuyetToanService().huongDanCoc(b, id));
+        doiCccd(a, null);
+        assertThrows(IllegalStateException.class, () -> new QuyetToanService().huongDanCoc(a, id));
+        assertThrows(
+                IllegalStateException.class,
+                () -> ghiTien(id, tienCoc(UUID.randomUUID(), "THU", "COC", 200000)));
+        assertTrue(new QuyetToanService().xem(a, id).giaoDich().isEmpty());
+        doiCccd(a, cccd());
+        ghiTien(id, tienCoc(UUID.randomUUID(), "THU", "COC", 200000));
+        assertEquals(
+                0,
+                new QuyetToanService()
+                        .xem(a, id)
+                        .thucThuRong()
+                        .compareTo(BigDecimal.valueOf(200000)));
+        assertThrows(IllegalStateException.class, () -> doiCccd(a, null));
+    }
+
+    @Test
+    void huyVaTuChoiDonChoDuyetDaCocGiuLichSuVaHoanDu() {
+        for (boolean tuChoi : List.of(false, true)) {
+            long id = gui(false);
+            dieuKhoan(id);
+            ghiTien(id, tienCoc(UUID.randomUUID(), "THU", "COC", 200000));
+            dat.ketThucChoDuyet(
+                    tuChoi ? nv : a,
+                    id,
+                    don(id).phienBan(),
+                    tuChoi,
+                    "Đổi kế hoạch hoặc xe không còn trống");
+            String state = tuChoi ? "TU_CHOI" : "DA_HUY";
+            var service = new QuyetToanService();
+            assertEquals(state, don(id).trangThai());
+            assertEquals(0, service.xem(a, id).phaiTra().signum());
+            assertEquals(1, service.xem(a, id).giaoDich().size());
+            assertThrows(
+                    IllegalStateException.class,
+                    () -> ghiTien(id, tienCoc(UUID.randomUUID(), "HOAN", "HOAN_DU", 200000)));
+            service.chot(nv, id, don(id).phienBan());
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> ghiTien(id, tienCoc(UUID.randomUUID(), "HOAN", "HOAN_DU", 200001)));
+            var baoCao = new ThongKeService().xem(nv, tu.toLocalDate(), den.toLocalDate(), state);
+            assertTrue(
+                    baoCao.congNo().stream()
+                            .anyMatch(
+                                    d ->
+                                            d.don() == id
+                                                    && d.conThu()
+                                                                    .compareTo(
+                                                                            BigDecimal.valueOf(
+                                                                                    -200000))
+                                                            == 0));
+            ghiTien(id, tienCoc(UUID.randomUUID(), "HOAN", "HOAN_DU", 50000));
+            assertThrows(IllegalStateException.class, () -> doiCccd(a, cccd()));
+            ghiTien(id, tienCoc(UUID.randomUUID(), "HOAN", "HOAN_DU", 150000));
+            assertEquals(state, don(id).trangThai());
+            assertEquals(0, service.xem(a, id).conPhaiThu().signum());
+            doiCccd(a, cccd());
+            assertTrue(
+                    new ThongKeService()
+                            .xem(nv, tu.toLocalDate(), den.toLocalDate(), state).congNo().stream()
+                                    .noneMatch(d -> d.don() == id));
+        }
+    }
+
+    @Test
+    void haiDonDaCocTranhXeChiXacNhanMotVaHoanDonBiTuChoi() {
+        long mot = gui(false), hai = gui(false);
+        for (long id : List.of(mot, hai)) {
+            dieuKhoan(id);
+            ghiTien(id, tienCoc(UUID.randomUUID(), "THU", "COC", 500000));
+        }
+        dat.xacNhan(nv, mot, don(mot).phienBan(), Map.of());
+        assertThrows(
+                IllegalStateException.class,
+                () -> dat.xacNhan(nv, hai, don(hai).phienBan(), Map.of()));
+        assertEquals("CHO_DUYET", don(hai).trangThai());
+        dat.ketThucChoDuyet(nv, hai, don(hai).phienBan(), true, "Xe đã được xác nhận cho đơn khác");
+        new QuyetToanService().chot(nv, hai, don(hai).phienBan());
+        ghiTien(hai, tienCoc(UUID.randomUUID(), "HOAN", "HOAN_DU", 500000));
+        assertEquals("TU_CHOI", don(hai).trangThai());
+        assertEquals("DA_XAC_NHAN", don(mot).trangThai());
+        assertEquals(
+                0,
+                new QuyetToanService()
+                        .xem(a, mot)
+                        .thucThuRong()
+                        .compareTo(BigDecimal.valueOf(500000)));
     }
 
     private void doiCccd(PhienDangNhap actor, String so) {
@@ -645,7 +830,7 @@ class JdbcNghiepVuTest {
         assertThrows(
                 IllegalStateException.class,
                 () -> dat.xacNhan(nv, id, don(id).phienBan(), Map.of()));
-        dat.dongYDieuKhoan(a, id, don(id).phienBan(), null);
+        dat.dongYDieuKhoan(a, id, don(id).phienBan(), null, "CUA_HANG");
         d = don(id);
         dat.xacNhan(
                 nv,

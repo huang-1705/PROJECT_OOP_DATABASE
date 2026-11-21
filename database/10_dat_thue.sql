@@ -30,6 +30,7 @@ CREATE TABLE dbo.BOOKING (
     TermsAcceptedAt DATETIME2 NULL,
     TermsAcceptedByAccountID BIGINT NULL REFERENCES dbo.ACCOUNT(AccountID),
     TermsAcceptanceNote NVARCHAR(500) NULL,
+    DepositPaymentMethod VARCHAR(20) NULL,
     Note NVARCHAR(1000) NULL,
     RejectCancelReason NVARCHAR(500) NULL,
     Version ROWVERSION,
@@ -37,6 +38,7 @@ CREATE TABLE dbo.BOOKING (
     CONSTRAINT CK_BOOKING_Mode CHECK (RentalMode IN ('SELF_DRIVE','WITH_DRIVER')),
     CONSTRAINT CK_BOOKING_Status CHECK (BookingStatus IN ('CHO_DUYET','DA_XAC_NHAN','TU_CHOI','DA_HUY','DANG_THUE','DA_TRA_XE','HOAN_TAT')),
     CONSTRAINT CK_BOOKING_Deposit CHECK (RequiredDeposit >= 0),
+    CONSTRAINT CK_BOOKING_DepositPaymentMethod CHECK (DepositPaymentMethod IS NULL OR DepositPaymentMethod IN ('CUA_HANG','BANK_TRANSFER')),
     CONSTRAINT CK_BOOKING_Confirm CHECK ((ConfirmedAt IS NULL AND ConfirmedByEmployeeID IS NULL
         AND BookingStatus IN ('CHO_DUYET','TU_CHOI','DA_HUY')) OR
         (ConfirmedAt IS NOT NULL AND ConfirmedByEmployeeID IS NOT NULL))

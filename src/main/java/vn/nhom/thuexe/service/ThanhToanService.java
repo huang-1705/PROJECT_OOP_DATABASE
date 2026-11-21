@@ -88,10 +88,24 @@ public final class ThanhToanService {
                         return old.ma();
                     }
                     QuyetToanService.dungPhienBan(k.don(), version);
-                    if (!Set.of("DA_XAC_NHAN", "DANG_THUE", "DA_TRA_XE", "DA_HUY", "HOAN_TAT")
+                    if (!Set.of(
+                                    "CHO_DUYET",
+                                    "DA_XAC_NHAN",
+                                    "DANG_THUE",
+                                    "DA_TRA_XE",
+                                    "DA_HUY",
+                                    "TU_CHOI",
+                                    "HOAN_TAT")
                             .contains(k.don().trangThai())) {
+                        throw new IllegalStateException("Trạng thái đơn chưa cho phép ghi tiền");
+                    }
+                    if (k.don().trangThai().equals("CHO_DUYET")
+                            && (k.don().dongYDieuKhoan() == null
+                                    || !n.chieu().equals("THU")
+                                    || !n.mucDich().equals("COC"))) {
                         throw new IllegalStateException(
-                                "Đơn chưa xác nhận hoặc đã từ chối, chưa ghi tiền");
+                                "Đơn chờ duyệt chỉ thu cọc sau khi khách đồng ý điều khoản; hủy"
+                                        + " hoặc từ chối rồi chốt để hoàn");
                     }
                     if (n.dieuChinhCho() != null
                             && k.giaoDich().stream().noneMatch(t -> t.ma() == n.dieuChinhCho())) {
@@ -101,16 +115,12 @@ public final class ThanhToanService {
                     if (n.chieu().equals("THU")) {
                         BigDecimal max = k.conPhaiThu().max(BigDecimal.ZERO);
                         if (n.mucDich().equals("COC")) {
+                            DatThueService.kiemTraHoSoNhanCoc(c, k.don().maKhach());
                             if (k.bienBan().stream().anyMatch(r -> r.loai().equals("GIAO"))) {
                                 throw new IllegalStateException(
                                         "Đã giao xe, không thu lại nguyên cọc");
                             }
-                            max =
-                                    max.min(
-                                            k.don()
-                                                    .cocCanDu()
-                                                    .subtract(k.thucThuRong())
-                                                    .max(BigDecimal.ZERO));
+                            max = max.min(k.cocConThieu());
                         }
                         if (n.soTien().compareTo(max) > 0) {
                             throw new IllegalArgumentException(

@@ -41,7 +41,9 @@ public final class HoSoService {
                                         c,
                                         """
 SELECT BookingID FROM dbo.BOOKING WHERE CustomerID=?
-    AND ConfirmedAt IS NOT NULL AND BookingStatus<>'HOAN_TAT'
+    AND BookingStatus<>'HOAN_TAT'
+    AND (ConfirmedAt IS NOT NULL OR EXISTS
+        (SELECT 1 FROM dbo.PAYMENT p WHERE p.BookingID=BOOKING.BookingID AND p.Direction='THU'))
 """,
                                         r -> r.getLong(1),
                                         k.ma());

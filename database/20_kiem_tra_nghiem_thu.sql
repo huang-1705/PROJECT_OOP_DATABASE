@@ -49,6 +49,20 @@ SELECT 'PICKUP_NOT_VERIFIED',b.BookingID FROM dbo.BOOKING b
 WHERE b.ConfirmedAt IS NOT NULL AND b.PickupMethod='GIAO_TAN_NOI'
     AND (b.PickupVerifiedAt IS NULL OR b.PickupVerifiedByEmployeeID IS NULL);
 
+SELECT 'PAYMENT_WITHOUT_ACCEPTED_TERMS' AS Loi,p.PaymentID AS Ma
+FROM dbo.PAYMENT p JOIN dbo.BOOKING b ON b.BookingID=p.BookingID
+WHERE p.Direction='THU' AND p.Purpose='COC'
+    AND (b.TermsAcceptedAt IS NULL OR p.PaymentTime<b.TermsAcceptedAt)
+UNION ALL
+SELECT 'PENDING_PAYMENT_NOT_DEPOSIT',p.PaymentID
+FROM dbo.PAYMENT p JOIN dbo.BOOKING b ON b.BookingID=p.BookingID
+WHERE b.BookingStatus='CHO_DUYET' AND (p.Direction<>'THU' OR p.Purpose<>'COC')
+UNION ALL
+SELECT 'CLOSED_REQUEST_ACTIVE_DETAIL',d.DetailID
+FROM dbo.BOOKING_DETAIL d JOIN dbo.BOOKING b ON b.BookingID=d.BookingID
+WHERE b.BookingStatus IN ('TU_CHOI','DA_HUY') AND b.ConfirmedAt IS NULL
+    AND d.DetailStatus<>'HUY_CHUA_GIAO';
+
 SELECT 'TIER_WRONG_VEHICLE' AS Loi,d.DetailID AS Ma
 FROM dbo.BOOKING_DETAIL d JOIN dbo.PRICE_TIER t ON t.TierID=d.TierID
 JOIN dbo.PRICE_SCHEDULE s ON s.ScheduleID=t.ScheduleID WHERE s.VehicleID<>d.VehicleID

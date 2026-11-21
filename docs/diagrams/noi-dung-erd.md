@@ -23,7 +23,7 @@ ERD có **17 thực thể**, **25 quan hệ hình thoi** và **2 chuyên biệt 
 | LOCATION | LocationID | LocationName, DetailedAddress, ContactPhone, LocationStatus |
 | PRICE_SCHEDULE | ScheduleID | EffectiveFrom, EffectiveTo, ScheduleStatus, MaxLongRentalDiscountPercent, EarlyReturnRefundPercent, DriverSurchargePercent |
 | PRICE_TIER | TierID | MinDays, MaxDays, DailyRate |
-| BOOKING | BookingID | CreatedAt, SubmittedAt, PlannedStart, PlannedEnd, RentalMode, BookingStatus, ConfirmedAt, RequiredDeposit, PickupMethod, PickupAddressSnapshot, PickupContactName, PickupContactPhone, PickupNote, PickupVerifiedAt, TermsSetAt, TermsAcceptedAt, TermsAcceptanceNote, Note, RejectCancelReason |
+| BOOKING | BookingID | CreatedAt, SubmittedAt, PlannedStart, PlannedEnd, RentalMode, BookingStatus, ConfirmedAt, RequiredDeposit, DepositPaymentMethod, PickupMethod, PickupAddressSnapshot, PickupContactName, PickupContactPhone, PickupNote, PickupVerifiedAt, TermsSetAt, TermsAcceptedAt, TermsAcceptanceNote, Note, RejectCancelReason |
 | BOOKING_DETAIL | DetailID | PlannedBilledDays, DailyRateSnapshot, VehicleAmountSnapshot, DriverSurchargePercentSnapshot, DriverAmountSnapshot, DriverQualificationVerifiedAt, DriverServicePlan, LateHourlyFeeSnapshot, EarlyReturnRefundPercentSnapshot, UnusedWholeDays, EarlyReturnReductionAmount, SelfDriveStartedAt, ModeChangeApprovedAt, ModeChangeReason, ModeChangeOdometer, ModeChangeVehicleCondition, DriverModeReductionAmount, DetailStatus, Note |
 | SELF_DRIVE_RECIPIENT | RecipientID | FullName, IdentityNumber, LicenseNumber, LicenseClass, LicenseExpiryDate, VerifiedAt |
 | HANDOVER_RECORD | RecordID | RecordType, ActualTime, AddressSnapshot, RepresentativeName, Odometer, VehicleCondition, Note |
@@ -67,7 +67,7 @@ Min–max đọc trên ảnh: (0,1) là có thể thiếu và tối đa một; (
 ## Quy tắc chính
 
 - ACCOUNT thuộc đúng một CUSTOMER hoặc OFFICE_EMPLOYEE theo điều kiện XOR; vai trò suy ra từ loại hồ sơ sở hữu, không lưu Role riêng; mỗi hồ sơ tối đa một tài khoản. DRIVER không mặc định có tài khoản. SQL Login khác tài khoản ứng dụng.
-- Khách bắt buộc họ tên, điện thoại. CCCD có thể thiếu khi lập nhưng phải đủ trước xác nhận; không trùng khi cung cấp. Điện thoại không mặc định duy nhất.
+- Khách bắt buộc họ tên, điện thoại. CCCD có thể thiếu khi lập nhưng phải đủ trước nhận cọc hoặc xác nhận; không trùng khi cung cấp. Điện thoại không mặc định duy nhất.
 - Một booking dùng chung thời gian, hình thức thuê và thông tin nhận xe; mỗi chi tiết là một xe, không lặp xe. Nhận tại cửa hàng dùng LOCATION; giao tận nơi nhập địa chỉ và cần nhân viên tra cứu/xác nhận. Khi trả, khách báo cửa hàng để hẹn nhân viên lấy xe, không bắt nhập nơi trả khi đặt. Người nhận tự lái vẫn cần kiểm tra giấy phép trước giao.
 - Lịch dùng khoảng [bắt đầu,kết thúc), đệm 0. Giỏ tạm chưa gửi không lưu BOOKING; đơn chờ duyệt chưa giữ lịch; xác nhận toàn bộ trong transaction, không xác nhận dở nếu có xe/tài xế bận. Xe chưa trả quá hạn không được giao lượt sau.
 - Biểu giá thuộc từng xe, các phiên bản công bố không chồng hiệu lực. Mức ngày bao phủ từ 1 đến vô hạn, không khuyết/chồng; đơn giá ngày dương, không tăng và tổng tiền không giảm qua mốc. Giới hạn ưu đãi dài ngày so với mức chứa 1 ngày được cấu hình tại biểu giá.
@@ -97,3 +97,8 @@ RentalMode là hình thức ban đầu, không ghi đè. Mỗi chi tiết ban đ
 Bản ERD_V2 và ảnh PNG đã có các thuộc tính chuyển hình thức ở BOOKING_DETAIL theo bảng thực thể và quan hệ số 24. Vẫn 17 thực thể, không thêm bảng chặng trong bản đầu. Không dùng biên bản GIAO/NHAN lần thứ ba để ghi việc chuyển. Chi tiết công thức giảm phụ thu và chống trùng giảm trả sớm xem NV12A/NV14.
 
 Cọc là khoản trả trước: mức ban đầu không vượt tiền thuê khi thỏa thuận. Sau hủy chi tiết, mức cần đủ trước giao là min(cọc ban đầu, tiền thuê các xe không hủy); đây là giá trị suy ra, không thêm thực thể/thuộc tính vào hình. Các cột kỹ thuật truy vết và chống lặp trong SQL 16 được đối chiếu tại cuối [mô tả thiết kế](mo-ta-thiet-ke-du-lieu.md).
+
+
+## Lựa chọn và đối soát cọc
+
+DepositPaymentMethod thuộc BOOKING, khác PAYMENT.PaymentMethod của từng lần tiền thực tế. Chọn chuyển khoản/hiện QR không chứng minh đã trả tiền. Phải có CCCD trước chấp thuận điều khoản có cọc, hiển thị QR còn thiếu cọc hoặc ghi thu. CHO_DUYET đã chấp thuận được thu cọc nhưng chưa giữ lịch; có tiền rồi khóa điều khoản và CCCD. Nếu hủy hoặc từ chối trước giao thì chốt nghĩa vụ 0, hoàn tiền thực còn giữ và giữ trạng thái DA_HUY/TU_CHOI. Migration 07 bổ sung lựa chọn; migration 08 cho phép chốt đơn TU_CHOI để hoàn cọc. Không thêm thực thể hoặc quan hệ, vẫn 17 thực thể và 25 quan hệ; DepositPaymentMethod đã được thêm vào Mermaid nhúng, đối tượng draw.io, SVG và ảnh PNG của ERD_V2.

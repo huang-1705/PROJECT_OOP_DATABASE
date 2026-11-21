@@ -321,6 +321,11 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
                 c -> {
                     DangNhapService.nhanVien(c, p);
                     var don = lay(c, p, id, version);
+                    if (!new GiaoNhanRepository().thanhToan(c, id).isEmpty()) {
+                        throw new IllegalStateException(
+                                "Đơn đã nhận cọc, không sửa điều khoản. Cần hủy và đối soát hoàn"
+                                        + " trước khi lập lại.");
+                    }
                     if (coc.compareTo(don.tong()) > 0) {
                         throw new IllegalArgumentException(
                                 "Cọc trả trước không được vượt tổng tiền thuê");
@@ -334,7 +339,7 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
                     sua(
                             c,
                             "UPDATE dbo.BOOKING SET"
-                                + " RequiredDeposit=?,TermsSetAt=SYSDATETIME(),TermsAcceptedAt=NULL,TermsAcceptedByAccountID=NULL,TermsAcceptanceNote=NULL"
+                                + " RequiredDeposit=?,TermsSetAt=SYSDATETIME(),TermsAcceptedAt=NULL,TermsAcceptedByAccountID=NULL,TermsAcceptanceNote=NULL,DepositPaymentMethod=NULL"
                                 + " WHERE BookingID=?",
                             coc,
                             id);
@@ -343,28 +348,53 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
     }
 
     public void dongYDieuKhoan(PhienDangNhap p, long id, byte[] version, String ghiNhanTaiQuay) {
+        dongYDieuKhoan(p, id, version, ghiNhanTaiQuay, null);
+    }
+
+    public void dongYDieuKhoan(
+            PhienDangNhap p, long id, byte[] version, String ghiNhanTaiQuay, String phuongThucCoc) {
+        if (phuongThucCoc != null && !Set.of("CUA_HANG", "BANK_TRANSFER").contains(phuongThucCoc)) {
+            throw new IllegalArgumentException("Chọn cách thanh toán tiền cọc hợp lệ");
+        }
         ghi(
                 c -> {
                     var b = lay(c, p, id, version);
+                    if (!new GiaoNhanRepository().thanhToan(c, id).isEmpty()) {
+                        throw new IllegalStateException(
+                                "Đơn đã nhận cọc, không thay đổi chấp thuận hoặc phương thức cọc.");
+                    }
                     if (b.lapDieuKhoan() == null) {
                         throw new IllegalStateException(
                                 "Nhân viên chưa lập điều khoản cọc/phí muộn");
+                    }
+                    if (b.coc().signum() > 0) {
+                        kiemTraHoSoNhanCoc(c, b.maKhach());
                     }
                     String note =
                             p.vaiTro() == PhienDangNhap.VaiTro.NHAN_VIEN
                                     ? KiemTra.chuoi(
                                             ghiNhanTaiQuay, "Căn cứ khách đồng ý tại quầy", 500)
                                     : null;
+                    if (p.vaiTro() == PhienDangNhap.VaiTro.KHACH_HANG && phuongThucCoc == null) {
+                        throw new IllegalArgumentException("Chọn cách thanh toán tiền cọc");
+                    }
                     sua(
                             c,
                             "UPDATE dbo.BOOKING SET"
-                                + " TermsAcceptedAt=SYSDATETIME(),TermsAcceptedByAccountID=?,TermsAcceptanceNote=?"
+                                + " TermsAcceptedAt=SYSDATETIME(),TermsAcceptedByAccountID=?,TermsAcceptanceNote=?,DepositPaymentMethod=?"
                                 + " WHERE BookingID=?",
                             p.maTaiKhoan(),
                             note,
+                            phuongThucCoc,
                             id);
                     return null;
                 });
+    }
+
+    static void kiemTraHoSoNhanCoc(Connection c, long khach) throws SQLException {
+        if (new HoSoRepository().khachHang(c, khach).cccd() == null) {
+            throw new IllegalStateException("Bổ sung CCCD trong hồ sơ khách trước khi nhận cọc.");
+        }
     }
 
     public void xacNhan(PhienDangNhap p, long id, byte[] version, Map<Long, PhanCong> phanCong) {

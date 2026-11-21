@@ -104,7 +104,7 @@ WHERE d.DetailStatus='DANG_THUE' AND b.PlannedEnd<SYSDATETIME()
                         if (trangThai != null && !b.trangThai().equals(trangThai)) {
                             continue;
                         }
-                        if (Set.of("CHO_DUYET", "TU_CHOI").contains(b.trangThai())) {
+                        if (b.trangThai().equals("CHO_DUYET")) {
                             continue;
                         }
                         var k = QuyetToanService.tongHop(c, p, b.ma());

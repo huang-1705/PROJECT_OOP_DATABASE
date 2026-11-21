@@ -63,6 +63,12 @@ Mỗi test JDBC thực hiện nhiều bước bằng service thật và đọc l
 | Duy | Giao tận nơi chưa duyệt địa chỉ; thay điều khoản sau khi khách đồng ý | Chưa xác nhận; thay điều khoản phải yêu cầu đồng ý lại | JdbcNghiepVuTest |
 | Duy | Cọc lớn hơn tiền thuê | Không lưu điều khoản sai, không làm mất chấp thuận trước đó | JdbcNghiepVuTest |
 | Duy | Khách xem tài xế đơn mình và thử xem đơn người khác | Xem được tên/điện thoại/kế hoạch đúng đơn; từ chối truy cập chéo | JdbcNghiepVuTest, GiaoDienTest |
+| Duy/Dũng | Chọn tại cửa hàng/chuyển khoản; đổi điều khoản trước thu tiền | Lưu lựa chọn, không tự tạo PAYMENT; điều khoản mới xóa lựa chọn/chấp thuận cũ | JdbcNghiepVuTest, GiaoDienTest |
+| Duy/Dũng | Thu cọc khi chờ duyệt; hai đơn cùng cọc cho một xe | Chỉ thu sau chấp thuận, chưa giữ lịch; chỉ một đơn được xác nhận lịch trùng | JdbcNghiepVuTest |
+| Huy/Duy | Thiếu CCCD trước chấp thuận/QR/thu cọc; bổ sung rồi thử lại | Từ chối khi thiếu; chưa nhận tiền vẫn bổ sung được để tiếp tục, nhận tiền rồi khóa | JdbcNghiepVuTest |
+| Huy/Duy | Đã thu cọc rồi sửa điều khoản/phương thức/CCCD | Chặn sửa, giữ hồ sơ và giao dịch; muốn đổi yêu cầu thì hủy/hoàn/lập lại | JdbcNghiepVuTest |
+| Dũng | Hủy hoặc từ chối đơn đã thu cọc; hoàn thiếu/thừa | Nghĩa vụ 0; chỉ hoàn sau chốt, không vượt tiền giữ, giữ trạng thái hủy/từ chối và công nợ hoàn | JdbcNghiepVuTest |
+| Giao diện | QR trước/sau thu một phần và đủ cọc | Hiện mã đơn và cọc còn thiếu; đủ cọc thì không yêu cầu chuyển thêm | GiaoDienTest |
 | Dũng | Thiếu cọc; đủ cọc; gửi lặp biên bản/giao dịch | Thiếu thì chặn giao; đủ thì giao; lặp không ghi hai lần | GiaoNhanJdbcTest |
 | Dũng | Giao sớm, giao trước xác nhận hoặc ghi giờ tương lai | Từ chối; giao trễ cần thỏa thuận và ghi chú | GiaoNhanJdbcTest |
 | Dũng | Nhận một trong nhiều xe; km/giờ lùi; xe cần bảo trì | Chỉ đổi đúng xe; chặn dữ liệu lùi; xe hỏng không tự sẵn sàng | GiaoNhanJdbcTest |
@@ -96,7 +102,7 @@ Các thao tác trình diễn ghi dữ liệu thật vào database đang cấu h�
 | Điểm lệch hoặc rủi ro | Phương án đã được chấp thuận |
 |---|---|
 | Thiết kế có NHAP nhưng ứng dụng chỉ lưu sau gửi | Giỏ là dữ liệu tạm trên giao diện; bỏ NHAP khỏi trạng thái BOOKING; mỗi đơn được lưu có ít nhất một chi tiết |
-| CCCD được sửa khi đang xử lý đơn | Chặn đổi/xóa CCCD khi còn đơn xác nhận chưa xử lý xong xe hoặc tiền; vẫn cho sửa liên hệ |
+| CCCD được sửa khi đang xử lý đơn | Chặn đổi/xóa CCCD khi còn đơn xác nhận hoặc đã nhận cọc chưa xử lý xong xe hoặc tiền; vẫn cho sửa liên hệ |
 | Cọc cao hơn tiền thuê làm không thể giao xe | Cọc trả trước không vượt tiền thuê; mức cần đủ giảm theo các xe không hủy, giữ thỏa thuận ban đầu |
 | Thay thông số xe sau khi đã xác nhận lịch | Khóa hồ sơ xe khi còn giữ lịch hoặc thực tế chưa trả; loại trừ dòng đã hủy |
 | Phân công yêu cầu Windows và Mac | Bản nộp được nghiệm thu trên Windows/Java 21 |
@@ -105,12 +111,16 @@ Các thao tác trình diễn ghi dữ liệu thật vào database đang cấu h�
 
 Giỏ chưa gửi nằm trên giao diện, đóng ứng dụng sẽ mất giỏ. Sửa yêu cầu đã gửi dùng hủy/tạo lại; hủy đơn đã xác nhận do nhân viên xử lý theo liên hệ khách. Chưa có admin, GPS, cổng thanh toán, lương, tiền thế chấp riêng, sửa biên bản chính thức hoặc đổi tài xế nhiều ca. Ảnh xe bổ sung sau theo lựa chọn của Hoàng. JDBC trực tiếp phù hợp môi trường đồ án nội bộ; chưa nghiệm thu phát hành cho người dùng công cộng trên Internet. Phạm vi bản nộp được chốt trên Windows; chưa xác nhận chạy trên Mac.
 
-## Kết quả ngày 21/11/2026
+## Kết quả ngày 21/11/2026 sau tích hợp thanh toán
 
-Lượt nghiệm thu cuối trên Windows/Java 21/SQL Server: 47 test, không lỗi, không thất bại, không bỏ qua. Gồm giao diện 1, giao nhận JDBC 15, hồ sơ/đặt thuê JDBC 18, mật khẩu 1, quy tắc 5, tính tiền 7. Một test giao diện bao gồm nhiều thao tác xuyên suốt của cả hai vai trò, đóng cửa sổ khi đang tải và khôi phục sau lỗi kết nối. Maven package thành công sau lượt test này.
+Đã tích hợp origin/main tại 08ae1b5 (PR #15 của Duy) vào nhánh hoang cùng các sửa lỗi và quy tắc cọc chờ duyệt. Lượt 47 test trước đó chỉ kiểm tra nhánh cũ, chưa gồm PR này; kết quả dưới đây thay thế kết luận cũ cho phần tích hợp.
 
-Log đầy đủ: target/nghiem-thu-chot.log. Báo cáo JUnit: target/surefire-reports. Ảnh các màn hình mới: target/nghiem-thu-loc-don.png và target/nghiem-thu-tai-xe-phu-trach.png; đã kiểm tra trực quan. Các file trong target là kết quả cục bộ, không đưa lên Git.
+Windows/Java 21/SQL Server: 52 test, không lỗi, không thất bại, không bỏ qua. Gồm giao diện 1, giao nhận JDBC 15, hồ sơ/đặt thuê JDBC 23, mật khẩu 1, quy tắc 5, tính tiền 7. Test giao diện gồm chọn hai phương thức, QR và số cọc còn thiếu sau đối soát, cùng các thao tác xuyên suốt trước đây. Maven package thành công sau lượt test (bước đóng gói không chạy lại test).
 
-SQL 20 đã chạy chỉ đọc trên QUAN_LY_THUE_XE; các nhóm phát hiện sai ràng buộc, loại con, điều khoản, phân công, biên bản, lịch chồng và quyết toán đều rỗng. Kết quả này chỉ phản ánh dữ liệu hiện có. Database, login và config kiểm thử đã được xác nhận không còn sau lượt chạy. Dữ liệu vận hành không được nạp thêm đơn/thanh toán trong đợt nghiệm thu này.
+Log: target/nghiem-thu-tich-hop-thanh-toan.log; JUnit: target/surefire-reports; ảnh QR: target/thanh-toan-coc-qr.png. Ảnh đã kiểm tra trực quan. Các kết quả target chỉ lưu cục bộ.
 
-Kết luận trong phạm vi bản nộp Windows: các chức năng của bốn phần đã được đối chiếu với thiết kế/nghiệp vụ và kiểm tra theo các ca trên. Hai điểm lệch NHAP và thay CCCD đã được chốt với Hoàng và đồng bộ vào mô tả, code, bản vẽ. Quan hệ BAO_GOM phía BOOKING là (1,N) trong cả Mermaid nhúng, đối tượng draw.io và nhãn SVG; ảnh PNG đã xuất lại ở 5611 × 6803 và kiểm tra trực quan. Không còn điểm nghiệp vụ đang chờ quyết định trong đợt nghiệm thu này; các giới hạn ngoài phạm vi đã ghi ở mục trên.
+Migration 07 và 08 đã kiểm tra chạy lặp trên database riêng, sau đó áp dụng trên server chung. SQL 20 chạy chỉ đọc trên QUAN_LY_THUE_XE, các nhóm lỗi đều rỗng. Database/login/config kiểm thử đã dọn và kiểm tra không còn. Không tạo đơn hoặc ghi thu/hoàn thử vào database chung. Chưa kiểm tra lại trực tiếp ứng dụng trên máy bạn qua Tailscale; kết quả server không thay thế xác nhận ở máy đó.
+
+ERD_V2 giữ BOOKING (1,N) ở BAO_GOM và thêm DepositPaymentMethod trong nguồn Mermaid, đối tượng draw.io, SVG/PNG. PNG giữ độ phân giải 5611 × 6803; vùng thay đổi đã kiểm tra trực quan. Không tăng số thực thể/quan hệ.
+
+Đã chốt với Hoàng: CCCD bắt buộc trước nhận cọc. Service kiểm tra trước chấp thuận điều khoản có cọc, đọc hướng dẫn chuyển khoản khi còn thiếu cọc và ghi thu; nếu chưa nhận tiền thì vẫn bổ sung/sửa được CCCD, đã nhận tiền thì khóa tới khi xử lý xong. Tránh trường hợp nhận cọc rồi bị khóa bổ sung CCCD để xác nhận.

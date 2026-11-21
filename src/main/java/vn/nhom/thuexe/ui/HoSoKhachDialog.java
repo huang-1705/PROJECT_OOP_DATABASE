@@ -31,9 +31,9 @@ public final class HoSoKhachDialog {
         f.hienTruong("Trạng thái", !caNhan);
         var msg =
                 Ui.nhan(
-                        "Họ tên và điện thoại bắt buộc. Bổ sung CCCD trước xác nhận thuê. CCCD"
-                            + " không được đổi khi còn đơn đã xác nhận chưa xử lý xong xe hoặc"
-                            + " thu/hoàn.");
+                        "Họ tên và điện thoại bắt buộc. Bổ sung CCCD trước nhận cọc hoặc xác nhận"
+                            + " thuê. CCCD không được đổi khi còn đơn đã xác nhận hoặc đã nhận cọc"
+                            + " chưa xử lý xong xe hoặc thu/hoàn.");
         var body = new VBox(12, f, msg);
         var d = Ui.hopThoai(owner, caNhan ? "Hồ sơ của tôi" : "Hồ sơ khách hàng", Ui.cuon(body));
         d.getDialogPane().setPrefHeight(660);
