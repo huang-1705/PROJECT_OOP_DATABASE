@@ -108,7 +108,7 @@ public final class ThanhToanService {
                             max =
                                     max.min(
                                             k.don()
-                                                    .coc()
+                                                    .cocCanDu()
                                                     .subtract(k.thucThuRong())
                                                     .max(BigDecimal.ZERO));
                         }

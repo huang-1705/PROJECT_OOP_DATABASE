@@ -265,8 +265,10 @@ public final class XuLyDonView extends BorderPane {
                                     + Ui.tien(k.thucThuRong())
                                     + " · "
                                     + debt
-                                    + "\nCọc yêu cầu toàn đơn: "
+                                    + "\nCọc thỏa thuận ban đầu: "
                                     + Ui.tien(k.don().coc())
+                                    + " · Cọc cần đủ theo các xe còn thuê: "
+                                    + Ui.tien(k.don().cocCanDu())
                                     + " (nằm trong tiền đã thu, không cộng thêm)");
                     capNhatNut();
                 });

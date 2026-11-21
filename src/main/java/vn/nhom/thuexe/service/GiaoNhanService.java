@@ -229,7 +229,7 @@ VALUES(?,?,'MUON',?,?,?)
                         .filter(t -> !t.thoiDiem().isAfter(actual))
                         .map(t -> t.chieu().equals("THU") ? t.soTien() : t.soTien().negate())
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
-        if (cocLucGiao.compareTo(b.coc()) < 0) {
+        if (cocLucGiao.compareTo(b.cocCanDu()) < 0) {
             throw new IllegalStateException("Chưa thu đủ cọc toàn đơn");
         }
         var khach = new HoSoRepository().khachHang(c, b.maKhach());

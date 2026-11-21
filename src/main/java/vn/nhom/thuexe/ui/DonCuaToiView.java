@@ -23,6 +23,7 @@ public final class DonCuaToiView extends BorderPane {
     private final Button lichSu = Ui.nut("Biên bản / thanh toán", this::xemLichSu);
     private final Button dongY = Ui.nut("Đồng ý điều khoản", this::dongY);
     private final Button huy = Ui.nut("Hủy yêu cầu chờ duyệt", this::huy);
+    private final Button taiXe = Ui.nut("Tài xế phụ trách", this::xemTaiXe);
     private List<DonThue> duLieu = List.of();
     private Long donCanMo;
 
@@ -109,7 +110,12 @@ public final class DonCuaToiView extends BorderPane {
         huongDan.getStyleClass().add("muted");
         chiTiet.setWrapText(true);
         var noiDung =
-                new VBox(14, tieuDe, huongDan, new FlowPane(10, 10, lichSu, dongY, huy), chiTiet);
+                new VBox(
+                        14,
+                        tieuDe,
+                        huongDan,
+                        new FlowPane(10, 10, lichSu, taiXe, dongY, huy),
+                        chiTiet);
         noiDung.setPadding(new Insets(20));
         var split = new SplitPane(danhSach, Ui.cuon(noiDung));
         split.setDividerPositions(.36);
@@ -162,6 +168,7 @@ public final class DonCuaToiView extends BorderPane {
     }
 
     private void hien(DonThue don) {
+        taiXe.setDisable(don == null || don.chiTiet().stream().noneMatch(d -> d.maTaiXe() != null));
         lichSu.setDisable(don == null);
         dongY.setDisable(
                 don == null
@@ -230,8 +237,10 @@ public final class DonCuaToiView extends BorderPane {
         }
         text.append("\nTiền thuê theo đơn: ")
                 .append(Ui.tien(don.tong()))
-                .append("\nCọc yêu cầu: ")
+                .append("\nCọc thỏa thuận ban đầu: ")
                 .append(Ui.tien(don.coc()))
+                .append(" · Cọc cần đủ theo các xe còn thuê: ")
+                .append(Ui.tien(don.cocCanDu()))
                 .append(" (trả trước, không cộng thêm vào tiền thuê)")
                 .append("\nGiảm tiền và phụ phí thực tế xem trong Biên bản / thanh toán.");
         if (don.ghiChu() != null) {
@@ -266,6 +275,47 @@ public final class DonCuaToiView extends BorderPane {
             case "TU_CHOI" -> "Cửa hàng đã từ chối yêu cầu. Em có thể chọn xe hoặc thời gian khác.";
             default -> "Liên hệ cửa hàng nếu cần hỗ trợ với đơn này.";
         };
+    }
+
+    private void xemTaiXe() {
+        var don = danhSach.getSelectionModel().getSelectedItem();
+        if (don == null) {
+            return;
+        }
+        Ui.chay(
+                this,
+                thongBao,
+                () -> service.taiXePhuTrach(phien, don.ma()),
+                rows -> {
+                    var noiDung = new VBox(14);
+                    noiDung.setPadding(new Insets(16));
+                    if (rows.isEmpty()) {
+                        noiDung.getChildren().add(Ui.nhan("Chưa phân công tài xế cho đơn này."));
+                    }
+                    for (var t : rows) {
+                        String trangThai =
+                                t.chuyenTuLai() == null
+                                        ? Ui.tenMa(t.trangThaiXe())
+                                        : "Đã chuyển tự lái từ " + Ui.ngayGio(t.chuyenTuLai());
+                        noiDung.getChildren()
+                                .add(
+                                        Ui.nhan(
+                                                t.bienSo()
+                                                        + " · "
+                                                        + t.hoTen()
+                                                        + "\nĐiện thoại: "
+                                                        + t.dienThoai()
+                                                        + "\nKế hoạch phục vụ: "
+                                                        + Objects.toString(
+                                                                t.keHoach(), "Chưa ghi nhận")
+                                                        + "\n"
+                                                        + trangThai));
+                    }
+                    var cuon = Ui.cuon(noiDung);
+                    cuon.setPrefViewportHeight(300);
+                    Ui.hopThoai(getScene().getWindow(), "Tài xế phụ trách · đơn #" + don.ma(), cuon)
+                            .show();
+                });
     }
 
     private DonThue chon() {
@@ -311,7 +361,7 @@ public final class DonCuaToiView extends BorderPane {
                                 .append(xe.tyLeTraSom().stripTrailingZeros().toPlainString())
                                 .append(
                                         "% giá trị phần nguyên ngày chưa dùng, gồm phụ thu tài xế"
-                                            + " khi có.");
+                                                + " khi có.");
                     }
                     var doc =
                             Ui.nhan(

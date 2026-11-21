@@ -192,6 +192,7 @@ class GiaoDienTest {
                     });
             doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
             kiemTraThuGiaoNhan(stage, donTaiQuay);
+            kiemTraLocDonNhanVien(stage, donTaiQuay);
             fx(
                     () -> {
                         button(stage.getScene().getRoot(), "Lập đơn hộ khách").fire();
@@ -277,6 +278,7 @@ class GiaoDienTest {
             kiemTraDanhMuc(stage, bienSo);
             kiemTraKhachXemBienBan(stage, donTaiQuay);
             kiemTraViewKhach(stage);
+            kiemTraLienHeTaiXe(stage);
             fx(
                     () -> {
                         assertTrue(
@@ -536,6 +538,77 @@ class GiaoDienTest {
                 });
     }
 
+    private void kiemTraLocDonNhanVien(Stage stage, long booking) throws Exception {
+        fx(
+                () -> {
+                    tabs(stage).getSelectionModel().select(1);
+                    button(tabs(stage).getTabs().get(1).getContent(), "Nạp lại").fire();
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    var root = tabs(stage).getTabs().get(1).getContent();
+                    nhap((Parent) root, "Tìm đơn thuê", "KHONG_CO_DON_NAY");
+                    var list = (ListView<?>) root.lookup("#don-nhan-vien");
+                    assertTrue(list.getItems().isEmpty());
+                    nhap((Parent) root, "Tìm đơn thuê", Long.toString(booking));
+                    assertTrue(
+                            list.getItems().stream().anyMatch(o -> ((DonThue) o).ma() == booking));
+                    anh(stage.getScene(), "nghiem-thu-loc-don.png");
+                    nhap((Parent) root, "Tìm đơn thuê", "");
+                    return 0;
+                });
+    }
+
+    private void kiemTraLienHeTaiXe(Stage stage) throws Exception {
+        var khach =
+                new DangNhapService()
+                        .dangNhap("verify_ui_customer", "Only-for-verification-2026".toCharArray());
+        long booking = new GiaoNhanJdbcTest().tao(true, 1, 0, 1, khach.maHoSo());
+        fx(
+                () -> {
+                    tabs(stage).getSelectionModel().select(1);
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    var view =
+                            (vn.nhom.thuexe.ui.DonCuaToiView)
+                                    tabs(stage).getTabs().get(1).getContent();
+                    view.moDon(booking);
+                    view.nap();
+                    return 0;
+                });
+        doi(() -> !tabs(stage).getTabs().get(1).getContent().isDisabled());
+        fx(
+                () -> {
+                    var root = tabs(stage).getTabs().get(1).getContent();
+                    assertFalse(button(root, "Tài xế phụ trách").isDisabled());
+                    button(root, "Tài xế phụ trách").fire();
+                    return 0;
+                });
+        doi(() -> dangMo("Tài xế phụ trách · đơn #" + booking));
+        fx(
+                () -> {
+                    var dialog = cuaSo("Tài xế phụ trách · đơn #" + booking);
+                    assertTrue(
+                            dialog.getScene().getRoot().lookupAll(".label").stream()
+                                    .anyMatch(
+                                            n ->
+                                                    n instanceof Label l
+                                                            && l.getText()
+                                                                    .contains(
+                                                                            "Tài xế thử giao nhận")
+                                                            && l.getText().contains("0900")));
+                    anh(dialog.getScene(), "nghiem-thu-tai-xe-phu-trach.png");
+                    button(dialog.getScene().getRoot(), "Đóng").fire();
+                    return 0;
+                });
+        khach.dangXuat();
+    }
+
     private long taoDonGiaoDien() {
         var nv =
                 new DangNhapService()
@@ -684,7 +757,7 @@ class GiaoDienTest {
                 () -> {
                     var root = tabs(stage).getTabs().get(1).getContent();
                     @SuppressWarnings("unchecked")
-                    var list = (ListView<DonThue>) root.lookup(".list-view");
+                    var list = (ListView<DonThue>) root.lookup("#don-nhan-vien");
                     list.getSelectionModel()
                             .select(
                                     list.getItems().stream()

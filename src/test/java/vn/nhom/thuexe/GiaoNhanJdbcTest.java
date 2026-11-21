@@ -273,6 +273,82 @@ class GiaoNhanJdbcTest {
     }
 
     @Test
+    void huyBotXeGiamCocCanDuVaVanGiaoDuocXeConLai() {
+        tao(false, 2, 5000000, 1);
+        var ds = don().chiTiet();
+        giao.huyChiTiet(nv, booking, don().phienBan(), ds.getFirst().ma(), "Khách chỉ lấy một xe");
+        assertEquals(0, don().coc().compareTo(BigDecimal.valueOf(5000000)));
+        assertEquals(0, don().cocCanDu().compareTo(BigDecimal.valueOf(3200000)));
+        ghiTien(payment("THU", "COC", BigDecimal.valueOf(3200000)));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> ghiTien(payment("THU", "COC", BigDecimal.ONE)));
+        luu(bb(ds.getLast().ma(), "GIAO", null, 100, false));
+        assertEquals("DANG_THUE", don().trangThai());
+        assertEquals(1, xem().bienBan().size());
+    }
+
+    @Test
+    void huyBotXeKhongTuHoanCocDaThuTruocKhiXuLyHetXe() {
+        tao(false, 2, 5000000, 1);
+        ghiTien(payment("THU", "COC", BigDecimal.valueOf(5000000)));
+        var ds = don().chiTiet();
+        giao.huyChiTiet(nv, booking, don().phienBan(), ds.getFirst().ma(), "Khách hủy một xe");
+        assertEquals(1, xem().giaoDich().size());
+        assertThrows(
+                IllegalStateException.class,
+                () -> ghiTien(payment("HOAN", "HOAN_DU", BigDecimal.valueOf(1800000))));
+        luu(bb(ds.getLast().ma(), "GIAO", null, 100, false));
+        assertEquals(0, xem().thucThuRong().compareTo(BigDecimal.valueOf(5000000)));
+    }
+
+    @Test
+    void xeQuaHanChuaTraVanKhoaSuaHoSoDuDaHetLichDuKien() {
+        tao(false, 1, 0, 100);
+        var d = don().chiTiet().getFirst();
+        luu(bb(d.ma(), "GIAO", start, 100, false));
+        var x =
+                new XeService()
+                        .tatCa().stream()
+                                .filter(v -> v.xe().getMaXe() == d.maXe())
+                                .findFirst()
+                                .orElseThrow();
+        assertThrows(
+                IllegalStateException.class,
+                () -> new XeService().luu(nv, x.xe(), x.phienBan(), false));
+        luu(bb(d.ma(), "NHAN", null, 200, false));
+        new XeService().luu(nv, x.xe(), x.phienBan(), false);
+    }
+
+    @Test
+    void baoCaoBaXeHaiGiaoDichKhongNhanTienLenSauPhepNoi() {
+        nv =
+                new DangNhapService()
+                        .dangNhap("verify_staff", "Only-for-verification-2026".toCharArray());
+        var tu = now().toLocalDate().minusDays(1);
+        var den = tu.plusDays(2);
+        var service = new ThongKeService();
+        var truoc = service.xem(nv, tu, den);
+        var thuTruoc =
+                truoc.dongTien().stream()
+                        .map(ThongKeService.DongTien::thu)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+        tao(false, 3, 5000000, 1);
+        ghiTien(payment("THU", "COC", BigDecimal.valueOf(5000000)));
+        ghiTien(payment("THU", "THANH_TOAN", BigDecimal.valueOf(4600000)));
+        var sau = service.xem(nv, tu, den);
+        var thuSau =
+                sau.dongTien().stream()
+                        .map(ThongKeService.DongTien::thu)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+        assertEquals(0, thuSau.subtract(thuTruoc).compareTo(BigDecimal.valueOf(9600000)));
+        assertEquals(truoc.soDonCoGiaoDich() + 1, sau.soDonCoGiaoDich());
+        assertEquals(truoc.soDonBatDau() + 1, sau.soDonBatDau());
+        assertEquals(truoc.soXeBatDau() + 3, sau.soXeBatDau());
+        assertTrue(sau.congNo().stream().noneMatch(d -> d.don() == booking));
+    }
+
+    @Test
     void cocPhaiDuTruocGiaoVaLapThaoTacKhongGhiHaiLan() {
         tao(false, 1, 500000, 1);
         long d = don().chiTiet().getFirst().ma();

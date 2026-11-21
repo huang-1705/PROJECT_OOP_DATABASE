@@ -130,7 +130,7 @@ public final class DatThueService {
 
     public List<XeHienThi> timXe(LocalDateTime tu, LocalDateTime den, boolean driver) {
         int days = ThoiGianThue.soNgayTinhTien(tu, den);
-        return doc(
+        return docNhatQuan(
                 c -> {
                     var now = bayGio(c);
                     if (tu.isBefore(now)) {
@@ -277,7 +277,7 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
     }
 
     public List<DonThue> donThue(PhienDangNhap p) {
-        return doc(
+        return docNhatQuan(
                 c -> {
                     DangNhapService.kiemTra(c, p);
                     return kho.doc(
@@ -315,7 +315,11 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
         ghi(
                 c -> {
                     DangNhapService.nhanVien(c, p);
-                    lay(c, p, id, version);
+                    var don = lay(c, p, id, version);
+                    if (coc.compareTo(don.tong()) > 0) {
+                        throw new IllegalArgumentException(
+                                "Cọc trả trước không được vượt tổng tiền thuê");
+                    }
                     sua(
                             c,
                             "UPDATE dbo.BOOKING_DETAIL SET LateHourlyFeeSnapshot=? WHERE"
@@ -480,6 +484,38 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
     }
 
     public record LichTaiXe(long ma, LocalDateTime batDau, LocalDateTime ketThuc) {}
+
+    public record TaiXePhuTrach(
+            String bienSo,
+            String hoTen,
+            String dienThoai,
+            String keHoach,
+            LocalDateTime chuyenTuLai,
+            String trangThaiXe) {}
+
+    public List<TaiXePhuTrach> taiXePhuTrach(PhienDangNhap p, long booking) {
+        return docNhatQuan(
+                c -> {
+                    QuyetToanService.layDon(c, p, booking);
+                    return danhSach(
+                            c,
+                            """
+SELECT v.LicensePlate,e.FullName,e.Phone,d.DriverServicePlan,d.SelfDriveStartedAt,d.DetailStatus
+FROM dbo.BOOKING_DETAIL d JOIN dbo.VEHICLE v ON v.VehicleID=d.VehicleID
+JOIN dbo.EMPLOYEE e ON e.EmployeeID=d.DriverID
+WHERE d.BookingID=? ORDER BY d.DetailID
+""",
+                            r ->
+                                    new TaiXePhuTrach(
+                                            r.getString(1),
+                                            r.getString(2),
+                                            r.getString(3),
+                                            r.getString(4),
+                                            r.getObject(5, LocalDateTime.class),
+                                            r.getString(6)),
+                            booking);
+                });
+    }
 
     public List<LichTaiXe> lichTaiXe(PhienDangNhap p, long driver) {
         return doc(

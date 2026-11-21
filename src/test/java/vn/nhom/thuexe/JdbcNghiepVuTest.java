@@ -149,12 +149,238 @@ class JdbcNghiepVuTest {
                 a, a.maHoSo(), List.of(gia(driver)), tu, den, driver, nhanTaiCuaHang(), null);
     }
 
+    private long themXeCoGia() {
+        long id =
+                new XeService()
+                        .luu(
+                                nv,
+                                new OTo(
+                                        1,
+                                        "M-" + suffix,
+                                        "Honda",
+                                        "City",
+                                        2023,
+                                        "Đen",
+                                        LoaiNangLuong.XANG,
+                                        TrangThaiXe.SAN_SANG,
+                                        5),
+                                null,
+                                true);
+        var x =
+                new XeService()
+                        .tatCa().stream()
+                                .filter(v -> v.xe().getMaXe() == id)
+                                .findFirst()
+                                .orElseThrow()
+                                .xe();
+        var gia =
+                new BieuGia(
+                        1,
+                        x,
+                        LocalDateTime.now().minusSeconds(2),
+                        null,
+                        BigDecimal.valueOf(20),
+                        BigDecimal.valueOf(80),
+                        BigDecimal.valueOf(20));
+        gia.themMucGia(new BieuGia.MucGia(1, 1, null, BigDecimal.valueOf(600000)));
+        long bg = new BieuGiaService().luuNhap(nv, gia, null, true);
+        var saved = new BieuGiaService().tatCa(nv, id).getFirst();
+        new BieuGiaService().congBo(nv, id, bg, saved.phienBan(), null);
+        return id;
+    }
+
+    private long themTaiXe(String ma) {
+        return new HoSoService()
+                .luuTaiXe(
+                        nv,
+                        new TaiXe(
+                                0,
+                                "Tài xế " + ma,
+                                null,
+                                "0900000001",
+                                null,
+                                null,
+                                LocalDate.now(),
+                                TaiXe.TrangThai.DANG_LAM,
+                                ma + suffix,
+                                "B",
+                                LocalDate.now().plusYears(2),
+                                null,
+                                null));
+    }
+
+    @Test
+    void motXeBanRollbackPhanCongCaDonNhieuXe() {
+        long xeHai = themXeCoGia();
+        var gia =
+                dat.timXe(tu, den, true).stream()
+                        .filter(
+                                x ->
+                                        x.duLieu().xe().getMaXe() == vehicle
+                                                || x.duLieu().xe().getMaXe() == xeHai)
+                        .map(DatThueService.XeHienThi::gia)
+                        .toList();
+        long nhieuXe = dat.gui(a, a.maHoSo(), gia, tu, den, true, nhanTaiCuaHang(), null);
+        var giaHai =
+                dat.timXe(tu, den, false).stream()
+                        .filter(x -> x.duLieu().xe().getMaXe() == xeHai)
+                        .findFirst()
+                        .orElseThrow()
+                        .gia();
+        long donBan =
+                dat.gui(a, a.maHoSo(), List.of(giaHai), tu, den, false, nhanTaiCuaHang(), null);
+        dieuKhoan(donBan);
+        dat.xacNhan(nv, donBan, don(donBan).phienBan(), Map.of());
+        dieuKhoan(nhieuXe);
+        var ds = don(nhieuXe).chiTiet();
+        var phanCong =
+                Map.of(
+                        ds.getFirst().ma(),
+                                new DatThueService.PhanCong(
+                                        themTaiXe("TX1"), true, "Ca phục vụ đã thống nhất"),
+                        ds.getLast().ma(),
+                                new DatThueService.PhanCong(
+                                        themTaiXe("TX2"), true, "Ca phục vụ đã thống nhất"));
+        var version = don(nhieuXe).phienBan();
+        assertThrows(
+                IllegalStateException.class, () -> dat.xacNhan(nv, nhieuXe, version, phanCong));
+        assertEquals("CHO_DUYET", don(nhieuXe).trangThai());
+        assertArrayEquals(version, don(nhieuXe).phienBan());
+        assertTrue(don(nhieuXe).chiTiet().stream().allMatch(d -> d.maTaiXe() == null));
+        assertTrue(
+                dat.timXe(tu, den, true).stream()
+                        .filter(x -> x.duLieu().xe().getMaXe() == vehicle)
+                        .findFirst()
+                        .orElseThrow()
+                        .khaDung());
+    }
+
+    @Test
+    void haiXeKhacNhauNhungCungTaiXeChiXacNhanDuocMotDon() throws Exception {
+        long xeHai = themXeCoGia();
+        long taiXe = themTaiXe("CHUNG");
+        long mot = gui(true);
+        var giaHai =
+                dat.timXe(tu, den, true).stream()
+                        .filter(x -> x.duLieu().xe().getMaXe() == xeHai)
+                        .findFirst()
+                        .orElseThrow()
+                        .gia();
+        long hai = dat.gui(a, a.maHoSo(), List.of(giaHai), tu, den, true, nhanTaiCuaHang(), null);
+        dieuKhoan(mot);
+        dieuKhoan(hai);
+        var gate = new CountDownLatch(1);
+        var pool = Executors.newFixedThreadPool(2);
+        try {
+            var jobs = new ArrayList<Future<Boolean>>();
+            for (long id : List.of(mot, hai)) {
+                var b = don(id);
+                jobs.add(
+                        pool.submit(
+                                () -> {
+                                    gate.await();
+                                    try {
+                                        dat.xacNhan(
+                                                nv,
+                                                id,
+                                                b.phienBan(),
+                                                Map.of(
+                                                        b.chiTiet().getFirst().ma(),
+                                                        new DatThueService.PhanCong(
+                                                                taiXe,
+                                                                true,
+                                                                "Lịch phục vụ đã thống nhất")));
+                                        return true;
+                                    } catch (IllegalStateException ex) {
+                                        return false;
+                                    }
+                                }));
+            }
+            gate.countDown();
+            int thanhCong = 0;
+            for (var job : jobs) {
+                if (job.get(30, TimeUnit.SECONDS)) {
+                    thanhCong++;
+                }
+            }
+            assertEquals(1, thanhCong);
+            assertEquals(1, dat.lichTaiXe(nv, taiXe).size());
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
     private void dieuKhoan(long id) {
         var d = don(id);
         dat.deXuatDieuKhoan(
                 nv, id, d.phienBan(), BigDecimal.valueOf(500000), BigDecimal.valueOf(50000));
         d = don(id);
         dat.dongYDieuKhoan(a, id, d.phienBan(), null);
+    }
+
+    @Test
+    void cocVuotTienThueBiChanVaKhongLamMatDongYCu() {
+        long id = gui(false);
+        dieuKhoan(id);
+        var cu = don(id);
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        dat.deXuatDieuKhoan(
+                                nv,
+                                id,
+                                cu.phienBan(),
+                                cu.tong().add(BigDecimal.ONE),
+                                BigDecimal.ONE));
+        var sau = don(id);
+        assertArrayEquals(cu.phienBan(), sau.phienBan());
+        assertEquals(cu.dongYDieuKhoan(), sau.dongYDieuKhoan());
+        assertEquals(cu.coc(), sau.coc());
+        dat.deXuatDieuKhoan(nv, id, sau.phienBan(), sau.tong(), BigDecimal.ZERO);
+        assertEquals(0, don(id).coc().compareTo(sau.tong()));
+        assertNull(don(id).dongYDieuKhoan());
+    }
+
+    @Test
+    void xeDaGiuLichKhongDoiThongSoVaDongHuyKhongKhoaXe() {
+        long id = gui(false);
+        dieuKhoan(id);
+        dat.xacNhan(nv, id, don(id).phienBan(), Map.of());
+        var x =
+                new XeService()
+                        .tatCa().stream()
+                                .filter(v -> v.xe().getMaXe() == vehicle)
+                                .findFirst()
+                                .orElseThrow();
+        var suaXe =
+                new OTo(
+                        vehicle,
+                        x.xe().getBienSo(),
+                        "Toyota",
+                        "Vios",
+                        2022,
+                        "Trắng",
+                        LoaiNangLuong.XANG,
+                        TrangThaiXe.SAN_SANG,
+                        7);
+        assertThrows(
+                IllegalStateException.class,
+                () -> new XeService().luu(nv, suaXe, x.phienBan(), false));
+        new GiaoNhanService()
+                .huyChiTiet(
+                        nv,
+                        id,
+                        don(id).phienBan(),
+                        don(id).chiTiet().getFirst().ma(),
+                        "Khách hủy trước giao");
+        new XeService().luu(nv, suaXe, x.phienBan(), false);
+        var sau =
+                new XeService()
+                        .tatCa().stream()
+                                .filter(v -> v.xe().getMaXe() == vehicle)
+                                .findFirst()
+                                .orElseThrow();
+        assertEquals(7, ((OTo) sau.xe()).getSoCho());
     }
 
     @Test
@@ -344,6 +570,12 @@ class JdbcNghiepVuTest {
                                 "Phục vụ theo giờ đã thỏa thuận, nghỉ đủ giữa các chặng")));
         assertEquals("DA_XAC_NHAN", don(id).trangThai());
         assertEquals(1, dat.lichTaiXe(nv, driver).size());
+        var lienHe = dat.taiXePhuTrach(a, id);
+        assertEquals(1, lienHe.size());
+        assertEquals("Tài xế thử", lienHe.getFirst().hoTen());
+        assertEquals("0900", lienHe.getFirst().dienThoai());
+        assertThrows(SecurityException.class, () -> dat.taiXePhuTrach(b, id));
+        assertThrows(SecurityException.class, () -> dat.taiXePhuTrach(null, id));
         var t =
                 new HoSoService()
                         .taiXe(nv).stream().filter(x -> x.ma() == driver).findFirst().orElseThrow();

@@ -58,6 +58,10 @@ public record DonThue(
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    public BigDecimal cocCanDu() {
+        return coc.min(tong());
+    }
+
     @Override
     public String toString() {
         return "#" + ma + " · " + tenKhach + " · " + trangThai + " · " + batDau;
