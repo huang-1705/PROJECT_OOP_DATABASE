@@ -14,6 +14,31 @@ Cần SQL Server localhost đang chạy và Windows Authentication có quyền t
 
 Kết quả JUnit nằm trong target/surefire-reports. Kiểm tra số lỗi, số thất bại và số bỏ qua; chỉ build thành công nhưng các test JDBC/UI bị bỏ qua thì chưa đủ nghiệm thu. Ảnh chụp giao diện nằm trong target, không đưa dữ liệu kiểm thử vào database đang sử dụng.
 
+## Đối chiếu đủ 20 mục chức năng của bốn phần
+
+| Mã | Chức năng trong bản triển khai | Màn hình/service chính |
+|---|---|---|
+| H01 | Danh mục, chi tiết, lọc loại/chỗ/thời gian, giá và khả dụng | DanhMucView, DatThueService |
+| H02 | Thêm/sửa/tìm xe, tình trạng vận hành, phiên bản chống ghi đè | QuanLyXeView, XeService |
+| H03 | Soạn/công bố/thay phiên bản, mức giá ngày và chính sách | QuanLyXeView, BieuGiaService, BieuGia |
+| H04 | Khởi chạy, điều hướng khách/nhân viên và lỗi kết nối | MainApp, Ui, KetNoiDatabase |
+| Y01 | Đăng ký/đăng nhập/đăng xuất và hồ sơ cá nhân | MainApp, HoSoCaNhanView, DangNhapService |
+| Y02 | Tìm/thêm/sửa khách và lập hồ sơ tại quầy không cần account | HoSoView, ChonKhachForm, HoSoService |
+| Y03 | Tìm/thêm/sửa tài xế, giấy phép, tình trạng và xem lịch | HoSoView, HoSoService, DatThueService |
+| Y04 | Phiên, kiểm tra tài khoản đang hoạt động, quyền và chủ sở hữu | PhienDangNhap, DangNhapService |
+| D01 | Chọn/bỏ nhiều xe, chung khoảng thuê/hình thức và tổng giá | DanhMucView |
+| D02 | Gửi yêu cầu, xem đơn/chi tiết riêng của khách | DonCuaToiView, DatThueService |
+| D03 | Lập hộ, kiểm tra địa chỉ/hồ sơ/điều khoản và phân công | DonThueView, NhanXeForm, NguoiLaiService |
+| D04 | Hủy chờ duyệt; nhân viên xử lý hủy xe chưa giao; thay yêu cầu bằng hủy/tạo lại | DonCuaToiView, DonThueView, GiaoNhanService |
+| D05 | Lịch xe/tài xế/người tự lái, giáp ranh và thực tế quá hạn | DonThueRepository, NguoiLaiService, GiaoNhanService |
+| D06 | Chọn mức theo số ngày, phụ thu, ảnh chụp giá và chính sách | DatThueService, ThoiGianThue, BieuGia |
+| U01 | Kiểm tra cọc/người lái rồi giao từng xe | XuLyDonView, GiaoNhanService |
+| U02 | Nhận từng xe, giờ/km/tình trạng, muộn và bảo trì | XuLyDonView, GiaoNhanService |
+| U03 | Tạm tính và chốt giảm trả sớm/chuyển tự lái, phụ phí, số dư | QuyetToanService, TinhTienThue |
+| U04 | Ghi tiền thật, tiền mặt/chuyển khoản, điều chỉnh có gốc, chống lặp | ThanhToanService |
+| U05 | Khách xem biên bản, khoản tiền và quyết toán đúng đơn mình | XuLyDonView ở quyền chỉ đọc |
+| U06 | Lọc ngày/trạng thái, thu/hoàn/thu ròng, công nợ, xe quá hạn | BaoCaoView, ThongKeService |
+
 ## Tình huống và kết quả phải đạt
 
 Mỗi test JDBC thực hiện nhiều bước bằng service thật và đọc lại SQL, không chỉ kiểm tra form mở được. Các ca dưới đây dùng dữ liệu được tạo riêng cho từng lần chạy.
@@ -26,6 +51,7 @@ Mỗi test JDBC thực hiện nhiều bước bằng service thật và đọc l
 | Hoàng | Hai phiên công bố biểu giá trùng hiệu lực | Một phiên thành công; đơn đã gửi giữ ảnh chụp giá cũ | JdbcNghiepVuTest |
 | Hoàng | Sửa xe đang giữ lịch hoặc quá hạn chưa trả | Bị chặn; dòng đã hủy không tiếp tục khóa xe | JdbcNghiepVuTest, GiaoNhanJdbcTest |
 | Huy | Khách A sửa hồ sơ B, tự đổi trạng thái hoặc gọi chức năng nhân viên | Bị từ chối tại service | JdbcNghiepVuTest |
+| Huy | Đổi/xóa CCCD sau xác nhận, sau trả xe nhưng chưa chốt hoặc chưa hoàn đủ | Bị chặn cả khách và nhân viên; vẫn sửa liên hệ; mở khóa khi xử lý xong | JdbcNghiepVuTest, GiaoNhanJdbcTest |
 | Huy | Sai mật khẩu, salt khác nhau, tài khoản bị khóa hoặc đã đăng xuất | Không xác thực; phiên cũ không thao tác tiếp | MatKhauTest, JdbcNghiepVuTest |
 | Huy | Khách đăng ký, nhân viên lập hồ sơ không có account, tìm khách cũ | Không nâng quyền; tái sử dụng đúng hồ sơ; không tạo account cho khách tại quầy | JdbcNghiepVuTest, GiaoDienTest |
 | Huy | Tài xế nghỉ việc/hết hạn hoặc đang có lịch | Không phân công không hợp lệ; không sửa hồ sơ phá lịch đã chốt | JdbcNghiepVuTest |
@@ -49,6 +75,8 @@ Mỗi test JDBC thực hiện nhiều bước bằng service thật và đọc l
 | Dũng | Còn xe chưa xử lý; còn nợ hoặc cần hoàn | Không hoàn tất sớm; hoàn chỉ sau chốt và không vượt tiền còn giữ | GiaoNhanJdbcTest |
 | Dũng | Tiền mặt khách đưa lớn hơn số thu; điều chỉnh chênh lệch | Tổng chỉ tính số thu; giữ giao dịch gốc và tham chiếu đúng đơn | GiaoNhanJdbcTest |
 | Dũng | Một đơn ba xe và hai giao dịch thu | Đếm 1 đơn/3 xe; tổng thu không nhân theo số xe | GiaoNhanJdbcTest |
+| Chung | Tổng nhiều xe vượt giới hạn lưu tiền | Từ chối trước khi lưu BOOKING/BOOKING_DETAIL, không để đơn dở | JdbcNghiepVuTest |
+| Giao diện | Cửa sổ đóng trước khi tải xong; thiếu cấu hình rồi khôi phục | Không cập nhật cửa sổ cũ; báo lỗi và nạp lại được | GiaoDienTest |
 | Chung | Lỗi sau khi chèn biên bản hoặc hai yêu cầu gửi lặp đồng thời | Rollback đầy đủ; một thao tác chỉ một bản ghi | GiaoNhanJdbcTest |
 | Chung | Khách tự ghi tiền, xem báo cáo toàn cửa hàng; SQL login thử DDL/sửa sổ tiền | Bị từ chối theo quyền | JdbcNghiepVuTest, GiaoNhanJdbcTest |
 | Giao diện | Nhân viên tạo/sửa xe/giá, tìm đơn, lập hộ; khách đặt/xem/hủy/chấp thuận/sửa hồ sơ | Màn hình gọi service/SQL, thông báo đúng và không hiện thao tác sai quyền | GiaoDienTest |
@@ -63,14 +91,26 @@ Mỗi test JDBC thực hiện nhiều bước bằng service thật và đọc l
 
 Các thao tác trình diễn ghi dữ liệu thật vào database đang cấu hình. Chỉ ghi đã thu/hoàn khi thực sự đối soát tiền; khi diễn tập phải dùng database kiểm thử, không ghi giả vào sổ đang sử dụng. Không đổi thời gian/trạng thái bằng SQL để tạo bằng chứng hoàn tất trên database chung.
 
+## Các điểm đã đối chiếu và chốt lại
+
+| Điểm lệch hoặc rủi ro | Phương án đã được chấp thuận |
+|---|---|
+| Thiết kế có NHAP nhưng ứng dụng chỉ lưu sau gửi | Giỏ là dữ liệu tạm trên giao diện; bỏ NHAP khỏi trạng thái BOOKING; mỗi đơn được lưu có ít nhất một chi tiết |
+| CCCD được sửa khi đang xử lý đơn | Chặn đổi/xóa CCCD khi còn đơn xác nhận chưa xử lý xong xe hoặc tiền; vẫn cho sửa liên hệ |
+| Cọc cao hơn tiền thuê làm không thể giao xe | Cọc trả trước không vượt tiền thuê; mức cần đủ giảm theo các xe không hủy, giữ thỏa thuận ban đầu |
+| Thay thông số xe sau khi đã xác nhận lịch | Khóa hồ sơ xe khi còn giữ lịch hoặc thực tế chưa trả; loại trừ dòng đã hủy |
+| Phân công yêu cầu Windows và Mac | Bản nộp được nghiệm thu trên Windows/Java 21 |
+
 ## Giới hạn đã chốt
 
-Giỏ chưa gửi nằm trên giao diện, đóng ứng dụng sẽ mất giỏ. Sửa yêu cầu đã gửi dùng hủy/tạo lại; hủy đơn đã xác nhận do nhân viên xử lý theo liên hệ khách. Chưa có admin, GPS, cổng thanh toán, lương, tiền thế chấp riêng, sửa biên bản chính thức hoặc đổi tài xế nhiều ca. Ảnh xe bổ sung sau theo lựa chọn của Hoàng. JDBC trực tiếp phù hợp môi trường đồ án nội bộ; chưa nghiệm thu phát hành cho người dùng công cộng hoặc trên Mac.
+Giỏ chưa gửi nằm trên giao diện, đóng ứng dụng sẽ mất giỏ. Sửa yêu cầu đã gửi dùng hủy/tạo lại; hủy đơn đã xác nhận do nhân viên xử lý theo liên hệ khách. Chưa có admin, GPS, cổng thanh toán, lương, tiền thế chấp riêng, sửa biên bản chính thức hoặc đổi tài xế nhiều ca. Ảnh xe bổ sung sau theo lựa chọn của Hoàng. JDBC trực tiếp phù hợp môi trường đồ án nội bộ; chưa nghiệm thu phát hành cho người dùng công cộng trên Internet. Phạm vi bản nộp được chốt trên Windows; chưa xác nhận chạy trên Mac.
 
 ## Kết quả ngày 21/11/2026
 
-Lượt chạy đầy đủ trên Windows/Java 21/SQL Server: 43 test, không lỗi, không thất bại, không bỏ qua. Sau đó bổ sung một ca công thức tại mức giảm 100% và ranh giới đúng/sau 24 giờ; chạy riêng TinhTienThueTest đạt cả 7 test. Tổng hiện có 44 test: giao diện 1, giao nhận JDBC 14, hồ sơ/đặt thuê JDBC 16, mật khẩu 1, quy tắc 5, tính tiền 7. Một test giao diện bao gồm nhiều thao tác xuyên suốt của cả hai vai trò.
+Lượt nghiệm thu cuối trên Windows/Java 21/SQL Server: 47 test, không lỗi, không thất bại, không bỏ qua. Gồm giao diện 1, giao nhận JDBC 15, hồ sơ/đặt thuê JDBC 18, mật khẩu 1, quy tắc 5, tính tiền 7. Một test giao diện bao gồm nhiều thao tác xuyên suốt của cả hai vai trò, đóng cửa sổ khi đang tải và khôi phục sau lỗi kết nối. Maven package thành công sau lượt test này.
 
-Log đầy đủ: target/nghiem-thu-lan-2.log. Báo cáo JUnit: target/surefire-reports. Ảnh các màn hình mới: target/nghiem-thu-loc-don.png và target/nghiem-thu-tai-xe-phu-trach.png; đã kiểm tra trực quan. Các file trong target là kết quả cục bộ, không đưa lên Git.
+Log đầy đủ: target/nghiem-thu-chot.log. Báo cáo JUnit: target/surefire-reports. Ảnh các màn hình mới: target/nghiem-thu-loc-don.png và target/nghiem-thu-tai-xe-phu-trach.png; đã kiểm tra trực quan. Các file trong target là kết quả cục bộ, không đưa lên Git.
 
 SQL 20 đã chạy chỉ đọc trên QUAN_LY_THUE_XE; các nhóm phát hiện sai ràng buộc, loại con, điều khoản, phân công, biên bản, lịch chồng và quyết toán đều rỗng. Kết quả này chỉ phản ánh dữ liệu hiện có. Database, login và config kiểm thử đã được xác nhận không còn sau lượt chạy. Dữ liệu vận hành không được nạp thêm đơn/thanh toán trong đợt nghiệm thu này.
+
+Kết luận trong phạm vi bản nộp Windows: các chức năng của bốn phần đã được đối chiếu với thiết kế/nghiệp vụ và kiểm tra theo các ca trên. Hai điểm lệch NHAP và thay CCCD đã được chốt với Hoàng và đồng bộ vào mô tả, code, bản vẽ. Quan hệ BAO_GOM phía BOOKING là (1,N) trong cả Mermaid nhúng, đối tượng draw.io và nhãn SVG; ảnh PNG đã xuất lại ở 5611 × 6803 và kiểm tra trực quan. Không còn điểm nghiệp vụ đang chờ quyết định trong đợt nghiệm thu này; các giới hạn ngoài phạm vi đã ghi ở mục trên.

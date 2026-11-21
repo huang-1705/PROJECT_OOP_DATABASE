@@ -3,7 +3,7 @@
 ## 1 Cơ sở phân công và cách sử dụng
 
 Cập nhật ngày 10 tháng 11 năm 2026 theo phạm vi hai view khách hàng/nhân viên, một hợp đồng nhiều xe, giá ngày 24 giờ theo mức và giảm tiền trả sớm theo nguyên ngày chưa dùng. Đọc diagrams/mo-ta-thiet-ke-du-lieu.md và quy-tac-nghiep-vu.md trước khi tạo lớp/bảng. Admin để sau. Đây là phân công đề xuất; chưa có deadline hay đánh giá năng lực từng người.
-Mỗi người làm trọn chức năng: FXML/CSS liên quan, Controller, Model, Service, Repository, SQL/migration phần mình và ca kiểm tra. Hai view không giao toàn bộ khách hàng cho một người và toàn bộ nhân viên cho người khác; mỗi chủ chức năng làm màn hình của cả hai vai trò khi cần. Chưa viết sẵn code nghiệp vụ qua tài liệu này.
+Mỗi người làm trọn chức năng: FXML/CSS liên quan, Controller, Model, Service, Repository, SQL/migration phần mình và ca kiểm tra. Hai view không giao toàn bộ khách hàng cho một người và toàn bộ nhân viên cho người khác; mỗi chủ chức năng làm màn hình của cả hai vai trò khi cần. Bảng dưới giữ phạm vi trách nhiệm; tên file dự kiến được đối chiếu với bản triển khai ở tài liệu kiểm thử nghiệp vụ.
 
 | Người | Trách nhiệm chính | Nhánh ví dụ |
 |---|---|---|
@@ -125,7 +125,7 @@ Chỉ nhân viên được ghi biên bản/phụ phí/giao dịch, khách xem đ
 
 ### File dự kiến và giới hạn sở hữu
 
-Model BienBanGiaoNhan, PhuPhi, ThanhToan, KetQuaQuyetToan; service GiaoNhanService, QuyetToanService, ThanhToanService, ThongKeService; các repository/controller/FXML tương ứng. Màn hình khách có thể là tab trong chi tiết đơn của Duy; phải thống nhất dữ liệu component, không tự viết lại toàn bộ chi tiết hợp đồng.
+Model BienBanGiaoNhan, PhuPhi, ThanhToan, KetQuaQuyetToan; service GiaoNhanService, QuyetToanService, ThanhToanService, ThongKeService; repository và các view dựng bằng Java tương ứng. Màn hình khách có thể là tab trong chi tiết đơn của Duy; phải thống nhất dữ liệu component, không tự viết lại toàn bộ chi tiết hợp đồng.
 Dũng sở hữu cách tính số cần thu/hoàn và giao dịch tiền. Duy cung cấp giá chốt và quyền chuyển trạng thái chung; Hoàng cung cấp trạng thái vận hành xe; Huy cung cấp danh tính nhân viên/khách. Không đổi các file chung tùy tiện để hoàn thành màn hình riêng.
 
 ### Bàn giao và nghiệm thu
@@ -157,7 +157,7 @@ Tên sau là ý nghĩa API cần thống nhất, chưa phải chữ ký Java b�
 M0: cả nhóm đọc mô tả dữ liệu và quy tắc hiện tại; đối chiếu ghi chú EER còn lệch, ánh xạ lược đồ quan hệ, thống nhất sơ đồ lớp và giao kèo. Xác định giá/mốc/cọc/phí dùng cho dữ liệu kiểm thử; không biến số minh họa thành giá bắt buộc.
 M1: Hoàng làm dữ liệu xe/bảng giá; Huy làm hồ sơ/ngữ cảnh; Duy làm model chi tiết/báo giá/lịch; Dũng làm model giao dịch/quyết toán với dữ liệu giả. Tất cả xác nhận JDBC trên máy mình; giả lập ngữ cảnh trong test không phải đăng nhập thật.
 M2: khách chọn hai xe → gửi yêu cầu → nhân viên xác nhận/phân công → giao từng xe → trả từng xe → quyết toán thu/hoàn. Không ghép bằng cách chép file cuối kỳ.
-M3: kiểm tra đồng thời, quyền khách A/B, biểu giá tại mốc, báo cáo chống nhân dòng; chạy thử trên Windows và Mac; hoàn thiện tài liệu và phần trình bày. Nhóm tự ghi ngày/hạn theo lịch nộp, chưa gán ngày bịa.
+M3: kiểm tra đồng thời, quyền khách A/B, biểu giá tại mốc, báo cáo chống nhân dòng; nghiệm thu bản nộp trên Windows theo phạm vi đã chốt; hoàn thiện tài liệu và phần trình bày. Nhóm tự ghi ngày/hạn theo lịch nộp, chưa gán ngày bịa.
 
 ## 8 Cách chia file nhánh và review
 
@@ -171,8 +171,12 @@ PR phải ghi người phụ trách, yêu cầu/NV liên quan, trước/sau, mà
 - **Duy:** tính PlannedBilledDays từ khoảng dự kiến, giữ lịch theo giờ chính xác; lưu đơn giá/tỷ lệ giảm đã chốt, bàn giao giờ nhận/trả dự kiến và dữ liệu chi tiết cho Dũng. Đối chiếu code đang theo giờ trước khi tích hợp.
 - **Dũng:** tính ngày nguyên chưa dùng, khoản giảm theo từng xe, lưu kết quả/căn cứ nhận xe; quyết toán trừ khoản giảm rồi mới xác định phải thu/hoàn. Không ghi PAYMENT hoàn chỉ vì giảm nghĩa vụ và giảm cả tiền xe và phụ thu tài xế tương ứng, không giảm phụ phí khác.
 
-Đợt này mới cập nhật tài liệu Markdown trên nhánh hiện tại; code, SQL và sơ đồ cần các thay đổi riêng. Không chờ cả bốn xong mới đối chiếu: thống nhất tên/đơn vị và dữ liệu chốt trước khi tiếp tục từng phần.
+Các thay đổi giá ngày, phụ thu phần trăm và chuyển tự lái đã có trong luồng JDBC; chi tiết nghiệm thu nằm trong kiem-thu-nghiep-vu.md. Không chờ cả bốn xong mới đối chiếu: thống nhất tên/đơn vị và dữ liệu chốt trước khi tiếp tục từng phần.
 
 Chính sách phụ thu có tài xế: Hoàng quản lý DriverSurchargePercent tại phiên bản biểu giá (bản đầu 20%); Huy bỏ đơn giá giờ tài xế khỏi thiết kế hồ sơ, quản lý lương ngoài phạm vi; Duy bỏ nhập giờ/đơn giá phục vụ, chốt tỷ lệ và số tiền phụ thu ở từng chi tiết khi gửi; Dũng tính giảm trả sớm trên cả tiền xe và phụ thu tương ứng theo nguyên ngày chưa dùng. Cả nhóm vẫn kiểm tra điều kiện và lịch tài xế.
 
 Chuyển sang tự lái một lần (NV12A): Huy kiểm tra hồ sơ người nhận tự lái; Duy quản lý đề nghị/duyệt theo từng chi tiết, người duyệt, mốc phục vụ và cập nhật lịch tài xế; Dũng ghi bàn giao chuyển với km/tình trạng, tính DriverModeReductionAmount và giảm trả sớm không trùng; Hoàng tích hợp màn hình và thuộc tính ERD. Không sửa hình thức ban đầu, không thêm nhiều chặng, không tự hủy đơn đã giao.
+
+## Đối chiếu bản hoàn thiện
+
+Cả bốn phần tích hợp vào MainApp, dùng chung SQL Server, phiên và service. Giao diện hiện dựng bằng Java/CSS, không yêu cầu FXML. Giỏ chưa gửi là bản soạn trên giao diện; thay yêu cầu đã gửi áp dụng hủy/tạo mới. Tiêu chí từng mã chức năng và bằng chứng kiểm tra xem [kiểm thử nghiệp vụ](kiem-thu-nghiep-vu.md). Bản nộp nghiệm thu trên Windows/Java 21; Mac là môi trường phát triển thêm nếu nhóm cần sau này.

@@ -138,8 +138,8 @@ View khách: đăng ký/đăng nhập trên MainApp, chọn xe và khoảng thu�
 | Error 18456 | Server đã từ chối login; kiểm tra mixed mode, login enabled, mật khẩu và Reason/State trong server log |
 | Cannot open database | Kiểm tra tên database, ONLINE, User Mapping và quyền |
 | Không thấy bảng | Database có thể rỗng, nhầm database hoặc filter/metadata/quyền; kiểm tra truy vấn ở mục 7 |
-| Missing database config | Copy mẫu; chạy từ root hoặc chỉ định db.config |
-| Missing or placeholder configuration | Chưa thay YOUR_SQL_LOGIN/PASSWORD, hoặc file trống |
+| Không tìm thấy file cấu hình | Copy config/database.app.example.properties thành config/database.app.properties; chạy từ root hoặc chỉ định app.db.config |
+| Thiếu db.url hoặc db.user/db.password | Điền các giá trị trong cấu hình; không để YOUR_SQL_LOGIN/PASSWORD |
 | No suitable driver | Chạy qua Maven để có dependency; không chạy file Java đơn lẻ thiếu classpath |
 | Lỗi certificate | Kiểm tra đúng host và cấu hình chứng chỉ; trustServerCertificate chỉ cho môi trường thử đã xác nhận |
 

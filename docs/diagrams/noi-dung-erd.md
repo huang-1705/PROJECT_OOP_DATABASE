@@ -2,7 +2,7 @@
 
 ![ERD](erd.png)
 
-Ảnh trên được xuất từ trang ERD_V2 trong file quan-ly-thue-xe-ERD.drawio.svg, đã đồng bộ cách nhận xe tại cửa hàng/giao tận nơi, duyệt địa chỉ và chấp thuận điều khoản. Trang Page-1 giữ bản cũ để đối chiếu. Địa điểm trả không bắt buộc biết từ lúc đặt; giờ trả dự kiến vẫn được lưu.
+Ảnh trên được xuất từ trang ERD_V2 trong file quan-ly-thue-xe-ERD.drawio.svg, đã đồng bộ cách nhận xe tại cửa hàng/giao tận nơi, duyệt địa chỉ và chấp thuận điều khoản. Trang Page-1 giữ bản cũ để đối chiếu. Địa điểm trả không bắt buộc biết từ lúc đặt; giờ trả dự kiến vẫn được lưu. Quan hệ BAO_GOM đã đổi phía BOOKING thành (1,N) vì chỉ lưu đơn sau khi gửi.
 
 Hệ thống cho thuê ô tô và xe máy, tự lái hoặc có tài xế. Khách hàng gửi yêu cầu; nhân viên kiểm tra, xác nhận, giao/trả xe và ghi nhận tiền. Hướng tới khách du lịch thuê qua đêm/nhiều ngày; một ngày thuê là 24 giờ. Một booking có thể thuê nhiều xe. Chưa có chức năng admin.
 
@@ -41,7 +41,7 @@ EMPLOYEE chia thành DRIVER hoặc OFFICE_EMPLOYEE. VEHICLE chia thành CAR ho�
 | 3 | CO_TK_NHAN_VIEN | OFFICE_EMPLOYEE – ACCOUNT |
 | 4 | TAO_HO | OFFICE_EMPLOYEE – BOOKING |
 | 5 | XAC_NHAN | OFFICE_EMPLOYEE – BOOKING |
-| 6 | BAO_GOM | BOOKING – BOOKING_DETAIL |
+| 6 | BAO_GOM | BOOKING (1,N) – BOOKING_DETAIL (1,1); chỉ lưu đơn sau gửi |
 | 7 | DUOC_THUE_TRONG | VEHICLE – BOOKING_DETAIL |
 | 8 | DUOC_PHAN_CONG | DRIVER – BOOKING_DETAIL |
 | 9 | NGUOI_LAI_TU_LAI | BOOKING_DETAIL – SELF_DRIVE_RECIPIENT |
@@ -69,7 +69,7 @@ Min–max đọc trên ảnh: (0,1) là có thể thiếu và tối đa một; (
 - ACCOUNT thuộc đúng một CUSTOMER hoặc OFFICE_EMPLOYEE theo điều kiện XOR; vai trò suy ra từ loại hồ sơ sở hữu, không lưu Role riêng; mỗi hồ sơ tối đa một tài khoản. DRIVER không mặc định có tài khoản. SQL Login khác tài khoản ứng dụng.
 - Khách bắt buộc họ tên, điện thoại. CCCD có thể thiếu khi lập nhưng phải đủ trước xác nhận; không trùng khi cung cấp. Điện thoại không mặc định duy nhất.
 - Một booking dùng chung thời gian, hình thức thuê và thông tin nhận xe; mỗi chi tiết là một xe, không lặp xe. Nhận tại cửa hàng dùng LOCATION; giao tận nơi nhập địa chỉ và cần nhân viên tra cứu/xác nhận. Khi trả, khách báo cửa hàng để hẹn nhân viên lấy xe, không bắt nhập nơi trả khi đặt. Người nhận tự lái vẫn cần kiểm tra giấy phép trước giao.
-- Lịch dùng khoảng [bắt đầu,kết thúc), đệm 0. Nháp/chờ duyệt chưa giữ lịch; xác nhận toàn bộ trong transaction, không xác nhận dở nếu có xe/tài xế bận. Xe chưa trả quá hạn không được giao lượt sau.
+- Lịch dùng khoảng [bắt đầu,kết thúc), đệm 0. Giỏ tạm chưa gửi không lưu BOOKING; đơn chờ duyệt chưa giữ lịch; xác nhận toàn bộ trong transaction, không xác nhận dở nếu có xe/tài xế bận. Xe chưa trả quá hạn không được giao lượt sau.
 - Biểu giá thuộc từng xe, các phiên bản công bố không chồng hiệu lực. Mức ngày bao phủ từ 1 đến vô hạn, không khuyết/chồng; đơn giá ngày dương, không tăng và tổng tiền không giảm qua mốc. Giới hạn ưu đãi dài ngày so với mức chứa 1 ngày được cấu hình tại biểu giá.
 - Số ngày tính tiền = ceil(thời lượng dự kiến / 24 giờ), tối thiểu 1; 25 giờ tính 2 ngày, nhưng lịch vẫn giữ đúng giờ đặt. Mức đạt được áp cho toàn bộ số ngày. Lưu ngày tính tiền, giá ngày và tỷ lệ giảm trả sớm tại chi tiết; đổi cấu hình không sửa đơn cũ.
 - Trả sớm chỉ xét các khối 24 giờ nguyên còn lại tới giờ kết thúc dự kiến thật, nhiều nhất D − 1 ngày. Giữ đơn giá dài ngày đã chốt, nhân số ngày được xét với đơn giá ngày và tỷ lệ đã chụp. Kết quả giảm ghi tại chi tiết khi quyết toán; không tự coi khoản giảm là PAYMENT hoàn. Ví dụ 72 giờ trả sau 30 giờ còn 1 ngày nguyên chưa dùng; 25 giờ trả sau 2 giờ không được giảm.
