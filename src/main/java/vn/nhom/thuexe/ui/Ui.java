@@ -101,6 +101,7 @@ public final class Ui {
     }
 
     public static <T> void chay(Node owner, Label message, Callable<T> job, Consumer<T> done) {
+        var scene = owner.getScene();
         owner.setDisable(true);
         message.setText("Đang xử lý…");
         message.getStyleClass().remove("error");
@@ -114,7 +115,7 @@ public final class Ui {
         task.setOnSucceeded(
                 e -> {
                     owner.setDisable(false);
-                    if (owner.getScene() != null) {
+                    if (conHienThi(owner, scene)) {
                         message.setText("");
                         done.accept(task.getValue());
                     }
@@ -122,13 +123,21 @@ public final class Ui {
         task.setOnFailed(
                 e -> {
                     owner.setDisable(false);
-                    if (owner.getScene() != null) {
+                    if (conHienThi(owner, scene)) {
                         loi(message, task.getException());
                     }
                 });
         var thread = new Thread(task, "database-ui");
         thread.setDaemon(true);
         thread.start();
+    }
+
+    private static boolean conHienThi(Node owner, Scene scene) {
+        return scene != null
+                && owner.getScene() == scene
+                && scene.getWindow() != null
+                && scene.getWindow().isShowing()
+                && scene.getWindow().getScene() == scene;
     }
 
     public static void thu(Label message, Runnable action) {

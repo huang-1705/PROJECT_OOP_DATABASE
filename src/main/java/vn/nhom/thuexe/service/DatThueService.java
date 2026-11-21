@@ -230,6 +230,11 @@ public final class DatThueService {
                                     "Xe không còn khả dụng. Em lọc lại danh sách.");
                         }
                     }
+                    KiemTra.tien(
+                            daXem.stream()
+                                    .map(GiaThue::tong)
+                                    .reduce(BigDecimal.ZERO, BigDecimal::add),
+                            "Tổng tiền thuê nhiều xe");
                     long id =
                             danhSach(
                                             c,

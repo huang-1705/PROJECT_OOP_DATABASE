@@ -150,13 +150,17 @@ class JdbcNghiepVuTest {
     }
 
     private long themXeCoGia() {
+        return themXeCoGia(BigDecimal.valueOf(600000));
+    }
+
+    private long themXeCoGia(BigDecimal giaNgay) {
         long id =
                 new XeService()
                         .luu(
                                 nv,
                                 new OTo(
                                         1,
-                                        "M-" + suffix,
+                                        "M-" + UUID.randomUUID().toString().substring(0, 12),
                                         "Honda",
                                         "City",
                                         2023,
@@ -182,11 +186,43 @@ class JdbcNghiepVuTest {
                         BigDecimal.valueOf(20),
                         BigDecimal.valueOf(80),
                         BigDecimal.valueOf(20));
-        gia.themMucGia(new BieuGia.MucGia(1, 1, null, BigDecimal.valueOf(600000)));
+        gia.themMucGia(new BieuGia.MucGia(1, 1, null, giaNgay));
         long bg = new BieuGiaService().luuNhap(nv, gia, null, true);
         var saved = new BieuGiaService().tatCa(nv, id).getFirst();
         new BieuGiaService().congBo(nv, id, bg, saved.phienBan(), null);
         return id;
+    }
+
+    @Test
+    void tongNhieuXeVuotGioiHanKhongLuuDonDoDang() {
+        long mot = themXeCoGia(new BigDecimal("2000000000000000"));
+        long hai = themXeCoGia(new BigDecimal("2000000000000000"));
+        var gia =
+                dat.timXe(tu, den, false).stream()
+                        .filter(
+                                x ->
+                                        x.duLieu().xe().getMaXe() == mot
+                                                || x.duLieu().xe().getMaXe() == hai)
+                        .map(DatThueService.XeHienThi::gia)
+                        .toList();
+        assertEquals(2, gia.size());
+        int truoc = dat.donThue(a).size();
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> dat.gui(a, a.maHoSo(), gia, tu, den, false, nhanTaiCuaHang(), null));
+        assertEquals(truoc, dat.donThue(a).size());
+        long dong =
+                doc(
+                        c ->
+                                danhSach(
+                                                c,
+                                                "SELECT COUNT(*) FROM dbo.BOOKING_DETAIL WHERE"
+                                                    + " VehicleID IN (?,?)",
+                                                r -> r.getLong(1),
+                                                mot,
+                                                hai)
+                                        .getFirst());
+        assertEquals(0, dong);
     }
 
     private long themTaiXe(String ma) {

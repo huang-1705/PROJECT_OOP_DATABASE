@@ -107,6 +107,7 @@ class GiaoDienTest {
                                             .getFirst()
                                             .getContent()
                                             .isDisabled());
+            kiemTraTacVuNenVaLoiKetNoi(stage);
             fx(
                     () -> {
                         kiemTraFormNhanXe(stage);
@@ -534,6 +535,103 @@ class GiaoDienTest {
         fx(
                 () -> {
                     anh(stage.getScene(), "khach-don-900.png");
+                    return 0;
+                });
+    }
+
+    private void kiemTraTacVuNenVaLoiKetNoi(Stage stage) throws Exception {
+        var batDau = new CountDownLatch(1);
+        var tiepTuc = new CountDownLatch(1);
+        var callback = new java.util.concurrent.atomic.AtomicBoolean();
+        var body = fx(() -> new javafx.scene.layout.VBox(new Label("Đang thử tác vụ")));
+        var message = fx(() -> new Label());
+        var dialog =
+                fx(
+                        () -> {
+                            body.getChildren().add(message);
+                            var d =
+                                    vn.nhom.thuexe.ui.Ui.hopThoai(
+                                            stage, "Kiểm tra cửa sổ đóng", body);
+                            d.show();
+                            vn.nhom.thuexe.ui.Ui.chay(
+                                    body,
+                                    message,
+                                    () -> {
+                                        batDau.countDown();
+                                        if (!tiepTuc.await(10, TimeUnit.SECONDS)) {
+                                            throw new IllegalStateException(
+                                                    "Tác vụ kiểm thử hết thời gian");
+                                        }
+                                        return 1;
+                                    },
+                                    value -> callback.set(true));
+                            return d;
+                        });
+        try {
+            assertTrue(batDau.await(10, TimeUnit.SECONDS));
+            fx(
+                    () -> {
+                        dialog.close();
+                        return 0;
+                    });
+        } finally {
+            tiepTuc.countDown();
+        }
+        doi(() -> !body.isDisabled());
+        assertFalse(callback.get(), "Không gọi callback của cửa sổ đã đóng");
+
+        var form =
+                fx(
+                        () -> {
+                            var b = new javafx.scene.layout.VBox(message);
+                            var d =
+                                    vn.nhom.thuexe.ui.Ui.hopThoai(
+                                            stage, "Kiểm tra khôi phục kết nối", b);
+                            d.show();
+                            return d;
+                        });
+        String cu = System.getProperty("app.db.config");
+        try {
+            System.setProperty("app.db.config", "target/khong-co-cau-hinh-ket-noi.properties");
+            fx(
+                    () -> {
+                        vn.nhom.thuexe.ui.Ui.chay(
+                                form.getDialogPane().getContent(),
+                                message,
+                                () -> new DatThueService().diaDiem(),
+                                value -> fail("Không được nối bằng cấu hình thiếu"));
+                        return 0;
+                    });
+            doi(() -> !form.getDialogPane().getContent().isDisabled());
+            fx(
+                    () -> {
+                        assertTrue(message.getStyleClass().contains("error"));
+                        assertFalse(message.getText().isBlank());
+                        return 0;
+                    });
+        } finally {
+            if (cu == null) {
+                System.clearProperty("app.db.config");
+            } else {
+                System.setProperty("app.db.config", cu);
+            }
+        }
+        var daNap = new java.util.concurrent.atomic.AtomicBoolean();
+        fx(
+                () -> {
+                    vn.nhom.thuexe.ui.Ui.chay(
+                            form.getDialogPane().getContent(),
+                            message,
+                            () -> new DatThueService().diaDiem(),
+                            value -> daNap.set(!value.isEmpty()));
+                    return 0;
+                });
+        doi(() -> !form.getDialogPane().getContent().isDisabled());
+        assertTrue(daNap.get());
+        fx(
+                () -> {
+                    assertFalse(message.getStyleClass().contains("error"));
+                    form.close();
                     return 0;
                 });
     }
