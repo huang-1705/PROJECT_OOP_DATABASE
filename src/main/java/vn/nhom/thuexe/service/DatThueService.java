@@ -12,6 +12,10 @@ import java.time.*;
 import java.util.*;
 
 public final class DatThueService {
+    private static final BigDecimal TY_LE_COC = new BigDecimal("0.15");
+    private static final BigDecimal PHI_MUON_O_TO = new BigDecimal("20000");
+    private static final BigDecimal PHI_MUON_XE_MAY = new BigDecimal("10000");
+
     public record DiaDiem(long ma, String ten, String diaChi, String dienThoai, String trangThai) {
         @Override
         public String toString() {
@@ -39,6 +43,14 @@ public final class DatThueService {
     public record PhanCong(long maTaiXe, boolean daDoiChieuGiayPhep, String keHoach) {}
 
     private final DonThueRepository kho = new DonThueRepository();
+
+    public static BigDecimal tinhTienCoc(BigDecimal tongTienThue) {
+        return tongTienThue.multiply(TY_LE_COC).setScale(0, RoundingMode.HALF_UP);
+    }
+
+    public static BigDecimal phiMuonTheoLoai(Xe xe) {
+        return xe instanceof OTo ? PHI_MUON_O_TO : PHI_MUON_XE_MAY;
+    }
 
     private static LocalDateTime bayGio(Connection c) throws SQLException {
         return danhSach(c, "SELECT SYSDATETIME()", r -> r.getObject(1, LocalDateTime.class))
@@ -180,6 +192,27 @@ public final class DatThueService {
             boolean driver,
             ThongTinNhanXe nhan,
             String ghiChu) {
+        return gui(p, khach, daXem, tu, den, driver, nhan, ghiChu, null);
+    }
+
+    /** Customer submission after explicitly accepting the automatically calculated terms. */
+    public long gui(
+            PhienDangNhap p,
+            long khach,
+            List<GiaThue> daXem,
+            LocalDateTime tu,
+            LocalDateTime den,
+            boolean driver,
+            ThongTinNhanXe nhan,
+            String ghiChu,
+            String phuongThucCoc) {
+        boolean tuDongDongY = p.vaiTro() == PhienDangNhap.VaiTro.KHACH_HANG;
+        if (tuDongDongY && !Set.of("CUA_HANG", "BANK_TRANSFER").contains(phuongThucCoc)) {
+            throw new IllegalArgumentException("Chọn cách thanh toán tiền cọc hợp lệ");
+        }
+        if (!tuDongDongY && phuongThucCoc != null) {
+            throw new IllegalArgumentException("Nhân viên lập hộ không chọn phương thức cọc thay khách");
+        }
         int ngay = ThoiGianThue.soNgayTinhTien(tu, den);
         if (daXem.isEmpty()
                 || daXem.stream().map(GiaThue::maXe).distinct().count() != daXem.size()) {
@@ -235,6 +268,13 @@ public final class DatThueService {
                                     .map(GiaThue::tong)
                                     .reduce(BigDecimal.ZERO, BigDecimal::add),
                             "Tổng tiền thuê nhiều xe");
+                    var coc = tinhTienCoc(
+                            daXem.stream()
+                                    .map(GiaThue::tong)
+                                    .reduce(BigDecimal.ZERO, BigDecimal::add));
+                    if (tuDongDongY && coc.signum() > 0) {
+                        kiemTraHoSoNhanCoc(c, khach);
+                    }
                     long id =
                             danhSach(
                                             c,
@@ -259,13 +299,16 @@ OUTPUT INSERTED.BookingID VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
                                             driver ? "WITH_DRIVER" : "SELF_DRIVE",
                                             note)
                                     .getFirst();
+                    var xeTheoMa =
+                            new XeRepository().docTatCa(c).stream()
+                                    .collect(java.util.stream.Collectors.toMap(Xe::getMaXe, x -> x));
                     for (var g : daXem) {
                         sua(
                                 c,
                                 """
 INSERT dbo.BOOKING_DETAIL(BookingID,VehicleID,TierID,PlannedBilledDays,DailyRateSnapshot,VehicleAmountSnapshot,
     DriverSurchargePercentSnapshot,DriverAmountSnapshot,EarlyReturnRefundPercentSnapshot,LateHourlyFeeSnapshot)
-VALUES(?,?,?,?,?,?,?,?,?,0)
+VALUES(?,?,?,?,?,?,?,?,?,?)
 """,
                                 id,
                                 g.maXe(),
@@ -275,7 +318,21 @@ VALUES(?,?,?,?,?,?,?,?,?,0)
                                 g.tienXe(),
                                 g.tyLeTaiXe(),
                                 g.tienTaiXe(),
-                                g.tyLeTraSom());
+                                g.tyLeTraSom(),
+                                phiMuonTheoLoai(
+                                        Objects.requireNonNull(
+                                                xeTheoMa.get(g.maXe()), "Không tìm thấy loại xe")));
+                    }
+                    if (tuDongDongY) {
+                        sua(
+                                c,
+                                "UPDATE dbo.BOOKING SET RequiredDeposit=?,TermsSetAt=SYSDATETIME(),"
+                                        + "TermsAcceptedAt=SYSDATETIME(),TermsAcceptedByAccountID=?,"
+                                        + "DepositPaymentMethod=? WHERE BookingID=?",
+                                coc,
+                                p.maTaiKhoan(),
+                                phuongThucCoc,
+                                id);
                     }
                     return id;
                 });
