@@ -366,52 +366,173 @@ public final class DanhMucView extends BorderPane {
                                                                         form.chu(
                                                                                 "Ghi chú đơn thuê");
                                                                 var thongTin = nhan.doc();
-                                                                Ui.chay(
-                                                                        body,
-                                                                        msg,
-                                                                        () ->
-                                                                                service.gui(
-                                                                                        p,
-                                                                                        k,
-                                                                                        gia,
-                                                                                        daTimTu,
-                                                                                        daTimDen,
-                                                                                        daTimTaiXe,
-                                                                                        thongTin,
-                                                                                        note),
-                                                                        id -> {
-                                                                            d.close();
-                                                                            chon.clear();
-                                                                            capNhatGio();
-                                                                            hien();
-                                                                            message.setText(
-                                                                                    lapHo
-                                                                                            ? "Đã lập"
-                                                                                                  + " đơn #"
-                                                                                                    + id
-                                                                                                    + " cho khách."
-                                                                                                    + " Đóng"
-                                                                                                    + " cửa sổ"
-                                                                                                    + " này để"
-                                                                                                    + " trở về"
-                                                                                                    + " Quản"
-                                                                                                    + " lý đơn"
-                                                                                                    + " thuê."
-                                                                                            : "Đã gửi"
-                                                                                                  + " đơn #"
-                                                                                                    + id
-                                                                                                    + ". Xem"
-                                                                                                    + " tiến"
-                                                                                                    + " độ trong"
-                                                                                                    + " tab Đơn"
-                                                                                                    + " thuê"
-                                                                                                    + " của tôi.");
-                                                                            if (daGuiDon != null) {
-                                                                                daGuiDon.accept(id);
-                                                                            }
-                                                                        });
+                                                                if (customer != null) {
+                                                                    guiDon(
+                                                                            p,
+                                                                            k,
+                                                                            gia,
+                                                                            thongTin,
+                                                                            note,
+                                                                            null,
+                                                                            body,
+                                                                            msg,
+                                                                            d);
+                                                                } else {
+                                                                    hienDieuKhoan(
+                                                                            p,
+                                                                            k,
+                                                                            gia,
+                                                                            thongTin,
+                                                                            note,
+                                                                            d);
+                                                                }
                                                             })));
                     d.show();
+                });
+    }
+
+    private void hienDieuKhoan(
+            PhienDangNhap p,
+            long khach,
+            List<DatThueService.GiaThue> gia,
+            ThongTinNhanXe thongTin,
+            String ghiChu,
+            Dialog<Void> hopThoaiDat) {
+        var tong =
+                gia.stream()
+                        .map(DatThueService.GiaThue::tong)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+        var coc = DatThueService.tinhTienCoc(tong);
+        var rows = new ArrayList<javafx.scene.Node>();
+        rows.add(
+                Ui.nhan(
+                        "Tiền thuê "
+                                + Ui.tien(tong)
+                                + "; cọc trả trước "
+                                + Ui.tien(coc)
+                                + ". Cọc nằm trong tiền đã trả, không cộng thêm vào tiền thuê."));
+        for (var row : chon.values()) {
+            var xe = row.duLieu().xe();
+            var fee = DatThueService.phiMuonTheoLoai(xe);
+            rows.add(
+                    Ui.nhan(
+                            "\n"
+                                    + xe.getHang()
+                                    + " "
+                                    + xe.getDongXe()
+                                    + " · "
+                                    + xe.getBienSo()
+                                    + "\nPhí trả muộn: "
+                                    + Ui.tien(fee)
+                                    + " / giờ"
+                                    + "\nGiảm trả sớm: "
+                                    + row.gia().tyLeTraSom().stripTrailingZeros().toPlainString()
+                                    + "% giá trị phần nguyên ngày chưa dùng, gồm phụ thu tài xế khi có."));
+        }
+        rows.add(
+                Ui.nhan(
+                        "\nPhí trả muộn được tính theo số giờ từ giờ hẹn trả đến giờ nhận lại, làm tròn lên; mỗi giờ muộn nhân phí theo loại xe."));
+        rows.add(
+                Ui.nhan(
+                        "Đồng ý điều khoản chưa có nghĩa là đã thanh toán hoặc đã được giữ lịch xe. Sau khi đồng ý, yêu cầu sẽ được gửi cho nhân viên duyệt."));
+        rows.add(Ui.nhan("Số tiền cọc: " + Ui.tien(coc)));
+        var taiCuaHang = new RadioButton("Thanh toán tại cửa hàng khi nhận xe");
+        var chuyenKhoan = new RadioButton("Đặt cọc trực tuyến bằng chuyển khoản");
+        var cachThanhToan = new ToggleGroup();
+        taiCuaHang.setToggleGroup(cachThanhToan);
+        chuyenKhoan.setToggleGroup(cachThanhToan);
+        rows.addAll(
+                List.of(
+                        Ui.nhan("Chọn cách thanh toán tiền cọc"),
+                        taiCuaHang,
+                        chuyenKhoan));
+        var dongY = new CheckBox("Tôi đã đọc và đồng ý điều khoản trong chi tiết đơn");
+        rows.add(dongY);
+        var msg = Ui.nhan("");
+        rows.add(msg);
+        var body = new VBox(14, rows.toArray(javafx.scene.Node[]::new));
+        body.setPadding(new Insets(16));
+        var dialog = Ui.hopThoai(getScene().getWindow(), "Đồng ý điều khoản", Ui.cuon(body));
+        dialog.getDialogPane().setPrefHeight(700);
+        body.getChildren()
+                .add(
+                        Ui.nut(
+                                "Tôi xác nhận đồng ý",
+                                () ->
+                                        Ui.thu(
+                                                msg,
+                                                () -> {
+                                                    String method =
+                                                            chuyenKhoan.isSelected()
+                                                                    ? "BANK_TRANSFER"
+                                                                    : taiCuaHang.isSelected()
+                                                                            ? "CUA_HANG"
+                                                                            : null;
+                                                    if (!dongY.isSelected()) {
+                                                        throw new IllegalArgumentException(
+                                                                "Đọc và xác nhận đồng ý điều khoản trước khi gửi yêu cầu.");
+                                                    }
+                                                    if (method == null) {
+                                                        throw new IllegalArgumentException(
+                                                                "Chọn cách thanh toán tiền cọc.");
+                                                    }
+                                                    guiDon(
+                                                            p,
+                                                            khach,
+                                                            gia,
+                                                            thongTin,
+                                                            ghiChu,
+                                                            method,
+                                                            body,
+                                                            msg,
+                                                            hopThoaiDat,
+                                                            dialog);
+                                                })));
+        dialog.show();
+    }
+
+    private void guiDon(
+            PhienDangNhap p,
+            long khach,
+            List<DatThueService.GiaThue> gia,
+            ThongTinNhanXe thongTin,
+            String ghiChu,
+            String phuongThucCoc,
+            VBox owner,
+            Label status,
+            Dialog<Void>... hopThoaiDat) {
+        Ui.chay(
+                owner,
+                status,
+                () ->
+                        service.gui(
+                                p,
+                                khach,
+                                gia,
+                                daTimTu,
+                                daTimDen,
+                                daTimTaiXe,
+                                thongTin,
+                                ghiChu,
+                                phuongThucCoc),
+                id -> {
+                    for (var dialog : hopThoaiDat) {
+                        dialog.close();
+                    }
+                    chon.clear();
+                    capNhatGio();
+                    hien();
+                    message.setText(
+                            lapHo
+                                    ? "Đã lập đơn #"
+                                            + id
+                                            + " cho khách. Đóng cửa sổ này để trở về Quản lý đơn thuê."
+                                    : "Đã gửi đơn #"
+                                            + id
+                                            + ". Yêu cầu đang chờ nhân viên duyệt; xem tiến độ trong tab Đơn thuê của tôi.");
+                    if (daGuiDon != null) {
+                        daGuiDon.accept(id);
+                    }
                 });
     }
 }
