@@ -134,6 +134,32 @@ public final class HoSoView extends BorderPane {
         top.setPadding(new Insets(20));
         setTop(top);
         setCenter(list);
+        
+        list.setCellFactory(view -> new ListCell<>() {
+        @Override
+        protected void updateItem(Object item, boolean empty) {
+                super.updateItem(item, empty);
+
+                if (empty || item == null) {
+                setText(null);
+                return;
+                }
+
+                if (item instanceof TaiXe t) {
+                setText(
+                        t.toString()
+                        + " | GPLX đến: "
+                        + t.hanGiayPhep()
+                        + canhBaoGiayPhep(
+                                t.hanGiayPhep(),
+                                LocalDate.now())
+                );
+                } else {
+                setText(item.toString());
+                }
+        }
+        });
+
         sceneProperty()
                 .addListener(
                         (o, a, b) -> {
@@ -159,6 +185,19 @@ public final class HoSoView extends BorderPane {
                     loc();
                 });
     }
+
+        static String canhBaoGiayPhep(LocalDate han, LocalDate ngay) {
+        if (han.isBefore(ngay)) {
+                return " [GPLX ĐÃ HẾT HẠN]";
+        }
+
+        if (!han.isAfter(ngay.plusDays(30))) {
+                return " [GPLX SẮP HẾT HẠN]";
+        }
+
+        return "";
+        }
+
 
 
      static String chuanHoaTimKiem(String text) {
