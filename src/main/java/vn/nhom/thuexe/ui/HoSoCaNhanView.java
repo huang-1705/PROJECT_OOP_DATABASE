@@ -9,6 +9,7 @@ import vn.nhom.thuexe.service.*;
 
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
+import java.util.ArrayList;
 import java.util.function.Consumer;
 
 public final class HoSoCaNhanView extends BorderPane {
@@ -52,8 +53,56 @@ public final class HoSoCaNhanView extends BorderPane {
                 });
     }
 
+
+    private static boolean coNoiDung(String text) {
+        return text != null && !text.isBlank();
+    }
+
+    static int demThongTin(KhachHang k) {
+        int soMuc = 0;
+
+        if (coNoiDung(k.hoTen())) soMuc++;
+        if (k.ngaySinh() != null) soMuc++;
+        if (coNoiDung(k.dienThoai())) soMuc++;
+        if (coNoiDung(k.email())) soMuc++;
+        if (coNoiDung(k.diaChi())) soMuc++;
+        if (coNoiDung(k.cccd())) soMuc++;
+
+        return soMuc;
+    }
+
+
     private void hien() {
         noiDung.getChildren().clear();
+        int soMuc = demThongTin(hoSo);
+
+        var thongKe = Ui.nhan(
+                "Thông tin đã cung cấp: " + soMuc + "/6 mục");
+
+        var tienDo = new ProgressBar(soMuc / 6.0);
+        tienDo.setPrefWidth(400);
+
+        var conThieu = new ArrayList<String>();
+
+        if (hoSo.ngaySinh() == null) {
+            conThieu.add("ngày sinh");
+        }
+        if (!coNoiDung(hoSo.email())) {
+            conThieu.add("email");
+        }
+        if (!coNoiDung(hoSo.diaChi())) {
+            conThieu.add("địa chỉ");
+        }
+
+        var goiY = Ui.nhan(
+                conThieu.isEmpty()
+                        ? "Các thông tin bổ sung đã được cung cấp."
+                        : "Có thể bổ sung: "
+                                + String.join(", ", conThieu)
+                                + ".");
+
+        var tongQuan = new VBox(8, thongKe, tienDo, goiY);
+
         var f = new Ui.Form();
         f.setPadding(Insets.EMPTY);
         f.them("Họ tên", Ui.nhan(hoSo.hoTen()));
@@ -75,13 +124,13 @@ public final class HoSoCaNhanView extends BorderPane {
         }
         var luuY =
                 Ui.nhan(
-                        hoSo.cccd() == null
-                                ? "Em cần bổ sung CCCD trước khi nộp cọc hoặc cửa hàng xác nhận đơn"
+                        !coNoiDung(hoSo.cccd())
+                                ? "Bạn cần bổ sung CCCD trước khi nộp cọc hoặc cửa hàng xác nhận đơn"
                                       + " thuê."
                                 : "Khi nhận xe, mang giấy tờ để nhân viên đối chiếu. Tự lái cần"
                                         + " giấy phép phù hợp.");
         luuY.setWrapText(true);
-        noiDung.getChildren().addAll(f, luuY);
+        noiDung.getChildren().addAll(tongQuan, f, luuY);
         sua.setDisable(false);
     }
 
