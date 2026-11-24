@@ -9,6 +9,7 @@ import vn.nhom.thuexe.service.*;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.text.Normalizer;
 
 public final class HoSoView extends BorderPane {
     private final PhienDangNhap phien;
@@ -159,8 +160,17 @@ public final class HoSoView extends BorderPane {
                 });
     }
 
+
+     static String chuanHoaTimKiem(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "")
+                .replace('đ', 'd')
+                .replace('Đ', 'D')
+                .toLowerCase(Locale.ROOT);
+        }
+
     private void loc() {
-        var q = search.getText().strip().toLowerCase(Locale.ROOT);
+        var q = chuanHoaTimKiem(search.getText().strip());
         list.getItems()
                 .setAll(
                         data.stream()
@@ -176,7 +186,7 @@ public final class HoSoView extends BorderPane {
                                                                     + ((TaiXe) o).dienThoai()
                                                                     + " "
                                                                     + ((TaiXe) o).soGiayPhep();
-                                            return s.toLowerCase(Locale.ROOT).contains(q);
+                                            return chuanHoaTimKiem(s).contains(q);
                                         })
                                 .toList());
     }
