@@ -15,6 +15,7 @@ public final class HoSoView extends BorderPane {
     private final PhienDangNhap phien;
     private final boolean caNhan;
     private final ComboBox<String> loai = new ComboBox<>();
+    private final ComboBox<String> boLoc = new ComboBox<>();
     private final TextField search = new TextField();
     private final ListView<Object> list = new ListView<>();
     private final Label message = Ui.nhan("");
@@ -27,7 +28,17 @@ public final class HoSoView extends BorderPane {
         loai.setValue("Khách hàng");
         loai.setVisible(!self);
         loai.setManaged(!self);
-        loai.valueProperty().addListener((o, a, b) -> nap());
+        loai.valueProperty().addListener((o, a, b) -> {
+                capNhatBoLoc();
+                nap();
+                });
+
+        capNhatBoLoc();
+
+        boLoc.valueProperty().addListener((o, a, b) -> loc());
+
+        boLoc.setVisible(!self);
+        boLoc.setManaged(!self);
         search.setPromptText("Tìm tên, điện thoại, giấy tờ");
         search.textProperty().addListener((o, a, b) -> loc());
         var add =
@@ -49,6 +60,7 @@ public final class HoSoView extends BorderPane {
                                 10,
                                 10,
                                 loai,
+                                boLoc,
                                 Ui.nut("Nạp lại", this::nap),
                                 add,
                                 Ui.nut(
@@ -208,31 +220,104 @@ public final class HoSoView extends BorderPane {
                 .toLowerCase(Locale.ROOT);
         }
 
-    private void loc() {
+    
+        private void loc() {
         var q = chuanHoaTimKiem(search.getText().strip());
+        var ngay = LocalDate.now();
+
         list.getItems()
                 .setAll(
                         data.stream()
                                 .filter(
+                                        o -> phuHopBoLoc(
+                                                o,
+                                                boLoc.getValue(),
+                                                ngay))
+                                .filter(
                                         o -> {
-                                            String s =
-                                                    o instanceof KhachHang k
-                                                            ? k.toString()
-                                                                    + " "
-                                                                    + Objects.toString(k.cccd(), "")
-                                                            : o.toString()
-                                                                    + " "
-                                                                    + ((TaiXe) o).dienThoai()
-                                                                    + " "
-                                                                    + ((TaiXe) o).soGiayPhep();
-                                            return chuanHoaTimKiem(s).contains(q);
+                                                String s =
+                                                        o instanceof KhachHang k
+                                                                ? k.toString()
+                                                                        + " "
+                                                                        + Objects.toString(k.cccd(), "")
+                                                                : o.toString()
+                                                                        + " "
+                                                                        + ((TaiXe) o).dienThoai()
+                                                                        + " "
+                                                                        + ((TaiXe) o).soGiayPhep();
+
+                                                return chuanHoaTimKiem(s).contains(q);
                                         })
                                 .toList());
-    }
+        }
+
 
     private void khach(KhachHang k) {
         HoSoKhachDialog.mo(getScene().getWindow(), phien, k, caNhan, id -> nap());
     }
+
+        private void capNhatBoLoc() {
+        if ("Tài xế".equals(loai.getValue())) {
+                boLoc.getItems().setAll(
+                        "Tất cả",
+                        "Đang làm việc",
+                        "Nghỉ việc",
+                        "GPLX sắp hết hạn",
+                        "GPLX đã hết hạn");
+        } else {
+                boLoc.getItems().setAll(
+                        "Tất cả",
+                        "Thiếu CCCD",
+                        "Đã có CCCD");
+        }
+
+        boLoc.setValue("Tất cả");
+        }
+
+
+private static boolean phuHopBoLoc(
+        Object o,
+        String luaChon,
+        LocalDate ngay
+) {
+    if (luaChon == null || "Tất cả".equals(luaChon)) {
+        return true;
+    }
+
+    if (o instanceof KhachHang k) {
+        boolean thieuCccd =
+                k.cccd() == null || k.cccd().isBlank();
+
+        return switch (luaChon) {
+            case "Thiếu CCCD" -> thieuCccd;
+            case "Đã có CCCD" -> !thieuCccd;
+            default -> true;
+        };
+    }
+
+    if (o instanceof TaiXe t) {
+        return switch (luaChon) {
+            case "Đang làm việc" ->
+                    t.trangThai() == TaiXe.TrangThai.DANG_LAM;
+
+            case "Nghỉ việc" ->
+                    t.trangThai() == TaiXe.TrangThai.NGHI_VIEC;
+
+            case "GPLX sắp hết hạn" ->
+                    !t.hanGiayPhep().isBefore(ngay)
+                    && !t.hanGiayPhep().isAfter(
+                            ngay.plusDays(30));
+
+            case "GPLX đã hết hạn" ->
+                    t.hanGiayPhep().isBefore(ngay);
+
+            default -> true;
+        };
+    }
+
+    return false;
+}
+
 
     private void taiXe(TaiXe t) {
         var f = new Ui.Form();
@@ -296,3 +381,4 @@ public final class HoSoView extends BorderPane {
         d.show();
     }
 }
+        
