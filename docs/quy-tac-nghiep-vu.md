@@ -1,6 +1,6 @@
 # Quy tắc nghiệp vụ hệ thống cho thuê xe
 
-Cập nhật ngày 10/11/2026: phục vụ khách du lịch, giá thuê xe theo ngày 24 giờ và giảm tiền trả sớm theo nguyên ngày chưa sử dụng. Phương án này thay thế giá thuê xe theo giờ trong tài liệu cũ; code, SQL và hình ERD cần được cập nhật riêng. Tài liệu này quy định điều kiện được thực hiện nghiệp vụ, cách chuyển trạng thái và cách tính tiền để cả nhóm triển khai thống nhất. [Mô tả thiết kế dữ liệu](diagrams/mo-ta-thiet-ke-du-lieu.md) trình bày thực thể, thuộc tính, quan hệ; tài liệu này giải thích chúng vận hành như thế nào. Việc chốt thiết kế không có nghĩa các chức năng đã được lập trình hoặc kiểm thử.
+Cập nhật ngày 10/11/2026: phục vụ khách du lịch, giá thuê xe theo ngày 24 giờ và giảm tiền trả sớm theo nguyên ngày chưa sử dụng. Phương án này thay thế giá thuê xe theo giờ trong tài liệu cũ; code, SQL và hình ERD cần được cập nhật riêng. Tài liệu này quy định điều kiện được thực hiện nghiệp vụ, cách chuyển trạng thái và cách tính tiền để cả nhóm triển khai thống nhất. [Mô tả thiết kế dữ liệu](../CSDL/thiet-ke/mo-ta-thiet-ke-du-lieu.md) trình bày thực thể, thuộc tính, quan hệ; tài liệu này giải thích chúng vận hành như thế nào. Việc chốt thiết kế không có nghĩa các chức năng đã được lập trình hoặc kiểm thử.
 
 Tên BOOKING chỉ hồ sơ thuê xuyên suốt từ yêu cầu đến quyết toán; BOOKING_DETAIL chỉ một xe trong hồ sơ đó. Những chỗ tài liệu cũ gọi HopDong/ChiTietHopDong tương ứng hai khái niệm này, chưa bổ sung một thực thể CONTRACT riêng. Luồng JDBC dùng DonThue và DonThue.ChiTiet cho hai khái niệm này.
 

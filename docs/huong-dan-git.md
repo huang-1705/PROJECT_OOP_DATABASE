@@ -3,7 +3,7 @@
 ## Khái niệm cơ bản
 
 Repository chung: https://github.com/huang-1705/PROJECT_OOP_DATABASE. Kho đã tạo và có lịch sử; không chạy lại git init hoặc tạo repository khác. Lead là Hoàng. main là nhánh tích hợp; feature/... là nhánh công việc. Clone tải lần đầu; pull cập nhật nhánh đang đứng; commit lưu trên máy; push đưa commit lên GitHub; Pull Request (PR) đề nghị review và merge.
-Các lệnh Git giống nhau trên Windows/Mac. Lệnh Maven Windows dùng .\mvnw.cmd, Mac dùng ./mvnw. Mọi lệnh dưới đây chạy tại thư mục gốc chứa pom.xml. Trước khi chuyển nhánh, chạy git status và xử lý công việc chưa commit; không dùng reset --hard để làm sạch.
+Các lệnh Git giống nhau trên Windows/Mac. Lệnh Maven Windows dùng .\mvnw.cmd, Mac dùng ./mvnw. Các lệnh Git dưới đây chạy tại gốc kho mã chứa OOP/, CSDL/ và docs/. Chuyển vào OOP/ trước khi chạy Maven; pom.xml và Maven Wrapper nằm trong OOP/. Trước khi chuyển nhánh, chạy git status và xử lý công việc chưa commit; không dùng reset --hard để làm sạch.
 
 ## A Thành viên vào nhóm lần đầu
 
@@ -19,7 +19,7 @@ git status
 ```
 
 Thay tên/email mẫu bằng thông tin của thành viên thực hiện commit. Nếu Git yêu cầu đăng nhập qua trình duyệt, sử dụng tài khoản GitHub tương ứng; không lưu mật khẩu trong mã nguồn. Nếu đã có bản clone, sử dụng lại thư mục hiện có; chỉ clone thêm khi cần một bản độc lập.
-Đọc [hướng dẫn cài đặt](huong-dan-cai-dat.md). Tạo config/database.app.properties riêng từ bản mẫu, điền SQL Login riêng; file bị Git bỏ qua. Mở project có sẵn, không dùng New Project để tạo một bản khác.
+Đọc [hướng dẫn cài đặt](huong-dan-cai-dat.md). Tạo OOP/config/database.app.properties riêng từ bản mẫu, điền SQL Login riêng; file bị Git bỏ qua. Mở project có sẵn tại OOP/, không dùng New Project để tạo một bản khác.
 
 ## B Bắt đầu một nhiệm vụ
 
@@ -41,7 +41,7 @@ Viết một phần nhỏ, chạy kiểm tra, đọc lại diff rồi commit. V�
 ```sh
 git status
 git diff
-git add src/main/java/vn/nhom/thuexe/service/
+git add OOP/src/main/java/vn/nhom/thuexe/service/
 git diff --cached
 git commit -m "feat: kiem tra lich xe khi dat thue"
 git push -u origin feature/duy-kiem-tra-lich
@@ -82,7 +82,7 @@ git fetch origin
 git switch --detach origin/feature/duy-kiem-tra-lich
 ```
 
-Detached là chế độ kiểm tra commit, không viết tính năng mới ở đây. Chạy .\mvnw.cmd clean verify (Mac: ./mvnw clean verify), các test và luồng thực tế liên quan. Build thành công không chứng minh giao diện/database/nghiệp vụ đã đúng. Không tự chạy script phá schema chung để thử PR; dùng môi trường thử hoặc thống nhất người chạy.
+Detached là chế độ kiểm tra commit, không viết tính năng mới ở đây. Chuyển vào OOP/ để chạy .\mvnw.cmd clean verify (Mac: ./mvnw clean verify), các test và luồng thực tế liên quan; sau đó quay lại gốc Git khi cần thao tác với toàn kho mã. Build thành công không chứng minh giao diện/database/nghiệp vụ đã đúng. Không tự chạy script phá schema chung để thử PR; dùng môi trường thử hoặc thống nhất người chạy.
 Đạt yêu cầu thì chọn Merge pull request trên GitHub, xác nhận merge. Không merge trước rồi mới test. Quy tắc lead review là thỏa thuận nhóm; muốn cưỡng chế cần branch protection/ruleset được gói GitHub hỗ trợ.
 
 ## G Sau khi PR được merge
@@ -104,7 +104,7 @@ git pull --ff-only origin main
 | Nhánh feature pull không nhận main | Pull cập nhật nhánh đang đứng; dùng fetch rồi merge origin/main |
 | Sửa SQL trên server nhưng Git không đổi | Database và file SQL độc lập; phải viết script lưu lại |
 | Đổi nhánh mà dữ liệu vẫn vậy | Nhánh không tách database; không tự reset database chung |
-| config/database.app.properties không hiện trong Git | Đúng thiết kế, đây là bí mật cục bộ |
+| OOP/config/database.app.properties không hiện trong Git | Đúng thiết kế, đây là bí mật cục bộ |
 | Lỗi remote origin already exists | Kiểm tra git remote -v; không thêm lại remote khi chưa kiểm tra cấu hình |
 | Push bị từ chối | Đọc lỗi về quyền/nhánh/lịch sử; không dùng --force để vượt qua |
 

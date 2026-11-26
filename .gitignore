@@ -7,6 +7,9 @@ target/
 /config/database.properties
 /config/database.app.properties
 /config/database.internal.properties
+/OOP/config/database.properties
+/OOP/config/database.app.properties
+/OOP/config/database.internal.properties
 .env
 .env.*
 !.env.example

@@ -1,5 +1,7 @@
 param([string]$Repo)
 $ErrorActionPreference='Stop'
+$appRoot = Join-Path $Repo 'OOP'
+$sqlRoot = Join-Path $Repo 'CSDL/sql'
 $db='QUAN_LY_THUE_XE_VERIFY_HOANG'
 function Sql-Query([string]$query) {
     $output=& sqlcmd -S localhost -E -C -I -b -f 65001 -d $db -h -1 -W -Q ("SET NOCOUNT ON; "+$query)
@@ -7,7 +9,7 @@ function Sql-Query([string]$query) {
     return (($output | Where-Object { $_.Trim() }) -join "`n").Trim()
 }
 function Sql-Text([string]$sql,[bool]$ExpectFailure=$false) {
-    $path=Join-Path $Repo 'target/verify-cleanup.sql'
+    $path=Join-Path $appRoot 'target/verify-cleanup.sql'
     [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
     $output=& sqlcmd -S localhost -E -C -I -b -f 65001 -d $db -i $path 2>&1
     $code=$LASTEXITCODE
@@ -22,7 +24,7 @@ $accounts=Sql-Query 'SELECT COUNT(*) FROM dbo.ACCOUNT'
 $customers=Sql-Query 'SELECT COUNT(*) FROM dbo.CUSTOMER'
 $employees=Sql-Query 'SELECT COUNT(*) FROM dbo.EMPLOYEE'
 $locations=Sql-Query 'SELECT COUNT(*) FROM dbo.LOCATION'
-$seed=[IO.File]::ReadAllText((Join-Path $Repo 'database/19_du_lieu_khoi_tao.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
+$seed=[IO.File]::ReadAllText((Join-Path $sqlRoot '19_du_lieu_khoi_tao.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
 Sql-Text $seed
 if ((Sql-Query 'SELECT COUNT(*) FROM dbo.VEHICLE') -ne '6') { throw 'Expected six initialized vehicles' }
 if ((Sql-Query 'SELECT COUNT(*) FROM dbo.PRICE_TIER') -ne '12') { throw 'Expected twelve price tiers' }
@@ -51,7 +53,7 @@ WHERE b.Note IN (N'KT_CLEANUP_A',N'KT_CLEANUP_B');
 Sql-Text $fixture
 $one=Sql-Query "SELECT BookingID FROM dbo.BOOKING WHERE Note=N'KT_CLEANUP_A'"
 $both=Sql-Query "SELECT STRING_AGG(CONVERT(VARCHAR(MAX),BookingID),',') FROM dbo.BOOKING WHERE Note IN(N'KT_CLEANUP_A',N'KT_CLEANUP_B')"
-$cleanup=[IO.File]::ReadAllText((Join-Path $Repo 'database/18_xoa_du_lieu_mau.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
+$cleanup=[IO.File]::ReadAllText((Join-Path $sqlRoot '18_xoa_du_lieu_mau.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
 $cleanup=$cleanup.Replace('$(VehicleIDs)',$vehicles).Replace('$(CustomerIDs)',$customerIDs).Replace('$(DriverIDs)',$driverIDs).Replace('$(LocationIDs)',$locationIDs)
 Sql-Text ($cleanup.Replace('$(BookingIDs)',$one)) $true
 if ((Sql-Query 'SELECT COUNT(*) FROM dbo.VEHICLE') -ne '6') { throw 'Refused cleanup removed a vehicle' }
