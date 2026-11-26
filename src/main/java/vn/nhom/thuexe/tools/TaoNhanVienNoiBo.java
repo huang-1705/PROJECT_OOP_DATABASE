@@ -159,13 +159,17 @@ COMMIT;
                                                                         msg.setText(
                                                                                 "Đã tạo tài khoản "
                                                                                         + v
-                                                                                        + ". Em có"
-                                                                                        + " thể đóng"
+                                                                                        + ". Có thể"
+                                                                                        + " đóng"
                                                                                         + " cửa sổ"
                                                                                         + " này và"
                                                                                         + " đăng"
                                                                                         + " nhập"
-                                                                                        + " MainApp."));
+                                                                                        + " vào ứng"
+                                                                                        + " dụng"
+                                                                                        + " Quản lý"
+                                                                                        + " thuê"
+                                                                                        + " xe."));
                                                     })));
             var scene = new Scene(root, 680, 510);
             scene.getStylesheets()

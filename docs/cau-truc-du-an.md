@@ -2,7 +2,7 @@
 
 ## 1 Kiến trúc tổng thể
 
-Toàn bộ thư mục này là MỘT dự án JavaFX dùng chung cho Hoàng, Huy, Duy và Dũng. Không tạo bốn project Maven hoặc bốn thư mục main theo tên người. Mỗi người tạo file thuộc chức năng của mình trong các thư mục có sẵn, trên nhánh Git của mình.
+Toàn bộ thư mục này là MỘT dự án JavaFX dùng chung cho Hoàng, Huy, Duy và Dũng. Không tạo bốn project Maven hoặc bốn thư mục main theo tên người. Mỗi thành viên tạo file thuộc chức năng được phân công trong các thư mục có sẵn và làm việc trên nhánh Git tương ứng.
 
 Phạm vi đã chốt: hai giao diện khách hàng/nhân viên, một hợp đồng nhiều xe, giá thuê xe theo ngày 24 giờ có mức áp cho cả lượt và giảm tiền trả sớm theo nguyên ngày chưa dùng. Chi tiết phạm vi và cách vận hành nằm trong [yêu cầu](diagrams/mo-ta-thiet-ke-du-lieu.md) và [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md); trách nhiệm từng người nằm trong [phân công](phan-cong.md).
 
@@ -71,7 +71,7 @@ Chạy `vn.nhom.thuexe.MainApp`, cấu hình tại `config/database.app.properti
 
 ## 2 Thư mục gốc của dự án nằm ở đâu
 
-Máy Hoàng đang dùng E:\Hoctap\Doan\quan-ly-thue-xe. Sau clone, máy các bạn thường có thư mục PROJECT_OOP_DATABASE. Tên khác nhau vẫn được; thư mục gốc là nơi chứa pom.xml, README.md và mvnw. Mở chính thư mục đó bằng IDE, chạy lệnh Maven tại đó; không mở riêng thư mục java/ rồi tạo project khác.
+Máy Hoàng đang dùng E:\Hoctap\Doan\quan-ly-thue-xe. Sau clone, máy của các thành viên thường có thư mục PROJECT_OOP_DATABASE. Tên khác nhau vẫn được; thư mục gốc là nơi chứa pom.xml, README.md và mvnw. Mở chính thư mục đó bằng IDE, chạy lệnh Maven tại đó; không mở riêng thư mục java/ rồi tạo project khác.
 
 ## 3 Cây thư mục
 
@@ -183,7 +183,7 @@ Người dùng bấm nút JavaFX
 
 Java dựng các control và layout như BorderPane, VBox, TilePane, ScrollPane. CSS dùng thuộc tính -fx- để định dạng, không xử lý nghiệp vụ. Ảnh/CSS nạp qua classpath, không ghi cứng ổ E: của Hoàng. Nếu sau này dùng FXML thì đó là lựa chọn tách bố cục, hiện chưa cần chuyển giao diện sang FXML.
 
-MainApp đã khởi động giao diện khách; sau đăng nhập sẽ mở các tab tương ứng khách hoặc nhân viên. Các view xử lý sự kiện của màn hình mình và gọi chung service.
+MainApp đã khởi động giao diện khách; sau đăng nhập sẽ mở các tab tương ứng khách hoặc nhân viên. Mỗi view xử lý sự kiện của màn hình tương ứng và gọi service dùng chung.
 
 ### Ví dụ nghiệp vụ cần nhiều bước
 
@@ -214,7 +214,7 @@ Mỗi người tạo Java/CSS theo chức năng được giao, dùng chung model
 ## 9 Cách tự tạo file đúng vị trí
 
 1. Mở project Maven hiện có và tạo nhánh theo nhiệm vụ; không tạo New Project khác.
-2. Xác định mình đang tạo Java, FXML, CSS hay SQL. Java đặt trong src/main/java; FXML/CSS/ảnh đặt trong resources; SQL đặt trong database; test đặt trong src/test/java.
+2. Xác định loại file cần tạo: Java, FXML, CSS hay SQL. Java đặt trong src/main/java; FXML/CSS/ảnh đặt trong resources; SQL đặt trong database; test đặt trong src/test/java.
 3. Với Java, chọn package đúng trong IDE rồi New Java Class; ví dụ lớp trong service có package vn.nhom.thuexe.service. Không viết code ứng dụng bên trong src/test vì ở đó dành cho kiểm thử.
 4. Với FXML, tạo dưới resources/.../view, gắn Controller bằng đúng tên package/lớp và thống nhất đường dẫn nạp. Tự tạo file khi bắt đầu triển khai, không cần lead tạo sẵn tất cả file rỗng.
 5. Chạy build và các kiểm tra phù hợp, đọc git diff rồi gửi PR. git diff cần phản ánh file src/database/docs có chủ đích, không phải file sửa trong target hoặc mật khẩu cá nhân.

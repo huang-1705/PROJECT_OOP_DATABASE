@@ -106,8 +106,8 @@ public final class BaoCaoView extends BorderPane {
                                         .append(b.soXeBatDau())
                                         .append(
                                                 " lượt xe (không tính xe hủy trước giao).\n"
-                                                        + "Đây là dòng tiền, chưa gọi là doanh"
-                                                        + " thu.\n\n");
+                                                    + "Số liệu phản ánh dòng tiền thực thu/hoàn,"
+                                                    + " không phải doanh thu kế toán.\n\n");
                                 text.append("XE ĐANG QUÁ HẠN CHƯA TRẢ — HIỆN TẠI\n");
                                 for (var d : b.quaHan()) {
                                     text.append("Đơn #")
@@ -147,8 +147,8 @@ public final class BaoCaoView extends BorderPane {
                                 }
                                 if (b.congNo().isEmpty()) {
                                     text.append(
-                                            "Không có chênh lệch phải thu/hoàn ở các đơn đã xác"
-                                                    + " nhận.\n");
+                                            "Không có khoản còn phải thu hoặc hoàn ở các đơn thuộc"
+                                                + " phạm vi báo cáo.\n");
                                 }
                                 result.setText(text.toString());
                             });

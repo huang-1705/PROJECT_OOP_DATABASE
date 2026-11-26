@@ -36,7 +36,7 @@ Kết quả JUnit nằm trong target/surefire-reports. Kiểm tra số lỗi, s�
 | U02 | Nhận từng xe, giờ/km/tình trạng, muộn và bảo trì | XuLyDonView, GiaoNhanService |
 | U03 | Tạm tính và chốt giảm trả sớm/chuyển tự lái, phụ phí, số dư | QuyetToanService, TinhTienThue |
 | U04 | Ghi tiền thật, tiền mặt/chuyển khoản, điều chỉnh có gốc, chống lặp | ThanhToanService |
-| U05 | Khách xem biên bản, khoản tiền và quyết toán đúng đơn mình | XuLyDonView ở quyền chỉ đọc |
+| U05 | Khách xem biên bản, khoản tiền và quyết toán của đơn thuê do khách hàng đứng tên | XuLyDonView ở quyền chỉ đọc |
 | U06 | Lọc ngày/trạng thái, thu/hoàn/thu ròng, công nợ, xe quá hạn | BaoCaoView, ThongKeService |
 
 ## Tình huống và kết quả phải đạt
@@ -62,7 +62,7 @@ Mỗi test JDBC thực hiện nhiều bước bằng service thật và đọc l
 | Duy | Hai khoảng giáp ranh; lượt trước quá hạn thực tế | Giáp ranh được đặt; chưa trả xe thì không giao lượt sau | JdbcNghiepVuTest, GiaoNhanJdbcTest |
 | Duy | Giao tận nơi chưa duyệt địa chỉ; thay điều khoản sau khi khách đồng ý | Chưa xác nhận; thay điều khoản phải yêu cầu đồng ý lại | JdbcNghiepVuTest |
 | Duy | Cọc lớn hơn tiền thuê | Không lưu điều khoản sai, không làm mất chấp thuận trước đó | JdbcNghiepVuTest |
-| Duy | Khách xem tài xế đơn mình và thử xem đơn người khác | Xem được tên/điện thoại/kế hoạch đúng đơn; từ chối truy cập chéo | JdbcNghiepVuTest, GiaoDienTest |
+| Duy | Khách xem tài xế của đơn thuê do họ đứng tên và thử truy cập đơn của khách khác | Xem được tên/điện thoại/kế hoạch đúng đơn; từ chối truy cập chéo | JdbcNghiepVuTest, GiaoDienTest |
 | Duy/Dũng | Chọn tại cửa hàng/chuyển khoản; đổi điều khoản trước thu tiền | Lưu lựa chọn, không tự tạo PAYMENT; điều khoản mới xóa lựa chọn/chấp thuận cũ | JdbcNghiepVuTest, GiaoDienTest |
 | Duy/Dũng | Thu cọc khi chờ duyệt; hai đơn cùng cọc cho một xe | Chỉ thu sau chấp thuận, chưa giữ lịch; chỉ một đơn được xác nhận lịch trùng | JdbcNghiepVuTest |
 | Huy/Duy | Thiếu CCCD trước chấp thuận/QR/thu cọc; bổ sung rồi thử lại | Từ chối khi thiếu; chưa nhận tiền vẫn bổ sung được để tiếp tục, nhận tiền rồi khóa | JdbcNghiepVuTest |
@@ -92,7 +92,7 @@ Mỗi test JDBC thực hiện nhiều bước bằng service thật và đọc l
 1. Mở MainApp, đăng ký một khách mới, cập nhật CCCD; chọn nhiều xe và gửi yêu cầu. Đối chiếu SQL: một CUSTOMER, một BOOKING, nhiều BOOKING_DETAIL. Gửi chưa giữ lịch.
 2. Đăng nhập nhân viên: tìm đơn bằng mã/tên/biển số, lập cọc/phí muộn; nếu giao tận nơi, tra địa chỉ và duyệt khả năng phục vụ. Quay lại khách để đồng ý điều khoản, rồi nhân viên xác nhận. Với có tài xế, phân công mỗi xe một tài xế đủ điều kiện và kế hoạch phục vụ.
 3. Nhân viên đối soát tiền thực, ghi cọc, xác minh người tự lái nếu cần rồi giao từng xe. Thử giao cùng xe lần hai để thấy bị chặn. Chưa nhận đủ xe thì đơn chưa kết thúc.
-4. Nhận từng xe theo giờ/km thực; xem tạm tính và phụ phí. Thử hoàn trước chốt để thấy bị chặn; chốt sau khi mọi xe đã trả/hủy, thu hoặc hoàn đúng số còn thiếu/dư. Khách xem lại biên bản và tiền của mình.
+4. Nhận từng xe theo giờ/km thực; xem tạm tính và phụ phí. Thử hoàn trước chốt để thấy bị chặn; chốt sau khi mọi xe đã trả/hủy, thu hoặc hoàn đúng số còn thiếu/dư. Khách hàng xem lại biên bản và lịch sử thu/hoàn thuộc đơn thuê tương ứng.
 5. Mở báo cáo theo ngày giao dịch, đối chiếu từng khoản thu/hoàn và số xe. Mở database/20_kiem_tra_nghiem_thu.sql trong SSMS; các nhóm lỗi phải rỗng.
 
 Các thao tác trình diễn ghi dữ liệu thật vào database đang cấu hình. Chỉ ghi đã thu/hoàn khi thực sự đối soát tiền; khi diễn tập phải dùng database kiểm thử, không ghi giả vào sổ đang sử dụng. Không đổi thời gian/trạng thái bằng SQL để tạo bằng chứng hoàn tất trên database chung.
@@ -109,7 +109,7 @@ Các thao tác trình diễn ghi dữ liệu thật vào database đang cấu h�
 
 ## Giới hạn đã chốt
 
-Giỏ chưa gửi nằm trên giao diện, đóng ứng dụng sẽ mất giỏ. Sửa yêu cầu đã gửi dùng hủy/tạo lại; hủy đơn đã xác nhận do nhân viên xử lý theo liên hệ khách. Chưa có admin, GPS, cổng thanh toán, lương, tiền thế chấp riêng, sửa biên bản chính thức hoặc đổi tài xế nhiều ca. Ảnh xe bổ sung sau theo lựa chọn của Hoàng. JDBC trực tiếp phù hợp môi trường đồ án nội bộ; chưa nghiệm thu phát hành cho người dùng công cộng trên Internet. Phạm vi bản nộp được chốt trên Windows; chưa xác nhận chạy trên Mac.
+Giỏ chưa gửi nằm trên giao diện, đóng ứng dụng sẽ mất giỏ. Sửa yêu cầu đã gửi dùng hủy/tạo lại; hủy đơn đã xác nhận do nhân viên xử lý theo liên hệ khách. Chưa có admin, GPS, cổng thanh toán, lương, tiền thế chấp riêng, sửa biên bản chính thức hoặc đổi tài xế nhiều ca. Ảnh xe được bổ sung sau theo phạm vi đã thống nhất. JDBC trực tiếp phù hợp môi trường đồ án nội bộ; chưa nghiệm thu phát hành cho người dùng công cộng trên Internet. Phạm vi bản nộp được chốt trên Windows; chưa xác nhận chạy trên Mac.
 
 ## Kết quả ngày 21/11/2026 sau tích hợp thanh toán
 
@@ -119,8 +119,8 @@ Windows/Java 21/SQL Server: 52 test, không lỗi, không thất bại, không b
 
 Log: target/nghiem-thu-tich-hop-thanh-toan.log; JUnit: target/surefire-reports; ảnh QR: target/thanh-toan-coc-qr.png. Ảnh đã kiểm tra trực quan. Các kết quả target chỉ lưu cục bộ.
 
-Migration 07 và 08 đã kiểm tra chạy lặp trên database riêng, sau đó áp dụng trên server chung. SQL 20 chạy chỉ đọc trên QUAN_LY_THUE_XE, các nhóm lỗi đều rỗng. Database/login/config kiểm thử đã dọn và kiểm tra không còn. Không tạo đơn hoặc ghi thu/hoàn thử vào database chung. Chưa kiểm tra lại trực tiếp ứng dụng trên máy bạn qua Tailscale; kết quả server không thay thế xác nhận ở máy đó.
+Migration 07 và 08 đã kiểm tra chạy lặp trên database riêng, sau đó áp dụng trên server chung. SQL 20 chạy chỉ đọc trên QUAN_LY_THUE_XE, các nhóm lỗi đều rỗng. Database/login/config kiểm thử đã dọn và kiểm tra không còn. Không tạo đơn hoặc ghi thu/hoàn thử vào database chung. Chưa kiểm tra lại trực tiếp ứng dụng trên máy thành viên khác qua Tailscale; kết quả server không thay thế xác nhận ở máy đó.
 
 ERD_V2 giữ BOOKING (1,N) ở BAO_GOM và thêm DepositPaymentMethod trong nguồn Mermaid, đối tượng draw.io, SVG/PNG. PNG giữ độ phân giải 5611 × 6803; vùng thay đổi đã kiểm tra trực quan. Không tăng số thực thể/quan hệ.
 
-Đã chốt với Hoàng: CCCD bắt buộc trước nhận cọc. Service kiểm tra trước chấp thuận điều khoản có cọc, đọc hướng dẫn chuyển khoản khi còn thiếu cọc và ghi thu; nếu chưa nhận tiền thì vẫn bổ sung/sửa được CCCD, đã nhận tiền thì khóa tới khi xử lý xong. Tránh trường hợp nhận cọc rồi bị khóa bổ sung CCCD để xác nhận.
+Quy tắc áp dụng: CCCD bắt buộc trước khi nhận cọc. Service kiểm tra trước chấp thuận điều khoản có cọc, đọc hướng dẫn chuyển khoản khi còn thiếu cọc và ghi thu; nếu chưa nhận tiền thì vẫn bổ sung/sửa được CCCD, đã nhận tiền thì khóa tới khi xử lý xong. Tránh trường hợp nhận cọc rồi bị khóa bổ sung CCCD để xác nhận.

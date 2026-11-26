@@ -273,7 +273,7 @@ public final class DanhMucView extends BorderPane {
     private void dat() {
         var p = phien.get();
         if (p == null || !p.hoatDong()) {
-            throw new SecurityException("Em đăng nhập trước khi gửi yêu cầu thuê.");
+            throw new SecurityException("Vui lòng đăng nhập trước khi gửi yêu cầu thuê.");
         }
         if (chon.isEmpty()) {
             throw new IllegalArgumentException("Chọn ít nhất một xe");
@@ -427,14 +427,18 @@ public final class DanhMucView extends BorderPane {
                                     + " / giờ"
                                     + "\nGiảm trả sớm: "
                                     + row.gia().tyLeTraSom().stripTrailingZeros().toPlainString()
-                                    + "% giá trị phần nguyên ngày chưa dùng, gồm phụ thu tài xế khi có."));
+                                    + "% giá trị phần nguyên ngày chưa dùng, gồm phụ thu tài xế khi"
+                                    + " có."));
         }
         rows.add(
                 Ui.nhan(
-                        "\nPhí trả muộn được tính theo số giờ từ giờ hẹn trả đến giờ nhận lại, làm tròn lên; mỗi giờ muộn nhân phí theo loại xe."));
+                        "\n"
+                            + "Phí trả muộn được tính theo số giờ từ giờ hẹn trả đến giờ nhận lại,"
+                            + " làm tròn lên; mỗi giờ muộn nhân phí theo loại xe."));
         rows.add(
                 Ui.nhan(
-                        "Đồng ý điều khoản chưa có nghĩa là đã thanh toán hoặc đã được giữ lịch xe. Sau khi đồng ý, yêu cầu sẽ được gửi cho nhân viên duyệt."));
+                        "Đồng ý điều khoản chưa có nghĩa là đã thanh toán hoặc đã được giữ lịch xe."
+                            + " Sau khi đồng ý, yêu cầu sẽ được gửi cho nhân viên duyệt."));
         rows.add(Ui.nhan("Số tiền cọc: " + Ui.tien(coc)));
         var taiCuaHang = new RadioButton("Thanh toán tại cửa hàng khi nhận xe");
         var chuyenKhoan = new RadioButton("Đặt cọc trực tuyến bằng chuyển khoản");
@@ -470,7 +474,8 @@ public final class DanhMucView extends BorderPane {
                                                                             : null;
                                                     if (!dongY.isSelected()) {
                                                         throw new IllegalArgumentException(
-                                                                "Đọc và xác nhận đồng ý điều khoản trước khi gửi yêu cầu.");
+                                                                "Đọc và xác nhận đồng ý điều khoản"
+                                                                    + " trước khi gửi yêu cầu.");
                                                     }
                                                     if (method == null) {
                                                         throw new IllegalArgumentException(
@@ -526,10 +531,12 @@ public final class DanhMucView extends BorderPane {
                             lapHo
                                     ? "Đã lập đơn #"
                                             + id
-                                            + " cho khách. Đóng cửa sổ này để trở về Quản lý đơn thuê."
+                                            + " cho khách. Đóng cửa sổ này để trở về Quản lý đơn"
+                                            + " thuê."
                                     : "Đã gửi đơn #"
                                             + id
-                                            + ". Yêu cầu đang chờ nhân viên duyệt; xem tiến độ trong tab Đơn thuê của tôi.");
+                                            + ". Yêu cầu đang chờ nhân viên duyệt; xem tiến độ"
+                                            + " trong tab Đơn thuê của tôi.");
                     if (daGuiDon != null) {
                         daGuiDon.accept(id);
                     }

@@ -499,10 +499,7 @@ public final class DonThueView extends BorderPane {
         f.chu("Tên địa điểm", "");
         f.chu("Địa chỉ", "");
         f.chu("Điện thoại", "");
-        var m =
-                Ui.nhan(
-                        "Thêm địa điểm cửa hàng hỗ trợ để khách chọn. Không ghi địa chỉ mẫu như địa"
-                                + " chỉ thật.");
+        var m = Ui.nhan("Địa điểm nhận xe do cửa hàng hỗ trợ sẽ hiển thị để khách hàng lựa chọn.");
         var body = new VBox(12, f, m);
         var d = Ui.hopThoai(getScene().getWindow(), "Thêm địa điểm phục vụ", body);
         body.getChildren()

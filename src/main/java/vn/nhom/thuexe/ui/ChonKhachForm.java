@@ -29,7 +29,8 @@ public final class ChonKhachForm extends VBox {
         tim.setAccessibleText("Tìm khách hàng");
         ketQua.setAccessibleText("Kết quả tìm khách hàng");
         ketQua.setPrefHeight(130);
-        ketQua.setPlaceholder(Ui.nhan("Không có hồ sơ phù hợp. Em có thể thêm khách mới."));
+        ketQua.setPlaceholder(
+                Ui.nhan("Không tìm thấy hồ sơ phù hợp. Có thể thêm hồ sơ khách hàng mới."));
         ketQua.setCellFactory(
                 l ->
                         new ListCell<>() {

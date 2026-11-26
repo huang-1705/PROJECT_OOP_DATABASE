@@ -151,7 +151,7 @@ public final class Ui {
     public static void loi(Label label, Throwable ex) {
         label.setText(
                 ex.getMessage() == null
-                        ? "Không xử lý được thao tác. Em thử nạp lại dữ liệu."
+                        ? "Không thể thực hiện thao tác. Vui lòng nạp lại dữ liệu và thử lại."
                         : ex.getMessage());
         if (!label.getStyleClass().contains("error")) {
             label.getStyleClass().add("error");
