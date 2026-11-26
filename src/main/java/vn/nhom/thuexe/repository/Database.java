@@ -55,7 +55,7 @@ public final class Database {
                             s.execute();
                             if (s.getInt(1) < 0) {
                                 throw new IllegalStateException(
-                                        "Dữ liệu đang được cập nhật. Em thử lại sau.");
+                                        "Dữ liệu đang được cập nhật. Vui lòng thử lại sau.");
                             }
                         }
                         T result = job.chay(c);
@@ -118,6 +118,8 @@ public final class Database {
                     "Thông tin bị trùng (tên đăng nhập, CCCD, biển số hoặc giấy phép).", ex);
         }
         return new IllegalStateException(
-                "Không thể xử lý dữ liệu. Kiểm tra kết nối và cấu hình database.", ex);
+                "Không thể xử lý dữ liệu. Vui lòng thử lại sau hoặc liên hệ cửa hàng để được hỗ"
+                    + " trợ.",
+                ex);
     }
 }

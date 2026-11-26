@@ -211,7 +211,8 @@ public final class DatThueService {
             throw new IllegalArgumentException("Chọn cách thanh toán tiền cọc hợp lệ");
         }
         if (!tuDongDongY && phuongThucCoc != null) {
-            throw new IllegalArgumentException("Nhân viên lập hộ không chọn phương thức cọc thay khách");
+            throw new IllegalArgumentException(
+                    "Nhân viên lập hộ không chọn phương thức cọc thay khách");
         }
         int ngay = ThoiGianThue.soNgayTinhTien(tu, den);
         if (daXem.isEmpty()
@@ -248,7 +249,8 @@ public final class DatThueService {
                     for (var g : daXem) {
                         if (!baoGia(c, g.maXe(), ngay, driver, now).equals(g)) {
                             throw new IllegalStateException(
-                                    "Giá đã thay đổi. Em nạp lại và xem giá trước khi gửi.");
+                                    "Giá thuê đã thay đổi. Vui lòng nạp lại danh sách và kiểm tra"
+                                        + " giá trước khi gửi yêu cầu.");
                         }
                         var status =
                                 danhSach(
@@ -260,7 +262,8 @@ public final class DatThueService {
                                 || !status.getFirst().equals("SAN_SANG")
                                 || kho.trungXe(c, g.maXe(), tu, den, 0)) {
                             throw new IllegalStateException(
-                                    "Xe không còn khả dụng. Em lọc lại danh sách.");
+                                    "Xe không còn khả dụng. Vui lòng chọn xe khác hoặc đổi thời"
+                                        + " gian thuê.");
                         }
                     }
                     KiemTra.tien(
@@ -268,10 +271,11 @@ public final class DatThueService {
                                     .map(GiaThue::tong)
                                     .reduce(BigDecimal.ZERO, BigDecimal::add),
                             "Tổng tiền thuê nhiều xe");
-                    var coc = tinhTienCoc(
-                            daXem.stream()
-                                    .map(GiaThue::tong)
-                                    .reduce(BigDecimal.ZERO, BigDecimal::add));
+                    var coc =
+                            tinhTienCoc(
+                                    daXem.stream()
+                                            .map(GiaThue::tong)
+                                            .reduce(BigDecimal.ZERO, BigDecimal::add));
                     if (tuDongDongY && coc.signum() > 0) {
                         kiemTraHoSoNhanCoc(c, khach);
                     }
@@ -300,8 +304,11 @@ OUTPUT INSERTED.BookingID VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
                                             note)
                                     .getFirst();
                     var xeTheoMa =
-                            new XeRepository().docTatCa(c).stream()
-                                    .collect(java.util.stream.Collectors.toMap(Xe::getMaXe, x -> x));
+                            new XeRepository()
+                                    .docTatCa(c).stream()
+                                            .collect(
+                                                    java.util.stream.Collectors.toMap(
+                                                            Xe::getMaXe, x -> x));
                     for (var g : daXem) {
                         sua(
                                 c,
@@ -327,8 +334,8 @@ VALUES(?,?,?,?,?,?,?,?,?,?)
                         sua(
                                 c,
                                 "UPDATE dbo.BOOKING SET RequiredDeposit=?,TermsSetAt=SYSDATETIME(),"
-                                        + "TermsAcceptedAt=SYSDATETIME(),TermsAcceptedByAccountID=?,"
-                                        + "DepositPaymentMethod=? WHERE BookingID=?",
+                                    + "TermsAcceptedAt=SYSDATETIME(),TermsAcceptedByAccountID=?,DepositPaymentMethod=?"
+                                    + " WHERE BookingID=?",
                                 coc,
                                 p.maTaiKhoan(),
                                 phuongThucCoc,

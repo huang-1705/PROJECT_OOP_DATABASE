@@ -187,7 +187,7 @@ public final class DonCuaToiView extends BorderPane {
         huy.setDisable(don == null || !don.trangThai().equals("CHO_DUYET"));
         if (don == null) {
             tieuDe.setText("Chọn một đơn để xem chi tiết");
-            huongDan.setText("Các yêu cầu thuê và lịch sử của em sẽ xuất hiện tại đây.");
+            huongDan.setText("Yêu cầu thuê và lịch sử thuê xe sẽ hiển thị tại đây.");
             chiTiet.setText("");
             return;
         }
@@ -284,18 +284,19 @@ public final class DonCuaToiView extends BorderPane {
                                             + " điều khoản."
                                     : don.phuongThucCoc() != null
                                                     && don.phuongThucCoc().equals("BANK_TRANSFER")
-                                            ? "Em đã chọn chuyển khoản tiền cọc. Nhân viên ghi nhận"
+                                            ? "Đã chọn chuyển khoản tiền cọc. Nhân viên ghi nhận"
                                                     + " khi đối soát được tiền; đơn chưa được giữ"
                                                     + " lịch dù đã cọc."
-                                            : "Em đã đồng ý điều khoản. Chờ cửa hàng xác nhận và"
-                                                    + " giữ lịch xe.";
+                                            : "Đã đồng ý điều khoản. Yêu cầu đang chờ cửa hàng xác"
+                                                  + " nhận và giữ lịch xe.";
             case "DA_XAC_NHAN" ->
                     "Đơn đã giữ lịch. Liên hệ cửa hàng để đối soát cọc trước khi nhận xe.";
             case "DANG_THUE" ->
-                    "Em đang sử dụng xe. Khi muốn trả xe, liên hệ cửa hàng để hẹn nhận lại.";
+                    "Đơn đang trong thời gian thuê. Khi cần trả xe, vui lòng liên hệ cửa hàng để"
+                        + " hẹn nhận lại.";
             case "DA_TRA_XE" ->
                     "Cửa hàng đã nhận lại xe. Theo dõi quyết toán và khoản cần thu / hoàn.";
-            case "HOAN_TAT" -> "Đơn đã hoàn tất. Em có thể xem lại biên bản và lịch sử thu / hoàn.";
+            case "HOAN_TAT" -> "Đơn đã hoàn tất. Có thể xem lại biên bản và lịch sử thu / hoàn.";
             case "DA_HUY" ->
                     "Yêu cầu đã hủy. Nếu có tiền đã thu, xem tiến độ hoàn trong lịch sử thanh"
                             + " toán.";

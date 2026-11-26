@@ -107,7 +107,7 @@ public final class MainApp {
                             dangKy
                                     ? "Mật khẩu từ 8 đến 128 ký tự. Tài khoản đăng ký là khách"
                                             + " hàng."
-                                    : "Dùng tài khoản ứng dụng của em.");
+                                    : "Vui lòng nhập tên đăng nhập và mật khẩu.");
             var body = new VBox(12, f, message);
             body.setPadding(new javafx.geometry.Insets(12));
             var d = Ui.hopThoai(stage, dangKy ? "Đăng ký khách hàng" : "Đăng nhập", body);
@@ -128,7 +128,7 @@ public final class MainApp {
                                                                                     + " khẩu"))) {
                                                     java.util.Arrays.fill(secret, '\0');
                                                     throw new IllegalArgumentException(
-                                                            "Hai mật khẩu chưa khớp");
+                                                            "Mật khẩu nhập lại không khớp.");
                                                 }
                                                 password.clear();
                                                 if (dangKy) {

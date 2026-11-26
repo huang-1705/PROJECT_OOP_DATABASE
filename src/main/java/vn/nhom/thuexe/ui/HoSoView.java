@@ -228,25 +228,21 @@ public final class HoSoView extends BorderPane {
         list.getItems()
                 .setAll(
                         data.stream()
-                                .filter(
-                                        o -> phuHopBoLoc(
-                                                o,
-                                                boLoc.getValue(),
-                                                ngay))
+                                .filter(o -> phuHopBoLoc(o, boLoc.getValue(), ngay))
                                 .filter(
                                         o -> {
-                                                String s =
-                                                        o instanceof KhachHang k
-                                                                ? k.toString()
-                                                                        + " "
-                                                                        + Objects.toString(k.cccd(), "")
-                                                                : o.toString()
-                                                                        + " "
-                                                                        + ((TaiXe) o).dienThoai()
-                                                                        + " "
-                                                                        + ((TaiXe) o).soGiayPhep();
+                                            String s =
+                                                    o instanceof KhachHang k
+                                                            ? k.toString()
+                                                                    + " "
+                                                                    + Objects.toString(k.cccd(), "")
+                                                            : o.toString()
+                                                                    + " "
+                                                                    + ((TaiXe) o).dienThoai()
+                                                                    + " "
+                                                                    + ((TaiXe) o).soGiayPhep();
 
-                                                return chuanHoaTimKiem(s).contains(q);
+                                            return chuanHoaTimKiem(s).contains(q);
                                         })
                                 .toList());
         }
@@ -336,7 +332,7 @@ private static boolean phuHopBoLoc(
         f.chu("Hạng giấy phép", t == null ? "" : t.hangGiayPhep());
         f.ngay("Hạn giấy phép", t == null ? null : t.hanGiayPhep());
         f.chu("Kinh nghiệm năm (có thể trống)", t == null ? null : t.namKinhNghiem());
-        var msg = Ui.nhan("Tài xế hưởng lương cố định. Không khai báo phí lái theo giờ.");
+        var msg = Ui.nhan("Thông tin giấy phép được dùng để kiểm tra điều kiện phân công tài xế.");
         var body = new VBox(12, Ui.cuon(f), msg);
         body.setPrefHeight(620);
         var d = Ui.hopThoai(getScene().getWindow(), "Hồ sơ tài xế", body);

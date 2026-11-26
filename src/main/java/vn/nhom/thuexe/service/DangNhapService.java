@@ -112,7 +112,7 @@ public final class DangNhapService {
 
     public static void kiemTra(Connection c, PhienDangNhap p) throws SQLException {
         if (p == null || !p.hoatDong()) {
-            throw new SecurityException("Em cần đăng nhập lại.");
+            throw new SecurityException("Vui lòng đăng nhập lại để tiếp tục.");
         }
         var rows = danhSach(c, SQL + " WHERE a.AccountID=?", DangNhapService::map, p.maTaiKhoan());
         if (rows.isEmpty() || !rows.getFirst().hoatDong()) {
@@ -125,7 +125,7 @@ public final class DangNhapService {
                 || (p.vaiTro() == PhienDangNhap.VaiTro.NHAN_VIEN
                         && !Objects.equals(a.nhanVien(), p.maHoSo()))) {
             p.dangXuat();
-            throw new SecurityException("Chủ tài khoản đã thay đổi. Em đăng nhập lại.");
+            throw new SecurityException("Thông tin tài khoản đã thay đổi. Vui lòng đăng nhập lại.");
         }
     }
 
@@ -139,7 +139,8 @@ public final class DangNhapService {
     public static void chuHoSo(Connection c, PhienDangNhap p, long khach) throws SQLException {
         kiemTra(c, p);
         if (p.vaiTro() != PhienDangNhap.VaiTro.NHAN_VIEN && p.maHoSo() != khach) {
-            throw new SecurityException("Em chỉ được xem hoặc sửa hồ sơ của mình.");
+            throw new SecurityException(
+                    "Chỉ có thể xem hoặc chỉnh sửa hồ sơ thuộc tài khoản đang đăng nhập.");
         }
     }
 }

@@ -11,11 +11,11 @@ Hướng tới khách du lịch thuê xe qua đêm hoặc nhiều ngày. Ứng d
 | Nghiệp vụ | Khách hàng | Nhân viên văn phòng |
 |---|---|---|
 | Xe, lịch và giá | Xem thông tin được công bố và báo giá | Quản lý xe, địa điểm, biểu giá; kiểm tra lịch |
-| Hồ sơ | Xem/sửa thông tin được phép của mình | Quản lý hồ sơ phục vụ thuê, kiểm tra giấy tờ |
-| Đặt thuê | Lập/gửi và theo dõi yêu cầu của mình | Lập hộ, tiếp nhận, xác nhận hoặc từ chối |
+| Hồ sơ | Xem/sửa thông tin hồ sơ cá nhân được phép cập nhật | Quản lý hồ sơ phục vụ thuê, kiểm tra giấy tờ |
+| Đặt thuê | Lập/gửi và theo dõi yêu cầu do khách hàng đứng tên | Lập hộ, tiếp nhận, xác nhận hoặc từ chối |
 | Tài xế | Xem thông tin cần thiết khi đã phân công | Chọn tài xế đủ điều kiện cho từng xe |
-| Hủy/thay đổi | Đề nghị xử lý yêu cầu của mình | Xử lý, ghi lý do và thỏa thuận với khách |
-| Giao nhận, phụ phí | Xem hồ sơ của lần thuê mình đứng tên | Ghi giao/nhận từng xe và khoản phát sinh |
+| Hủy/thay đổi | Đề nghị xử lý yêu cầu do khách hàng đứng tên | Xử lý, ghi lý do và thỏa thuận với khách |
+| Giao nhận, phụ phí | Xem hồ sơ của lần thuê do khách hàng đứng tên | Ghi giao/nhận từng xe và khoản phát sinh |
 | Tiền | Xem cọc yêu cầu, giao dịch và số còn thu/hoàn | Ghi nhận tiền thực thu/hoàn và quyết toán |
 | Báo cáo | Không xem báo cáo toàn cửa hàng | Xem hoạt động, quá hạn và đối soát tiền |
 
@@ -27,7 +27,7 @@ Khách không tự xác nhận booking, đổi giá, phân công tài xế hoặ
 2. EMPLOYEE chia toàn phần, loại trừ thành DRIVER và OFFICE_EMPLOYEE. VEHICLE chia tương tự thành CAR và MOTORBIKE. Xăng/điện là loại năng lượng của xe. Không cho một đối tượng đồng thời thuộc hai loại con trong cùng nhóm chuyên biệt hóa.
 3. ACCOUNT có tên đăng nhập duy nhất và thông tin băm mật khẩu. Mỗi tài khoản thuộc đúng một CUSTOMER hoặc một OFFICE_EMPLOYEE; không được thuộc cả hai hoặc không thuộc ai. Vai trò phải khớp hồ sơ. Mỗi hồ sơ có tối đa một tài khoản; nhân viên phải có tài khoản hoạt động để dùng ứng dụng.
 4. Hồ sơ khách có thể tồn tại không có tài khoản khi nhân viên lập hộ. DRIVER chưa cần tài khoản riêng. Một người làm nhân viên vẫn có thể có hồ sơ khách khi thuê xe.
-5. Khách chỉ truy cập dữ liệu thuộc mình. Tài khoản bị khóa không được tiếp tục thực hiện nghiệp vụ; khách đăng ký không tự cấp quyền nhân viên. Tài khoản nhân viên được khởi tạo nội bộ, chưa có OTP/khôi phục mật khẩu trực tuyến.
+5. Khách hàng chỉ được truy cập dữ liệu thuộc hồ sơ cá nhân. Tài khoản bị khóa không được tiếp tục thực hiện nghiệp vụ; khách đăng ký không tự cấp quyền nhân viên. Tài khoản nhân viên được khởi tạo nội bộ, chưa có OTP/khôi phục mật khẩu trực tuyến.
 6. Tailscale cấp kết nối mạng; SQL Login cấp quyền database; ACCOUNT xác định người sử dụng ứng dụng. Chúng không thay thế nhau. Mô hình JDBC trực tiếp hiện phục vụ đồ án nội bộ; quyền SQL rộng có thể vượt giới hạn giao diện, chưa coi đây là hệ thống phát hành cho khách thật.
 7. Bản triển khai dùng PBKDF2WithHmacSHA256 của JDK, 600.000 vòng, salt ngẫu nhiên 16 byte và kết quả 32 byte. PasswordHash lưu cả định dạng, số vòng, salt và hash; không lưu mật khẩu rõ. Mật khẩu đăng ký dài 8–128 ký tự. Trạng thái tài khoản/hồ sơ được kiểm tra lại khi thao tác; đăng xuất vô hiệu phiên cũ.
 
@@ -213,7 +213,7 @@ Quyết toán cuối chỉ khi mọi chi tiết DA_TRA hoặc HUY_CHUA_GIAO. N�
 
 ## NV17 Báo cáo và truy vết
 
-Khách xem hồ sơ thuê, xe, biên bản, phụ phí và tiền thuộc mình. Nhân viên xem booking theo trạng thái, lượt xe thuê, xe quá hạn, thu/hoàn/thu ròng theo ngày giao dịch và công nợ tại thời điểm báo cáo. Công nợ bỏ qua tiền thuê dự kiến của CHO_DUYET, nhưng gồm khoản phải hoàn của DA_HUY/TU_CHOI đã nhận cọc. Dòng tiền theo ngày vẫn ghi các khoản cọc thực thu khi chờ duyệt. Số booking khác số xe được thuê. Bộ lọc thời gian phải nêu dùng ngày tạo, lịch thuê hay ngày giao dịch.
+Khách hàng chỉ được xem hồ sơ thuê, xe, biên bản, phụ phí và các khoản tiền thuộc hồ sơ cá nhân. Nhân viên xem booking theo trạng thái, lượt xe thuê, xe quá hạn, thu/hoàn/thu ròng theo ngày giao dịch và công nợ tại thời điểm báo cáo. Công nợ bỏ qua tiền thuê dự kiến của CHO_DUYET, nhưng gồm khoản phải hoàn của DA_HUY/TU_CHOI đã nhận cọc. Dòng tiền theo ngày vẫn ghi các khoản cọc thực thu khi chờ duyệt. Số booking khác số xe được thuê. Bộ lọc thời gian phải nêu dùng ngày tạo, lịch thuê hay ngày giao dịch.
 
 Một booking ba xe và hai giao dịch có thể tạo sáu dòng khi ghép dữ liệu; không cộng tiền trực tiếp trên kết quả bị nhân dòng. Tổng hợp theo đúng cấp trước khi ghép. Không gọi tiền cọc hoặc thu ròng là doanh thu kế toán khi chưa có quy tắc ghi nhận doanh thu.
 
@@ -221,7 +221,7 @@ Giữ được người lập hộ/xác nhận, người kiểm tra giấy phép
 
 ## NV18 Điều kiện triển khai để không phá quy tắc
 
-Các quy tắc quyền/chủ sở hữu/trạng thái phải được kiểm tra tại service, không chỉ ẩn nút. Repository đọc/ánh xạ dữ liệu dùng chung; service có thể thực hiện câu SQL trong transaction nghiệp vụ do mình điều phối, cùng Connection và kiểm tra quyền. View không truy cập SQL trực tiếp. Khi một thao tác cần cập nhật nhiều bản ghi liên quan, phải bảo đảm cùng thành công hoặc cùng không được ghi dở.
+Các quy tắc quyền/chủ sở hữu/trạng thái phải được kiểm tra tại service, không chỉ ẩn nút. Repository đọc/ánh xạ dữ liệu dùng chung; service có thể thực hiện câu SQL trong transaction nghiệp vụ do service điều phối, cùng Connection và kiểm tra quyền. View không truy cập SQL trực tiếp. Khi một thao tác cần cập nhật nhiều bản ghi liên quan, phải bảo đảm cùng thành công hoặc cùng không được ghi dở.
 
 Xác nhận lịch phải kiểm tra và ghi trong cùng transaction với chiến lược khóa/cô lập phù hợp. PK/FK và kiểm tra trùng mã không tự ngăn mọi khoảng giờ chồng lấn; cần thử hai phiên đồng thời. Ghi giao dịch và thay trạng thái liên quan phải chống gửi lặp và rollback khi lỗi. Cách tổ chức code xem tài liệu cấu trúc; thay đổi schema qua script được review, không chạy SQL chỉ vì sửa tài liệu.
 
@@ -295,6 +295,6 @@ Kiểm tra bắt buộc: chặn chuyển lần hai/chuyển ngược/thiếu ng�
 
 Giỏ chọn xe là bản soạn tạm trên giao diện, không có trạng thái NHAP trong BOOKING. Đóng ứng dụng sẽ mất giỏ chưa gửi; sau khi gửi, BOOKING bắt đầu ở CHO_DUYET. Việc sửa yêu cầu đã gửi áp dụng hủy/tạo mới theo NV12. Khách liên hệ cửa hàng để hủy đơn đã xác nhận hoặc hủy riêng xe chưa giao; nhân viên ghi nhận lý do tại màn hình giao nhận.
 
-Khách xem tên, số điện thoại và kế hoạch phục vụ của tài xế trong đơn của mình bằng nút Tài xế phụ trách. Không cung cấp danh sách toàn bộ hồ sơ tài xế cho khách. Kết quả sau chuyển tự lái nêu rõ thời điểm chuyển; người lái cũ được giữ để tra lịch sử.
+Khách xem tên, số điện thoại và kế hoạch phục vụ của tài xế trong đơn thuê do khách hàng đứng tên bằng nút Tài xế phụ trách. Không cung cấp danh sách toàn bộ hồ sơ tài xế cho khách. Kết quả sau chuyển tự lái nêu rõ thời điểm chuyển; người lái cũ được giữ để tra lịch sử.
 
 Các ca nghiệm thu và cách chạy xem [kiem-thu-nghiep-vu.md](kiem-thu-nghiep-vu.md).
