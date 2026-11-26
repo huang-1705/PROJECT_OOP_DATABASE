@@ -2,9 +2,9 @@
 
 ## 1 Kiến trúc tổng thể
 
-Toàn bộ thư mục này là MỘT dự án JavaFX dùng chung cho Hoàng, Huy, Duy và Dũng. Không tạo bốn project Maven hoặc bốn thư mục main theo tên người. Mỗi thành viên tạo file thuộc chức năng được phân công trong các thư mục có sẵn và làm việc trên nhánh Git tương ứng.
+Kho mã được chia theo hai môn: OOP/ chứa dự án Maven/JavaFX; CSDL/ chứa SQL, ERD và mô tả thiết kế dữ liệu; docs/ chứa tài liệu dùng chung. Ứng dụng vẫn là MỘT hệ thống JavaFX dùng chung cho Hoàng, Huy, Duy và Dũng. Không tạo bốn project Maven hoặc bốn thư mục main theo tên người. Mỗi thành viên tạo file thuộc chức năng được phân công trong các thư mục có sẵn và làm việc trên nhánh Git tương ứng.
 
-Phạm vi đã chốt: hai giao diện khách hàng/nhân viên, một hợp đồng nhiều xe, giá thuê xe theo ngày 24 giờ có mức áp cho cả lượt và giảm tiền trả sớm theo nguyên ngày chưa dùng. Chi tiết phạm vi và cách vận hành nằm trong [yêu cầu](diagrams/mo-ta-thiet-ke-du-lieu.md) và [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md); trách nhiệm từng người nằm trong [phân công](phan-cong.md).
+Phạm vi đã chốt: hai giao diện khách hàng/nhân viên, một hợp đồng nhiều xe, giá thuê xe theo ngày 24 giờ có mức áp cho cả lượt và giảm tiền trả sớm theo nguyên ngày chưa dùng. Chi tiết phạm vi và cách vận hành nằm trong [yêu cầu](../CSDL/thiet-ke/mo-ta-thiet-ke-du-lieu.md) và [quy tắc nghiệp vụ](quy-tac-nghiep-vu.md); trách nhiệm từng người nằm trong [phân công](phan-cong.md).
 
 ### Sơ đồ kiến trúc bên trong ứng dụng
 
@@ -56,82 +56,77 @@ ACCOUNT xác định người sử dụng ứng dụng, SQL Login cấp quyền 
 | Tên đang nói tới | Là gì | Có phải chứa toàn bộ bài không |
 |---|---|---|
 | Nhánh Git main | Một phiên bản mã nguồn được cả nhóm tích hợp/review | Không phải thư mục hay file; có thể chứa cả src, docs, database... |
-| Thư mục src/main/ | Nơi chứa code và tài nguyên CHÍNH của ứng dụng theo quy ước Maven | Có code ứng dụng của cả bốn người, nhưng không chứa mọi tài liệu hay test |
+| Thư mục OOP/src/main/ | Nơi chứa code và tài nguyên CHÍNH của ứng dụng theo quy ước Maven | Có code ứng dụng của cả bốn người, nhưng không chứa mọi tài liệu hay test |
 | File MainApp.java | Lớp khởi chạy JavaFX, dựng cửa sổ đầu tiên và điều hướng theo phiên đăng nhập | Gọi các view; không dồn SQL và nghiệp vụ vào file này |
 
-Ví dụ Duy đứng trên nhánh feature/duy-dat-nhieu-xe vẫn viết vào src/main/java và src/main/resources. Chữ main trong đường dẫn không yêu cầu Duy chuyển sang nhánh Git main. Nhánh thay đổi PHIÊN BẢN file, không phải một thư mục tên feature bên trong dự án.
+Ví dụ Duy đứng trên nhánh feature/duy-dat-nhieu-xe vẫn viết vào OOP/src/main/java và OOP/src/main/resources. Chữ main trong đường dẫn không yêu cầu Duy chuyển sang nhánh Git main. Nhánh thay đổi PHIÊN BẢN file, không phải một thư mục tên feature bên trong dự án.
 
 ### Đọc danh sách xe bằng JDBC
 
-Chạy `vn.nhom.thuexe.MainApp`, cấu hình tại `config/database.app.properties`. Sao chép từ file cấu hình ví dụ rồi điền SQL Login được cấp quyền; không đưa mật khẩu lên Git. Mở project từ thư mục có `pom.xml` để tìm đúng cấu hình và tài nguyên.
+Chạy `vn.nhom.thuexe.MainApp`, cấu hình tại `OOP/config/database.app.properties`. Sao chép từ file cấu hình ví dụ rồi điền SQL Login được cấp quyền; không đưa mật khẩu lên Git. Mở project từ thư mục có `pom.xml` để tìm đúng cấu hình và tài nguyên.
 
 `XeRepository.docTatCa(Connection)` đọc VEHICLE cùng CAR/MOTORBIKE và tạo đối tượng OTo/XeMay. Xe thiếu loại con hoặc thuộc cả hai loại làm thao tác đọc báo lỗi, không bị bỏ qua âm thầm. Kết nối, statement và kết quả được đóng sau khi đọc. Giao diện nạp dữ liệu nền, có nút nạp lại, phân biệt lỗi đọc với bảng rỗng. Dữ liệu cập nhật từ SSMS xuất hiện sau khi nạp lại.
 
-`database/19_du_lieu_khoi_tao.sql` bổ sung bộ dữ liệu khởi tạo khi danh mục xe còn trống. Dữ liệu kiểm thử nằm riêng trong database/tests/ và chỉ được nạp vào database kiểm thử. MainApp đọc/ghi SQL Server qua service và repository.
+`CSDL/sql/19_du_lieu_khoi_tao.sql` bổ sung bộ dữ liệu khởi tạo khi danh mục xe còn trống. Dữ liệu kiểm thử nằm riêng trong CSDL/sql/tests/ và chỉ được nạp vào database kiểm thử. MainApp đọc/ghi SQL Server qua service và repository.
 
 ## 2 Thư mục gốc của dự án nằm ở đâu
 
-Máy Hoàng đang dùng E:\Hoctap\Doan\quan-ly-thue-xe. Sau clone, máy của các thành viên thường có thư mục PROJECT_OOP_DATABASE. Tên khác nhau vẫn được; thư mục gốc là nơi chứa pom.xml, README.md và mvnw. Mở chính thư mục đó bằng IDE, chạy lệnh Maven tại đó; không mở riêng thư mục java/ rồi tạo project khác.
+Gốc Git trên máy Hoàng là E:\Hoctap\Doan\quan-ly-thue-xe; sau clone có thể mang tên PROJECT_OOP_DATABASE. Gốc Git chứa OOP/, CSDL/, docs/ và README.md rỗng. Thư mục dự án Maven là OOP/, chứa pom.xml, mvnw và src/. NetBeans mở OOP/ bằng File → Open Project; VS Code mở OOP/ để chạy Java. Chạy Maven trong OOP/ và thực hiện các lệnh Git theo hướng dẫn từ gốc kho mã.
 
 ## 3 Cây thư mục
 
-Các README nhỏ và file giữ thư mục trống được lược khỏi cây. Cấu hình có mật khẩu và `target/` là dữ liệu cục bộ, không được commit.
+Các README nhỏ và file giữ thư mục trống được lược khỏi cây. Cấu hình có mật khẩu và `OOP/target/` là dữ liệu cục bộ, không được commit.
 
 ```text
 quan-ly-thue-xe/
-├── README.md                           Để trống
-├── pom.xml                             JDK, thư viện và plugin Maven
-├── mvnw                                Maven Wrapper: Mac/Linux
-├── mvnw.cmd                            Maven Wrapper: Windows
-├── .mvn/wrapper/                       Phiên bản và checksum Maven
-├── .gitignore                          Loại file cục bộ khỏi Git
-├── .gitattributes                      Quy ước xuống dòng
-├── .git/                               Lịch sử Git cục bộ
-│
-├── config/                             Cấu hình khi chạy
-│   ├── database.app.example.properties Mẫu cho MainApp
-│   └── *.properties cục bộ             Tài khoản riêng; không commit
-│
-├── database/                           Script SQL; không phải database thật
-│   ├── README.md                       Để trống
-│   ├── *.sql                               Cấu trúc, migration, dữ liệu mẫu và query
-│   └── tests/                          SQL và script kiểm thử database riêng
-│
-├── docs/
-│   ├── cau-truc-du-an.md               Kiến trúc và thư mục
-│   ├── quy-tac-nghiep-vu.md             Điều kiện xử lý nghiệp vụ
-│   ├── phan-cong.md                    Trách nhiệm và bàn giao
-│   ├── huong-dan-git.md                Workflow nhóm
-│   ├── huong-dan-cai-dat.md            Cài đặt và kiểm tra kết nối
-│   ├── huong-dan-cai-dat.docx          Bản Word hướng dẫn cài đặt
-│   └── diagrams/                      Ảnh/source ERD và hai file mô tả thiết kế
-│
-├── src/
-│   ├── main/                          Phần ứng dụng; khác nhánh Git main
-│   │   ├── java/vn/nhom/thuexe/        Package gốc vn.nhom.thuexe
-│   │   │   ├── MainApp.java            Khởi chạy và điều hướng theo phiên
-│   │   │   ├── config/                Code mở kết nối
-│   │   │   │   └── KetNoiDatabase.java
-│   │   │   ├── tools/                 Công cụ kiểm tra
-│   │   │   │   └── TaoNhanVienNoiBo.java
-│   │   │   ├── model/                 Đối tượng nghiệp vụ
-│   │   │   │   └── enums/             Vai trò, trạng thái...
-│   │   │   ├── ui/                    Dựng giao diện và nhận sự kiện bằng Java
-│   │   │   ├── controller/            Chỗ dành cho controller nếu cần tách sau
-│   │   │   ├── service/               Nghiệp vụ và transaction
-│   │   │   ├── repository/            SQL qua JDBC
-│   │   │   └── exception/             Ngoại lệ khi cần
-│   │   └── resources/vn/nhom/thuexe/
-│   │       ├── view/                  Chỗ dành cho FXML; hiện chưa sử dụng
-│   │       ├── css/                   Màu sắc, font, định dạng
-│   │       └── images/                Ảnh và icon
-│   └── test/java/vn/nhom/thuexe/
-│       └── *Test.java                  Kiểm thử quy tắc, JDBC và JavaFX
-│
-└── target/                            Maven tự sinh; không commit
+├── README.md                           Để rỗng
+├── .gitignore
+├── .gitattributes
+├── OOP/                                Dự án JavaFX / Maven cho môn OOP
+│   ├── pom.xml
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   ├── nbactions.xml                    Chạy MainApp trong NetBeans
+│   ├── .mvn/wrapper/
+│   ├── config/
+│   │   ├── database.app.example.properties
+│   │   └── *.properties cục bộ         Mật khẩu không được commit
+│   ├── src/
+│   │   ├── main/java/vn/nhom/thuexe/
+│   │   │   ├── MainApp.java
+│   │   │   ├── config/
+│   │   │   ├── tools/
+│   │   │   ├── model/
+│   │   │   │   └── enums/
+│   │   │   ├── ui/
+│   │   │   ├── service/
+│   │   │   └── repository/
+│   │   ├── main/resources/vn/nhom/thuexe/
+│   │   │   ├── css/
+│   │   │   └── qr-tien-coc.png
+│   │   └── test/java/vn/nhom/thuexe/
+│   └── target/                         Maven tự sinh; không commit
+├── CSDL/                               Phần thiết kế và SQL cho môn CSDL
+│   ├── thiet-ke/
+│   │   ├── erd.png
+│   │   ├── quan-ly-thue-xe-ERD.drawio.svg
+│   │   ├── mo-ta-thiet-ke-du-lieu.md
+│   │   └── noi-dung-erd.md
+│   └── sql/
+│       ├── *.sql                       Bảng, khóa, dữ liệu và truy vấn
+│       ├── migrations/                 Các cập nhật schema
+│       └── tests/                      Script kiểm thử database riêng
+└── docs/                               Tài liệu chung
+    ├── cau-truc-du-an.md
+    ├── phan-cong.md
+    ├── quy-tac-nghiep-vu.md
+    ├── huong-dan-git.md
+    ├── huong-dan-cai-dat.md             Hướng dẫn hiện hành
+    ├── huong-dan-cai-dat.docx           Bản tham khảo cũ
+    └── kiem-thu-nghiep-vu.md
 ```
 
-`vn/nhom/thuexe/` là đường dẫn gồm ba thư mục, được gộp trên một dòng cho dễ đọc. Chỉ sửa mã nguồn trong `src/`, không sửa kết quả build trong `target/`. `.gitkeep` chỉ giữ thư mục trống trong Git.
+`vn/nhom/thuexe/` là đường dẫn gồm ba thư mục, được gộp trên một dòng cho dễ đọc. Chỉ sửa mã nguồn trong `OOP/src/`, không sửa kết quả build trong `OOP/target/`. `.gitkeep` chỉ giữ thư mục trống trong Git.
 
 ## 4 Chi tiết các thư mục Java theo một ví dụ
 
@@ -201,9 +196,9 @@ Trong test/java/, dùng tên package tương ứng để dễ tìm phần đư�
 
 | Đường dẫn | Loại nội dung | Đưa Git không |
 |---|---|---|
-| config/database.app.example.properties ở gốc | Mẫu cấu hình MainApp | Có |
-| config/database.app.properties ở gốc | SQL Login cục bộ dùng cho MainApp | Không |
-| src/main/java/vn/nhom/thuexe/config/ | Code Java đọc cấu hình và mở kết nối | Có |
+| OOP/config/database.app.example.properties | Mẫu cấu hình MainApp | Có |
+| OOP/config/database.app.properties | SQL Login cục bộ dùng cho MainApp | Không |
+| OOP/src/main/java/vn/nhom/thuexe/config/ | Code Java đọc cấu hình và mở kết nối | Có |
 
 Không chuyển mật khẩu vào resources. KetNoiDatabase đọc cấu hình tính từ thư mục làm việc; dùng `app.db.config` nếu cần chỉ định file khác. Nếu thiếu cấu hình thì tạo từ bản ví dụ, không hardcode mật khẩu vào Java.
 
@@ -214,16 +209,16 @@ Mỗi người tạo Java/CSS theo chức năng được giao, dùng chung model
 ## 9 Cách tự tạo file đúng vị trí
 
 1. Mở project Maven hiện có và tạo nhánh theo nhiệm vụ; không tạo New Project khác.
-2. Xác định loại file cần tạo: Java, FXML, CSS hay SQL. Java đặt trong src/main/java; FXML/CSS/ảnh đặt trong resources; SQL đặt trong database; test đặt trong src/test/java.
+2. Xác định loại file cần tạo: Java, FXML, CSS hay SQL. Java đặt trong OOP/src/main/java; FXML/CSS/ảnh đặt trong resources; SQL đặt trong CSDL/sql; test đặt trong OOP/src/test/java.
 3. Với Java, chọn package đúng trong IDE rồi New Java Class; ví dụ lớp trong service có package vn.nhom.thuexe.service. Không viết code ứng dụng bên trong src/test vì ở đó dành cho kiểm thử.
 4. Với FXML, tạo dưới resources/.../view, gắn Controller bằng đúng tên package/lớp và thống nhất đường dẫn nạp. Tự tạo file khi bắt đầu triển khai, không cần lead tạo sẵn tất cả file rỗng.
-5. Chạy build và các kiểm tra phù hợp, đọc git diff rồi gửi PR. git diff cần phản ánh file src/database/docs có chủ đích, không phải file sửa trong target hoặc mật khẩu cá nhân.
+5. Chạy build và các kiểm tra phù hợp, đọc git diff rồi gửi PR. git diff cần phản ánh file OOP/src, CSDL/sql và docs có chủ đích, không phải file sinh trong OOP/target hoặc mật khẩu cá nhân.
 
 Ví dụ tìm nhanh: muốn đổi màu nút → css; muốn xử lý sự kiện nút → ui; muốn đổi quy tắc tính giá → service; muốn đổi câu truy vấn → repository hoặc truy vấn đang dùng trong service; muốn thêm thuộc tính → model và thiết kế dữ liệu liên quan; muốn đổi cấu trúc bảng → script database theo quy trình duyệt.
 
 ## 10 Database và mã nguồn
 
-SQL Server trên máy Hoàng chứa QUAN_LY_THUE_XE. Thư mục database/ chỉ chứa script dựng và cập nhật. Commit/pull script không tự chạy SQL; nhánh Git cũng không tạo database riêng. Nếu hai nhánh cùng dùng database chung, sửa schema của một nhánh có thể ảnh hưởng nhánh kia.
+SQL Server trên máy Hoàng chứa QUAN_LY_THUE_XE. Thư mục CSDL/sql/ chỉ chứa script dựng và cập nhật. Commit/pull script không tự chạy SQL; nhánh Git cũng không tạo database riêng. Nếu hai nhánh cùng dùng database chung, sửa schema của một nhánh có thể ảnh hưởng nhánh kia.
 
 SQL Server host qua Tailscale: 100.117.170.89, cổng 1433 theo cấu hình hiện tại; cần xác minh khi đổi máy. SSMS dùng host,port; JDBC dùng jdbc:sqlserver://host:port. Tài khoản riêng từng người, User Mapping vào đúng database, quyền đọc/ghi không đồng nghĩa quyền tạo bảng. Mac không cần cài SQL Server engine nếu dùng server chung.
 
@@ -242,7 +237,7 @@ SQL Server host qua Tailscale: 100.117.170.89, cổng 1433 theo cấu hình hi�
 
 ## 12 Tài liệu liên quan
 
-Quyền của hai giao diện và quy tắc dùng chung nằm tại [quy-tac-nghiep-vu.md](quy-tac-nghiep-vu.md), mục NV01 và NV18. Phạm vi bàn giao, người phụ trách và phần phối hợp nằm tại [phan-cong.md](phan-cong.md). Thực thể và quan hệ được mô tả trong [mo-ta-thiet-ke-du-lieu.md](diagrams/mo-ta-thiet-ke-du-lieu.md).
+Quyền của hai giao diện và quy tắc dùng chung nằm tại [quy-tac-nghiep-vu.md](quy-tac-nghiep-vu.md), mục NV01 và NV18. Phạm vi bàn giao, người phụ trách và phần phối hợp nằm tại [phan-cong.md](phan-cong.md). Thực thể và quan hệ được mô tả trong [mo-ta-thiet-ke-du-lieu.md](../CSDL/thiet-ke/mo-ta-thiet-ke-du-lieu.md).
 
 ## Lưu ý đơn vị giá khi triển khai
 
