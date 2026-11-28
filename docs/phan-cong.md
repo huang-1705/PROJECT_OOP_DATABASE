@@ -2,8 +2,8 @@
 
 ## 1 Cơ sở phân công và cách sử dụng
 
-Cập nhật ngày 10 tháng 11 năm 2026 theo phạm vi hai view khách hàng/nhân viên, một hợp đồng nhiều xe, giá ngày 24 giờ theo mức và giảm tiền trả sớm theo nguyên ngày chưa dùng. Đọc ../CSDL/thiet-ke/mo-ta-thiet-ke-du-lieu.md và quy-tac-nghiep-vu.md trước khi tạo lớp/bảng. Admin để sau. Đây là phân công đề xuất; chưa có deadline hay đánh giá năng lực từng người.
-Mỗi người làm trọn chức năng: FXML/CSS liên quan, Controller, Model, Service, Repository, SQL/migration thuộc phạm vi được phân công và ca kiểm tra. Hai view không giao toàn bộ khách hàng cho một người và toàn bộ nhân viên cho người khác; mỗi chủ chức năng làm màn hình của cả hai vai trò khi cần. Bảng dưới giữ phạm vi trách nhiệm; tên file dự kiến được đối chiếu với bản triển khai ở tài liệu kiểm thử nghiệp vụ.
+Cập nhật ngày 10 tháng 11 năm 2026 theo phạm vi hai view khách hàng/nhân viên, một hợp đồng nhiều xe, giá ngày 24 giờ theo mức và giảm tiền trả sớm theo nguyên ngày chưa dùng. Đọc ../CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/mo-ta-thiet-ke-du-lieu.md và quy-tac-nghiep-vu.md trước khi tạo lớp/bảng. Admin để sau. Đây là phân công đề xuất; chưa có deadline hay đánh giá năng lực từng người.
+Mỗi người làm trọn chức năng: giao diện JavaFX/CSS liên quan, Model, Service, Repository, SQL/migration thuộc phạm vi được phân công và ca kiểm tra. Hai view không giao toàn bộ khách hàng cho một người và toàn bộ nhân viên cho người khác; mỗi chủ chức năng làm màn hình của cả hai vai trò khi cần. Bảng dưới giữ phạm vi trách nhiệm; tên file dự kiến được đối chiếu với bản triển khai ở tài liệu kiểm thử nghiệp vụ.
 
 | Người | Trách nhiệm chính | Nhánh ví dụ |
 |---|---|---|
@@ -180,3 +180,35 @@ Chuyển sang tự lái một lần (NV12A): Huy kiểm tra hồ sơ người nh
 ## Đối chiếu bản hoàn thiện
 
 Cả bốn phần tích hợp vào MainApp, dùng chung SQL Server, phiên và service. Giao diện hiện dựng bằng Java/CSS, không yêu cầu FXML. Giỏ chưa gửi là bản soạn trên giao diện; thay yêu cầu đã gửi áp dụng hủy/tạo mới. Tiêu chí từng mã chức năng và bằng chứng kiểm tra xem [kiểm thử nghiệp vụ](kiem-thu-nghiep-vu.md). Bản nộp nghiệm thu trên Windows/Java 21; Mac là môi trường phát triển thêm nếu nhóm cần sau này.
+
+
+## Phân công và tỷ lệ đóng góp phục vụ báo cáo
+
+Nhóm nộp bài: **N24DCCN019**. Tỷ lệ dưới đây được nhóm chốt theo khối lượng nhiệm vụ và trách nhiệm tích hợp, không quy đổi từ số commit hoặc số dòng mã.
+
+### Môn lập trình hướng đối tượng
+
+| Họ tên | MSSV | Nội dung phụ trách | Đóng góp |
+|---|---|---|---|
+| Lăng Mạnh Hoàng | N24DCCN029 | Danh mục xe, biểu giá, điều hướng, JDBC và tích hợp hệ thống | 30% |
+| Nguyễn Đăng Huy | N24DCCN034 | Hồ sơ khách hàng, tài xế, tài khoản, phiên và phân quyền | 20% |
+| Nguyễn Hoàng Thái Duy | N24DCCN023 | Đặt nhiều xe, báo giá, xác nhận, lịch và lựa chọn thanh toán cọc | 25% |
+| Phạm Văn Dũng | N24DCCN019 | Giao nhận, phụ phí, thu hoàn, quyết toán và báo cáo | 25% |
+
+### Môn CSDL phần 1 thiết kế ERD và triển khai SQL
+
+| Họ tên | MSSV | Nội dung phụ trách | Đóng góp |
+|---|---|---|---|
+| Lăng Mạnh Hoàng | N24DCCN029 | ERD/EER, xe và biểu giá; điều phối lược đồ và tích hợp SQL | 30% |
+| Nguyễn Đăng Huy | N24DCCN034 | Hồ sơ khách, nhân viên, tài xế, tài khoản và ràng buộc định danh | 20% |
+| Nguyễn Hoàng Thái Duy | N24DCCN023 | Đơn/chi tiết, khóa ngoại, giá chốt và truy vấn lịch thuê | 25% |
+| Phạm Văn Dũng | N24DCCN019 | Biên bản, phụ phí, thanh toán; đối chiếu toàn vẹn và dữ liệu báo cáo | 25% |
+
+### Môn CSDL phần 2 Chương 22 Database Recovery Techniques
+
+| Họ tên | MSSV | Nội dung phụ trách | Đóng góp |
+|---|---|---|---|
+| Lăng Mạnh Hoàng | N24DCCN029 | Khái niệm, WAL, bộ đệm, checkpoint; tổng hợp báo cáo và tích hợp demo | 25% |
+| Nguyễn Đăng Huy | N24DCCN034 | Deferred/immediate update, shadow paging; bảng so sánh và ví dụ UNDO/REDO | 25% |
+| Nguyễn Hoàng Thái Duy | N24DCCN023 | ARIES, LSN/CLR và truy vết phục hồi; nội dung slide Chương 22 | 25% |
+| Phạm Văn Dũng | N24DCCN019 | 2PC, backup/restore; kịch bản đối chiếu kết quả và kiểm tra demo | 25% |
