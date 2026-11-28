@@ -1,0 +1,47 @@
+{
+  "mainPassed": true,
+  "restoredRows": 3,
+  "rollbackExpected": [
+    1000000,
+    2000000,
+    500000
+  ],
+  "transferExpected": [
+    700000,
+    2300000,
+    500000
+  ],
+  "restoredExpected": [
+    1500000,
+    2000000,
+    500000
+  ],
+  "negativeChecks": [
+    {
+      "scene": "03",
+      "passed": true,
+      "actualDeliveryBatch": true,
+      "errorCode": 51005
+    },
+    {
+      "scene": "04",
+      "passed": true,
+      "actualDeliveryBatch": true,
+      "errorCode": 51007
+    },
+    {
+      "scene": "05",
+      "passed": true,
+      "actualDeliveryBatch": true,
+      "errorCode": 51009
+    },
+    {
+      "scene": "07",
+      "passed": true,
+      "actualDeliveryBatch": true,
+      "errorCode": 51013
+    }
+  ],
+  "recordedDate": "2026-11-27",
+  "scope": "ROLLBACK and full backup/RESTORE in an isolated database; not an implementation of ARIES"
+}
