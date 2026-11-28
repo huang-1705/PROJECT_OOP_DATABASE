@@ -1,3 +1,4 @@
+-- Chỉ phục vụ bộ kiểm thử cô lập; không dùng như bước cài đặt hoặc vận hành.
 USE QUAN_LY_THUE_XE;
 GO
 SET NOCOUNT ON;

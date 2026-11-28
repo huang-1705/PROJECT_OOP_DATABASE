@@ -33,3 +33,9 @@ Desktop.ini
 *.ndf
 *.ldf
 *.bak
+
+# Local credentials after course packaging
+/OOP_QUAN_LY_THUE_XE/code/config/database.properties
+/OOP_QUAN_LY_THUE_XE/code/config/database.app.properties
+/OOP_QUAN_LY_THUE_XE/code/config/database.internal.properties
+~$*
