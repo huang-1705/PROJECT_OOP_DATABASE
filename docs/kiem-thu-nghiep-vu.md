@@ -4,15 +4,15 @@ Phạm vi nghiệm thu là các chức năng H01–H04, Y01–Y04, D01–D06 và
 
 ## Chạy kiểm tra
 
-Từ gốc kho mã (nơi chứa OOP/, CSDL/ và docs/) trong PowerShell:
+Từ gốc kho mã (nơi chứa OOP_QUAN_LY_THUE_XE/code/, CSDL_QUAN_LY_THUE_XE/ và docs/) trong PowerShell:
 
 ```powershell
-.\CSDL\sql\tests\chay_kiem_tra.ps1 -GiaoDien
+.\CSDL_QUAN_LY_THUE_XE\P1_THIET_KE_ERD\SQL\tests\chay_kiem_tra.ps1 -GiaoDien
 ```
 
 Cần SQL Server localhost đang chạy và Windows Authentication có quyền tạo database/login kiểm thử. Không truyền mật khẩu ứng dụng thật vào test. Bộ chạy tạo QUAN_LY_THUE_XE_VERIFY_HOANG và login riêng, dựng khóa/ràng buộc trước dữ liệu, chạy Java bằng tài khoản giới hạn quyền, rồi dọn database/login/config trong finally. Nếu database kiểm thử đã tồn tại, bộ chạy dừng để tránh ghi đè.
 
-Kết quả JUnit nằm trong OOP/target/surefire-reports. Kiểm tra số lỗi, số thất bại và số bỏ qua; chỉ build thành công nhưng các test JDBC/UI bị bỏ qua thì chưa đủ nghiệm thu. Ảnh chụp giao diện nằm trong OOP/target, không đưa dữ liệu kiểm thử vào database đang sử dụng.
+Kết quả JUnit nằm trong OOP_QUAN_LY_THUE_XE/code/target/surefire-reports. Kiểm tra số lỗi, số thất bại và số bỏ qua; chỉ build thành công nhưng các test JDBC/UI bị bỏ qua thì chưa đủ nghiệm thu. Ảnh chụp giao diện nằm trong OOP_QUAN_LY_THUE_XE/code/target, không đưa dữ liệu kiểm thử vào database đang sử dụng.
 
 ## Đối chiếu đủ 20 mục chức năng của bốn phần
 
@@ -93,7 +93,7 @@ Mỗi test JDBC thực hiện nhiều bước bằng service thật và đọc l
 2. Đăng nhập nhân viên: tìm đơn bằng mã/tên/biển số, lập cọc/phí muộn; nếu giao tận nơi, tra địa chỉ và duyệt khả năng phục vụ. Quay lại khách để đồng ý điều khoản, rồi nhân viên xác nhận. Với có tài xế, phân công mỗi xe một tài xế đủ điều kiện và kế hoạch phục vụ.
 3. Nhân viên đối soát tiền thực, ghi cọc, xác minh người tự lái nếu cần rồi giao từng xe. Thử giao cùng xe lần hai để thấy bị chặn. Chưa nhận đủ xe thì đơn chưa kết thúc.
 4. Nhận từng xe theo giờ/km thực; xem tạm tính và phụ phí. Thử hoàn trước chốt để thấy bị chặn; chốt sau khi mọi xe đã trả/hủy, thu hoặc hoàn đúng số còn thiếu/dư. Khách hàng xem lại biên bản và lịch sử thu/hoàn thuộc đơn thuê tương ứng.
-5. Mở báo cáo theo ngày giao dịch, đối chiếu từng khoản thu/hoàn và số xe. Mở CSDL/sql/20_kiem_tra_nghiem_thu.sql trong SSMS; các nhóm lỗi phải rỗng.
+5. Mở báo cáo theo ngày giao dịch, đối chiếu từng khoản thu/hoàn và số xe. Mở CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/SQL/kiem_tra/20_kiem_tra_nghiem_thu.sql trong SSMS; các nhóm lỗi phải rỗng.
 
 Các thao tác trình diễn ghi dữ liệu thật vào database đang cấu hình. Chỉ ghi đã thu/hoàn khi thực sự đối soát tiền; khi diễn tập phải dùng database kiểm thử, không ghi giả vào sổ đang sử dụng. Không đổi thời gian/trạng thái bằng SQL để tạo bằng chứng hoàn tất trên database chung.
 
@@ -117,7 +117,7 @@ Giỏ chưa gửi nằm trên giao diện, đóng ứng dụng sẽ mất giỏ.
 
 Windows/Java 21/SQL Server: 52 test, không lỗi, không thất bại, không bỏ qua. Gồm giao diện 1, giao nhận JDBC 15, hồ sơ/đặt thuê JDBC 23, mật khẩu 1, quy tắc 5, tính tiền 7. Test giao diện gồm chọn hai phương thức, QR và số cọc còn thiếu sau đối soát, cùng các thao tác xuyên suốt trước đây. Maven package thành công sau lượt test (bước đóng gói không chạy lại test).
 
-Log: OOP/target/nghiem-thu-tich-hop-thanh-toan.log; JUnit: OOP/target/surefire-reports; ảnh QR: OOP/target/thanh-toan-coc-qr.png. Ảnh đã kiểm tra trực quan. Các kết quả trong thư mục target của dự án Maven chỉ lưu cục bộ.
+Log: OOP_QUAN_LY_THUE_XE/code/target/nghiem-thu-tich-hop-thanh-toan.log; JUnit: OOP_QUAN_LY_THUE_XE/code/target/surefire-reports; ảnh QR: OOP_QUAN_LY_THUE_XE/code/target/thanh-toan-coc-qr.png. Ảnh đã kiểm tra trực quan. Các kết quả trong thư mục target của dự án Maven chỉ lưu cục bộ.
 
 Migration 07 và 08 đã kiểm tra chạy lặp trên database riêng, sau đó áp dụng trên server chung. SQL 20 chạy chỉ đọc trên QUAN_LY_THUE_XE, các nhóm lỗi đều rỗng. Database/login/config kiểm thử đã dọn và kiểm tra không còn. Không tạo đơn hoặc ghi thu/hoàn thử vào database chung. Chưa kiểm tra lại trực tiếp ứng dụng trên máy thành viên khác qua Tailscale; kết quả server không thay thế xác nhận ở máy đó.
 
@@ -126,9 +126,19 @@ ERD_V2 giữ BOOKING (1,N) ở BAO_GOM và thêm DepositPaymentMethod trong ngu�
 Quy tắc áp dụng: CCCD bắt buộc trước khi nhận cọc. Service kiểm tra trước chấp thuận điều khoản có cọc, đọc hướng dẫn chuyển khoản khi còn thiếu cọc và ghi thu; nếu chưa nhận tiền thì vẫn bổ sung/sửa được CCCD, đã nhận tiền thì khóa tới khi xử lý xong. Tránh trường hợp nhận cọc rồi bị khóa bổ sung CCCD để xác nhận.
 
 
-## Kiểm tra cấu trúc OOP/CSDL
-+
-+Maven chạy tại OOP/; script kiểm thử được gọi từ gốc Git bằng `.\CSDL\sql\tests\chay_kiem_tra.ps1`. Mã Java, SQL và ERD được giữ nguyên nội dung khi chuyển thư mục. MainApp đã khởi động và đọc danh mục qua cấu hình cục bộ ở OOP/config/; không ghi dữ liệu thử vào database chung.
-+
-+Lượt kiểm tra sau di chuyển: 27 test quy tắc/tìm kiếm/phiên và 15 test giao nhận JDBC qua. Nhóm JdbcNghiepVuTest có 5 ca qua, 1 thất bại và 17 lỗi do luồng gửi đơn cũ truyền phương thức cọc null vào Set.of(...).contains(...). Đoạn code này đã có trước khi đổi cấu trúc; cần cập nhật luồng gọi và kiểm thử theo cơ chế gửi đơn hiện tại trước khi nghiệm thu lại toàn bộ. Một test giao diện toàn luồng không được bật trong lượt chạy này; không dùng kết quả chuyển thư mục để khẳng định toàn bộ nghiệp vụ đều đạt.
-+
+## Kiểm tra sau khi tách cấu trúc OOP và CSDL
+
+Maven chạy tại OOP_QUAN_LY_THUE_XE/code/; script kiểm thử được gọi từ gốc Git bằng `.\CSDL_QUAN_LY_THUE_XE\P1_THIET_KE_ERD\SQL\tests\chay_kiem_tra.ps1`. Mã Java, SQL và ERD được giữ nguyên nội dung khi chuyển thư mục. MainApp đã khởi động và đọc danh mục qua cấu hình cục bộ ở OOP_QUAN_LY_THUE_XE/code/config/; không ghi dữ liệu thử vào database chung.
+
+Lượt kiểm tra sau di chuyển: 27 test quy tắc/tìm kiếm/phiên và 15 test giao nhận JDBC qua. Nhóm JdbcNghiepVuTest có 5 ca qua, 1 thất bại và 17 lỗi do luồng gửi đơn cũ truyền phương thức cọc null vào Set.of(...).contains(...). Đoạn code này đã có trước khi đổi cấu trúc; cần cập nhật luồng gọi và kiểm thử theo cơ chế gửi đơn hiện tại trước khi nghiệm thu lại toàn bộ. Một test giao diện toàn luồng không được bật trong lượt chạy này; không dùng kết quả chuyển thư mục để khẳng định toàn bộ nghiệp vụ đều đạt.
+
+
+## Kiểm tra sau đóng gói báo cáo ngày 28 tháng 11 năm 2026
+
+- Maven chạy tại OOP_QUAN_LY_THUE_XE/code bằng Java 21: test/package thành công.
+- Sáu lớp kiểm thử đơn vị và hàm hỗ trợ: 27 ca đạt, 0 thất bại, 0 lỗi, 0 bỏ qua.
+- MainApp khởi động và đọc danh mục bằng cấu hình mặc định ở vị trí mới; kiểm tra chỉ đọc trên database đang dùng.
+- 62 tệp Java giữ nguyên nội dung trong lần sắp xếp này; bỏ dependency javafx-fxml không sử dụng.
+- File cấu hình riêng giữ nguyên và tiếp tục bị Git bỏ qua. Bộ chạy JDBC đã cập nhật đường dẫn và được kiểm tra cú pháp PowerShell.
+- Không chạy lại toàn bộ JDBC/UI hoặc áp dụng migration trong lần đóng gói. Lỗi luồng gửi với phương thức cọc null được ghi ở phần kết quả trước vẫn cần xử lý riêng; video trình bày không thay thế việc nghiệm thu đó.
+- Video OOP và Chương 22 được sao chép từ các bản hoàn chỉnh 1,5× đã có; checksum xác nhận không đổi nội dung.

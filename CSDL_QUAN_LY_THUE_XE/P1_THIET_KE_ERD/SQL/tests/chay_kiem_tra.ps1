@@ -1,8 +1,8 @@
 param([switch]$GiaoDien)
 $ErrorActionPreference = 'Stop'
-$repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../..'))
-$appRoot = Join-Path $repoRoot 'OOP'
-$sqlRoot = Join-Path $repoRoot 'CSDL/sql'
+$repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
+$appRoot = Join-Path $repoRoot 'OOP_QUAN_LY_THUE_XE/code'
+$sqlRoot = Join-Path $repoRoot 'CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/SQL'
 $db = 'QUAN_LY_THUE_XE_VERIFY_HOANG'
 $login = 'Hoang_verify_app'
 $created = $false

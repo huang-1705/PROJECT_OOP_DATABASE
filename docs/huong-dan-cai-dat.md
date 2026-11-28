@@ -1,8 +1,8 @@
 # Hướng dẫn cài đặt và kết nối công cụ
 
-Kho mã có ba phần: [OOP](../OOP/) là dự án Maven/JavaFX, [CSDL](../CSDL/) chứa SQL và thiết kế dữ liệu, docs/ chứa tài liệu chung. Hướng dẫn Markdown này được cập nhật theo cấu trúc hiện tại; bản Word cùng thư mục được giữ làm tài liệu tham khảo cũ.
+Kho mã gồm OOP_QUAN_LY_THUE_XE (code và tài liệu OOP), CSDL_QUAN_LY_THUE_XE (P1 thiết kế/SQL và P2 Chương 22), docs (tài liệu chung). Mở Maven trong OOP_QUAN_LY_THUE_XE/code; dùng hướng dẫn Markdown hiện hành.
 
-Các đường dẫn bắt đầu bằng OOP/ hoặc CSDL/ được tính từ gốc Git. Lệnh Maven và ứng dụng chạy với thư mục làm việc OOP/.
+Các đường dẫn bắt đầu bằng OOP_QUAN_LY_THUE_XE/code/ hoặc CSDL_QUAN_LY_THUE_XE/ được tính từ gốc Git. Lệnh Maven và ứng dụng chạy với thư mục làm việc OOP_QUAN_LY_THUE_XE/code/.
 
 ## 1 Mục tiêu và phiên bản dùng chung
 
@@ -27,7 +27,7 @@ Version JDK chính phải là 21, dependency đúng pom.xml và Maven đúng Wra
 
 Tải Temurin tại https://adoptium.net/temurin/releases/?version=21, chọn Windows, JDK, x64 nếu máy Intel/AMD 64 bit; Windows ARM chọn đúng kiến trúc. Dùng bộ cài chính thức, bật Add to PATH và JAVA_HOME nếu trình cài cung cấp. JAVA_HOME phải trỏ thư mục JDK, không phải thư mục bin.
 Tải Git tại https://git-scm.com/downloads/win. Cài IDE hiện có hoặc VS Code tại https://code.visualstudio.com/. Nếu dùng VS Code, cài Extension Pack for Java của Microsoft; Maven for Java thường đi kèm gói, kiểm tra trong Extensions.
-Nếu Java extension yêu cầu JDK mới hơn để chạy language server, có thể cấu hình runtime riêng cho extension nhưng project vẫn build bằng JDK 21; không tự đổi maven.compiler.release. NetBeans: File → Open Project, chọn thư mục OOP/ có pom.xml; Tools → Java Platforms và project properties chọn JDK 21 khi cần.
+Nếu Java extension yêu cầu JDK mới hơn để chạy language server, có thể cấu hình runtime riêng cho extension nhưng project vẫn build bằng JDK 21; không tự đổi maven.compiler.release. NetBeans: File → Open Project, chọn thư mục OOP_QUAN_LY_THUE_XE/code/ có pom.xml; Tools → Java Platforms và project properties chọn JDK 21 khi cần.
 Mở terminal mới sau khi cài:
 
 ```powershell
@@ -51,7 +51,7 @@ javac -version
 git --version
 ```
 
-Hai lệnh export chỉ áp dụng terminal hiện tại; nếu muốn giữ, thêm đúng vào cấu hình shell cá nhân sau khi kiểm tra. Không chép đường dẫn JDK của Windows. Nếu Git chưa có, làm theo hướng dẫn tại https://git-scm.com/downloads/mac hoặc công cụ dòng lệnh Apple được hệ thống đề nghị. Cài VS Code và Extension Pack for Java. Open Folder tại thư mục OOP/ trong bản clone, chọn project runtime JDK 21. Máy Mac chỉ cần JDBC và công cụ SQL client để truy cập server chung, không cần SSMS hay SQL Server engine cục bộ.
+Hai lệnh export chỉ áp dụng terminal hiện tại; nếu muốn giữ, thêm đúng vào cấu hình shell cá nhân sau khi kiểm tra. Không chép đường dẫn JDK của Windows. Nếu Git chưa có, làm theo hướng dẫn tại https://git-scm.com/downloads/mac hoặc công cụ dòng lệnh Apple được hệ thống đề nghị. Cài VS Code và Extension Pack for Java. Open Folder tại thư mục OOP_QUAN_LY_THUE_XE/code/ trong bản clone, chọn project runtime JDK 21. Máy Mac chỉ cần JDBC và công cụ SQL client để truy cập server chung, không cần SSMS hay SQL Server engine cục bộ.
 
 ## 4 Clone hoặc cập nhật dự án
 
@@ -65,7 +65,7 @@ cd PROJECT_OOP_DATABASE
 Người đã có dự án: kiểm tra git status, lưu công việc đang dở trước khi chuyển main; sau đó git switch main và git pull --ff-only origin main. Không clone đè vào thư mục đang làm. Hoàng giữ bản ở E:\Hoctap\Doan\quan-ly-thue-xe. Không tạo lại project bằng wizard của IDE.
 Sau clone/cập nhật, chuyển vào dự án Maven bằng `cd OOP`. Windows chạy .\mvnw.cmd -version. Mac chạy chmod +x mvnw rồi ./mvnw -version. Kỳ vọng Maven 3.9.11, Java 21. Lần đầu cần Internet tải Maven và dependency, các lần sau dùng cache. Máy nào cũng dùng Wrapper dù IDE có Maven riêng. Không tải JavaFX SDK hoặc JDBC jar rồi trỏ đường dẫn riêng vào project.
 
-Với máy đã clone cấu trúc cũ: sau khi pull, đóng project cũ và mở OOP/. Chuyển các file cấu hình cục bộ đang có trong config/ sang OOP/config/; không ghi đè nếu đã cấu hình ở vị trí mới. Git chỉ chuyển file cấu hình mẫu, không tự di chuyển file mật khẩu bị ignore. Không cần tạo lại database trên server chung.
+Với máy đã clone cấu trúc cũ: sau khi pull, đóng project cũ và mở OOP_QUAN_LY_THUE_XE/code/. Chuyển các file cấu hình cục bộ đang có trong config/ sang OOP_QUAN_LY_THUE_XE/code/config/; không ghi đè nếu đã cấu hình ở vị trí mới. Git chỉ chuyển file cấu hình mẫu, không tự di chuyển file mật khẩu bị ignore. Không cần tạo lại database trên server chung.
 
 ## 5 Tham gia Tailscale
 
@@ -109,17 +109,17 @@ Phải đúng database và tài khoản. Không thử tạo bảng trong master.
 
 ## 8 Kiểm tra bộ khung Maven
 
-Chạy trong thư mục `OOP/`: Windows dùng `.\mvnw.cmd clean verify`; Mac dùng `./mvnw clean verify`. NetBeans mở `OOP/`, không mở gốc Git như một dự án Maven.
+Chạy trong thư mục `OOP_QUAN_LY_THUE_XE/code/`: Windows dùng `.\mvnw.cmd clean verify`; Mac dùng `./mvnw clean verify`. NetBeans mở `OOP_QUAN_LY_THUE_XE/code/`, không mở gốc Git như một dự án Maven.
 
 Chạy `MainApp.java` bằng Run File hoặc Run Project trong NetBeans (Java 21). Terminal có thể dùng `.\mvnw.cmd javafx:run`. Điểm chạy ứng dụng là `vn.nhom.thuexe.MainApp`.
 
 Nhân viên có ba tab: Quản lý xe / giá, Quản lý đơn thuê, Khách hàng / tài xế. Muốn lập tại quầy, mở Quản lý đơn thuê → Lập đơn hộ khách → chọn xe/thời gian → tìm khách theo tên/SĐT/CCCD hoặc Thêm khách mới → chọn thông tin nhận xe. Khách tại quầy chỉ cần hồ sơ CUSTOMER, không cần ACCOUNT. Khách đăng nhập có Danh sách xe, Đơn thuê của tôi, Hồ sơ của tôi; không có nút lập hộ hoặc chức năng quản lý.
 
-MainApp đọc `config/database.app.properties` tương đối từ thư mục làm việc `OOP/` (đường dẫn từ gốc Git là `OOP/config/database.app.properties`), sao chép từ `OOP/config/database.app.example.properties` rồi điền SQL Login được cấp role `thuexe_app`. Không đưa file có mật khẩu lên Git. Có thể chỉ định đường dẫn khác bằng `-Dapp.db.config=...` khi chạy Java.
+MainApp đọc `config/database.app.properties` tương đối từ thư mục làm việc `OOP_QUAN_LY_THUE_XE/code/` (đường dẫn từ gốc Git là `OOP_QUAN_LY_THUE_XE/code/config/database.app.properties`), sao chép từ `OOP_QUAN_LY_THUE_XE/code/config/database.app.example.properties` rồi điền SQL Login được cấp role `thuexe_app`. Không đưa file có mật khẩu lên Git. Có thể chỉ định đường dẫn khác bằng `-Dapp.db.config=...` khi chạy Java.
 
 Sau khi đã có cấu trúc 08–10, chạy `14_dia_chi_nhan_xe.sql` một lần để dùng form nhận tại cửa hàng/giao tận nơi. Migration giữ thông tin đơn cũ và cho phép bỏ nơi trả dự kiến; đơn mới chụp địa chỉ/người nhận/điện thoại vào BOOKING. Sau cập nhật cần đóng cửa sổ ứng dụng cũ và chạy lại MainApp. Giao tận nơi không cần thêm địa chỉ khách vào LOCATION; nhân viên dùng “Duyệt địa chỉ giao xe” trước “Xác nhận đơn”.
 
-Database đã có năm bảng xe/giá: chạy một lần các file `08_ho_so_tai_khoan.sql`, `09_quan_ly_xe_gia.sql`, `10_dat_thue.sql`, rồi quản trị viên cấp SQL Login và chạy `12_quyen_ung_dung.sql` với biến SQLCMD `AppLogin`. Database mới: chạy `01_xe.sql`, `03_bieu_gia.sql`, các file 08–10 và 12. Sau `10_dat_thue.sql`, chạy `CSDL/sql/migrations/07_lua_chon_thanh_toan_coc.sql` nếu database tạo trước PR thanh toán của Duy. Tiếp theo chạy `14_dia_chi_nhan_xe.sql`, `16_giao_nhan_quyet_toan.sql`, rồi `CSDL/sql/migrations/08_quyet_toan_don_tu_choi.sql`. Hai migration 07/08 có thể chạy lại, không nạp lại dữ liệu mẫu. Cập nhật Git không tự cập nhật cấu trúc SQL: quản trị viên chỉ chạy migration trên server chung một lần; các máy Tailscale dùng cùng database chỉ cập nhật code và khởi động lại ứng dụng. Thiếu DepositPaymentMethod có thể làm danh sách đơn báo lỗi dù đăng nhập được.
+Database đã có năm bảng xe/giá: chạy một lần các file `08_ho_so_tai_khoan.sql`, `09_quan_ly_xe_gia.sql`, `10_dat_thue.sql`, rồi quản trị viên cấp SQL Login và chạy `12_quyen_ung_dung.sql` với biến SQLCMD `AppLogin`. Database mới: chạy `01_xe.sql`, `03_bieu_gia.sql`, các file 08–10 và 12. Sau `10_dat_thue.sql`, chạy `CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/SQL/migrations/07_lua_chon_thanh_toan_coc.sql` nếu database tạo trước PR thanh toán của Duy. Tiếp theo chạy `14_dia_chi_nhan_xe.sql`, `16_giao_nhan_quyet_toan.sql`, rồi `CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/SQL/migrations/08_quyet_toan_don_tu_choi.sql`. Hai migration 07/08 có thể chạy lại, không nạp lại dữ liệu mẫu. Cập nhật Git không tự cập nhật cấu trúc SQL: quản trị viên chỉ chạy migration trên server chung một lần; các máy Tailscale dùng cùng database chỉ cập nhật code và khởi động lại ứng dụng. Thiếu DepositPaymentMethod có thể làm danh sách đơn báo lỗi dù đăng nhập được.
 
 Không chạy migration 06 trên cấu trúc giá ngày mới. Dùng file 02, 04, 11 để xem dữ liệu và ràng buộc; file 11 không xuất mật khẩu/hash.
 
@@ -133,7 +133,7 @@ Chọn đơn → Giao nhận / thu hoàn: ghi tiền cọc thực nhận, chọn
 
 View khách: đăng ký/đăng nhập trên MainApp, chọn xe và khoảng thuê trong Danh sách xe, gửi yêu cầu rồi ứng dụng mở đơn vừa tạo trong Đơn thuê của tôi. Tại đây khách xem tiến độ, lọc trạng thái, đọc/đồng ý điều khoản khi cửa hàng đã đề xuất hoặc hủy yêu cầu còn chờ duyệt; Biên bản / thanh toán chỉ để xem. Hồ sơ của tôi cho cập nhật thông tin cá nhân, không có chức năng quản lý khách/tài xế hoặc tự đổi trạng thái tài khoản. Phần view này dùng các bảng hiện có, không cần migration SQL mới.
 
-`.\mvnw.cmd test` chạy kiểm tra quy tắc Java, không tự sửa database. Từ gốc kho mã, chạy kiểm thử JDBC trên Windows bằng `.\CSDL\sql\tests\chay_kiem_tra.ps1`; thêm `-GiaoDien` để kiểm tra thao tác JavaFX và xuất ảnh vào target. Script cần sqlcmd/quyền Windows tạo database thử, chỉ dùng tên `QUAN_LY_THUE_XE_VERIFY_HOANG`, từ chối nếu tên đã tồn tại và tự dọn sau kiểm thử. Nó không chạy seed lặp vào database đồ án. Build thành công và kiểm thử database là hai kết quả riêng.
+`.\mvnw.cmd test` chạy kiểm tra quy tắc Java, không tự sửa database. Từ gốc kho mã, chạy kiểm thử JDBC trên Windows bằng `.\CSDL_QUAN_LY_THUE_XE\P1_THIET_KE_ERD\SQL\tests\chay_kiem_tra.ps1`; thêm `-GiaoDien` để kiểm tra thao tác JavaFX và xuất ảnh vào target. Script cần sqlcmd/quyền Windows tạo database thử, chỉ dùng tên `QUAN_LY_THUE_XE_VERIFY_HOANG`, từ chối nếu tên đã tồn tại và tự dọn sau kiểm thử. Nó không chạy seed lặp vào database đồ án. Build thành công và kiểm thử database là hai kết quả riêng.
 
 ## 9 Lỗi thường gặp
 
@@ -146,7 +146,7 @@ View khách: đăng ký/đăng nhập trên MainApp, chọn xe và khoảng thu�
 | Error 18456 | Server đã từ chối login; kiểm tra mixed mode, login enabled, mật khẩu và Reason/State trong server log |
 | Cannot open database | Kiểm tra tên database, ONLINE, User Mapping và quyền |
 | Không thấy bảng | Database có thể rỗng, nhầm database hoặc filter/metadata/quyền; kiểm tra truy vấn ở mục 7 |
-| Không tìm thấy file cấu hình | Copy OOP/config/database.app.example.properties thành OOP/config/database.app.properties; chạy từ OOP/ hoặc chỉ định app.db.config |
+| Không tìm thấy file cấu hình | Copy OOP_QUAN_LY_THUE_XE/code/config/database.app.example.properties thành OOP_QUAN_LY_THUE_XE/code/config/database.app.properties; chạy từ OOP_QUAN_LY_THUE_XE/code/ hoặc chỉ định app.db.config |
 | Thiếu db.url hoặc db.user/db.password | Điền các giá trị trong cấu hình; không để YOUR_SQL_LOGIN/PASSWORD |
 | No suitable driver | Chạy qua Maven để có dependency; không chạy file Java đơn lẻ thiếu classpath |
 | Lỗi certificate | Kiểm tra đúng host và cấu hình chứng chỉ; trustServerCertificate chỉ cho môi trường thử đã xác nhận |
@@ -167,20 +167,10 @@ MainApp đã nối danh mục, xe/biểu giá, hồ sơ/đăng nhập, đặt/du
 - SQL trong VS Code: https://learn.microsoft.com/en-us/sql/tools/visual-studio-code-extensions/mssql/mssql-extension-visual-studio-code
 - Tailscale: https://tailscale.com/download
 
-Quản trị viên chỉ dùng `18_xoa_du_lieu_mau.sql` sau khi đã đối chiếu ID cần xóa. Truyền các biến SQLCMD BookingIDs, VehicleIDs, CustomerIDs, DriverIDs, LocationIDs (CSV số; 0 nếu bỏ qua). Script chặn đơn đã xác nhận, có biên bản/giao dịch tiền, hồ sơ có tài khoản và dữ liệu được đơn ngoài danh sách tham chiếu. Không tắt khóa ngoại hoặc reset mã tự tăng.
-
-Trong SSMS, bật Query → SQLCMD Mode và khai báo các biến trên đầu cửa sổ trước nội dung file 18. Ví dụ dưới đây không xóa dòng nào; chỉ thay số 0 bằng ID đã đối chiếu:
-
-```sql
-:setvar BookingIDs "0"
-:setvar VehicleIDs "0"
-:setvar CustomerIDs "0"
-:setvar DriverIDs "0"
-:setvar LocationIDs "0"
-```
+Script dọn dữ liệu cũ đã chuyển vào SQL/tests/ho_tro/don_du_lieu_kiem_thu.sql và chỉ phục vụ kiểm thử có kiểm soát; không nằm trong quy trình cài đặt hoặc dữ liệu sử dụng thật.
 
 ## Nghiệm thu cả bốn phần
 
-Từ gốc kho mã, chạy `.\CSDL\sql\tests\chay_kiem_tra.ps1 -GiaoDien` trên máy Windows có Java 21 và SQL Server cục bộ. Bộ chạy tạo database kiểm thử riêng và tự dọn sau khi xong; không nạp dữ liệu thử vào QUAN_LY_THUE_XE. Chi tiết tình huống, kết quả mong đợi và giới hạn xem [kiểm thử nghiệp vụ](kiem-thu-nghiep-vu.md).
+Từ gốc kho mã, chạy `.\CSDL_QUAN_LY_THUE_XE\P1_THIET_KE_ERD\SQL\tests\chay_kiem_tra.ps1 -GiaoDien` trên máy Windows có Java 21 và SQL Server cục bộ. Bộ chạy tạo database kiểm thử riêng và tự dọn sau khi xong; không nạp dữ liệu thử vào QUAN_LY_THUE_XE. Chi tiết tình huống, kết quả mong đợi và giới hạn xem [kiểm thử nghiệp vụ](kiem-thu-nghiep-vu.md).
 
-Mở `CSDL/sql/20_kiem_tra_nghiem_thu.sql` trong SSMS để kiểm tra chỉ đọc database đang dùng. Mọi nhóm kết quả phải rỗng; nếu có dòng, đối chiếu trước khi tiếp tục thao tác, không sửa trạng thái SQL bằng tay. Script này kiểm tra dữ liệu hiện có, không thay thế việc chạy các ca nghiệp vụ trên database thử.
+Mở `CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/SQL/kiem_tra/20_kiem_tra_nghiem_thu.sql` trong SSMS để kiểm tra chỉ đọc database đang dùng. Mọi nhóm kết quả phải rỗng; nếu có dòng, đối chiếu trước khi tiếp tục thao tác, không sửa trạng thái SQL bằng tay. Script này kiểm tra dữ liệu hiện có, không thay thế việc chạy các ca nghiệp vụ trên database thử.

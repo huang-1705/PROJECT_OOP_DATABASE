@@ -1,7 +1,7 @@
 param([string]$Repo)
 $ErrorActionPreference='Stop'
-$appRoot = Join-Path $Repo 'OOP'
-$sqlRoot = Join-Path $Repo 'CSDL/sql'
+$appRoot = Join-Path $Repo 'OOP_QUAN_LY_THUE_XE/code'
+$sqlRoot = Join-Path $Repo 'CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/SQL'
 $db='QUAN_LY_THUE_XE_VERIFY_HOANG'
 function Sql-Query([string]$query) {
     $output=& sqlcmd -S localhost -E -C -I -b -f 65001 -d $db -h -1 -W -Q ("SET NOCOUNT ON; "+$query)
@@ -53,7 +53,7 @@ WHERE b.Note IN (N'KT_CLEANUP_A',N'KT_CLEANUP_B');
 Sql-Text $fixture
 $one=Sql-Query "SELECT BookingID FROM dbo.BOOKING WHERE Note=N'KT_CLEANUP_A'"
 $both=Sql-Query "SELECT STRING_AGG(CONVERT(VARCHAR(MAX),BookingID),',') FROM dbo.BOOKING WHERE Note IN(N'KT_CLEANUP_A',N'KT_CLEANUP_B')"
-$cleanup=[IO.File]::ReadAllText((Join-Path $sqlRoot '18_xoa_du_lieu_mau.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
+$cleanup=[IO.File]::ReadAllText((Join-Path $sqlRoot 'tests/ho_tro/don_du_lieu_kiem_thu.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
 $cleanup=$cleanup.Replace('$(VehicleIDs)',$vehicles).Replace('$(CustomerIDs)',$customerIDs).Replace('$(DriverIDs)',$driverIDs).Replace('$(LocationIDs)',$locationIDs)
 Sql-Text ($cleanup.Replace('$(BookingIDs)',$one)) $true
 if ((Sql-Query 'SELECT COUNT(*) FROM dbo.VEHICLE') -ne '6') { throw 'Refused cleanup removed a vehicle' }
