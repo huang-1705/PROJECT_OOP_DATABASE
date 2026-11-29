@@ -65,7 +65,7 @@ CREATE TABLE dbo.BOOKING_DETAIL (
     CONSTRAINT CK_DETAIL_Money CHECK (DailyRateSnapshot > 0 AND VehicleAmountSnapshot=DailyRateSnapshot*PlannedBilledDays
         AND DriverAmountSnapshot=ROUND(VehicleAmountSnapshot*DriverSurchargePercentSnapshot/100,2)
         AND LateHourlyFeeSnapshot >= 0),
-    CONSTRAINT CK_DETAIL_Percent CHECK (DriverSurchargePercentSnapshot BETWEEN 0 AND 100
+    CONSTRAINT CK_DETAIL_Percent CHECK (DriverSurchargePercentSnapshot IN (0,20)
         AND EarlyReturnRefundPercentSnapshot BETWEEN 0 AND 100),
     CONSTRAINT CK_DETAIL_Status CHECK (DetailStatus IN ('CHUA_GIAO','DANG_THUE','DA_TRA','HUY_CHUA_GIAO'))
 );

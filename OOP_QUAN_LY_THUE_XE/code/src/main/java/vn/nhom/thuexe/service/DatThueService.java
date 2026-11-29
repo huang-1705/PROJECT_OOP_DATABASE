@@ -207,7 +207,9 @@ public final class DatThueService {
             String ghiChu,
             String phuongThucCoc) {
         boolean tuDongDongY = p.vaiTro() == PhienDangNhap.VaiTro.KHACH_HANG;
-        if (tuDongDongY && !Set.of("CUA_HANG", "BANK_TRANSFER").contains(phuongThucCoc)) {
+        if (tuDongDongY
+                && (phuongThucCoc == null
+                        || !Set.of("CUA_HANG", "BANK_TRANSFER").contains(phuongThucCoc))) {
             throw new IllegalArgumentException("Chọn cách thanh toán tiền cọc hợp lệ");
         }
         if (!tuDongDongY && phuongThucCoc != null) {

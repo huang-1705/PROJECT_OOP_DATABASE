@@ -146,7 +146,7 @@ class JdbcNghiepVuTest {
 
     private long gui(boolean driver) {
         return dat.gui(
-                a, a.maHoSo(), List.of(gia(driver)), tu, den, driver, nhanTaiCuaHang(), null);
+                nv, a.maHoSo(), List.of(gia(driver)), tu, den, driver, nhanTaiCuaHang(), null);
     }
 
     private long themXeCoGia() {
@@ -209,7 +209,7 @@ class JdbcNghiepVuTest {
         int truoc = dat.donThue(a).size();
         assertThrows(
                 IllegalArgumentException.class,
-                () -> dat.gui(a, a.maHoSo(), gia, tu, den, false, nhanTaiCuaHang(), null));
+                () -> dat.gui(nv, a.maHoSo(), gia, tu, den, false, nhanTaiCuaHang(), null));
         assertEquals(truoc, dat.donThue(a).size());
         long dong =
                 doc(
@@ -256,7 +256,7 @@ class JdbcNghiepVuTest {
                                                 || x.duLieu().xe().getMaXe() == xeHai)
                         .map(DatThueService.XeHienThi::gia)
                         .toList();
-        long nhieuXe = dat.gui(a, a.maHoSo(), gia, tu, den, true, nhanTaiCuaHang(), null);
+        long nhieuXe = dat.gui(nv, a.maHoSo(), gia, tu, den, true, nhanTaiCuaHang(), null);
         var giaHai =
                 dat.timXe(tu, den, false).stream()
                         .filter(x -> x.duLieu().xe().getMaXe() == xeHai)
@@ -264,7 +264,7 @@ class JdbcNghiepVuTest {
                         .orElseThrow()
                         .gia();
         long donBan =
-                dat.gui(a, a.maHoSo(), List.of(giaHai), tu, den, false, nhanTaiCuaHang(), null);
+                dat.gui(nv, a.maHoSo(), List.of(giaHai), tu, den, false, nhanTaiCuaHang(), null);
         dieuKhoan(donBan);
         dat.xacNhan(nv, donBan, don(donBan).phienBan(), Map.of());
         dieuKhoan(nhieuXe);
@@ -302,7 +302,7 @@ class JdbcNghiepVuTest {
                         .findFirst()
                         .orElseThrow()
                         .gia();
-        long hai = dat.gui(a, a.maHoSo(), List.of(giaHai), tu, den, true, nhanTaiCuaHang(), null);
+        long hai = dat.gui(nv, a.maHoSo(), List.of(giaHai), tu, den, true, nhanTaiCuaHang(), null);
         dieuKhoan(mot);
         dieuKhoan(hai);
         var gate = new CountDownLatch(1);
@@ -943,7 +943,7 @@ class JdbcNghiepVuTest {
                         .orElseThrow()
                         .gia();
         long second =
-                dat.gui(a, a.maHoSo(), List.of(price), tu, den, false, nhanTaiCuaHang(), null);
+                dat.gui(nv, a.maHoSo(), List.of(price), tu, den, false, nhanTaiCuaHang(), null);
         var next =
                 new NguoiLaiService.NguoiLai(
                         don(second).chiTiet().getFirst().ma(),
@@ -1026,7 +1026,7 @@ class JdbcNghiepVuTest {
                         "Người nhận thử",
                         "0900000000",
                         "Gọi trước khi tới");
-        long id = dat.gui(a, a.maHoSo(), List.of(gia(false)), tu, den, false, nhan, null);
+        long id = dat.gui(nv, a.maHoSo(), List.of(gia(false)), tu, den, false, nhan, null);
         var b = don(id);
         assertEquals(nhan.diaChi(), b.noiNhan());
         assertNull(b.xacNhanDiaChi());
@@ -1181,4 +1181,31 @@ class JdbcNghiepVuTest {
                                         .getFirst())
                         .intValue());
     }
+    @Test
+    void khachGuiDonChapThuanCocVaKhongTaoGiaoDichTien() {
+        assertThrows(IllegalArgumentException.class,
+                () -> dat.gui(a, a.maHoSo(), List.of(gia(false)), tu, den,
+                        false, nhanTaiCuaHang(), null));
+        long id = dat.gui(a, a.maHoSo(), List.of(gia(false)), tu, den,
+                false, nhanTaiCuaHang(), null, "BANK_TRANSFER");
+        var d = don(id);
+        assertEquals("CHO_DUYET", d.trangThai());
+        assertEquals("BANK_TRANSFER", d.phuongThucCoc());
+        assertNotNull(d.dongYDieuKhoan());
+        assertTrue(new QuyetToanService().xem(a, id).giaoDich().isEmpty());
+        assertThrows(IllegalArgumentException.class,
+                () -> dat.gui(a, a.maHoSo(), List.of(gia(false)), tu, den,
+                        false, nhanTaiCuaHang(), null, "CREDIT_CARD"));
+    }
+
+    @Test
+    void sqlKhongNhanTyLeTaiXeKhacChinhSach() {
+        assertThrows(IllegalStateException.class,
+                () -> ghi(c -> sua(c,
+                        "UPDATE dbo.PRICE_SCHEDULE SET DriverSurchargePercent=15 WHERE VehicleID=?",
+                        vehicle)));
+        assertEquals(0, gia(true).tyLeTaiXe().compareTo(BigDecimal.valueOf(20)));
+        assertEquals(0, gia(false).tyLeTaiXe().compareTo(BigDecimal.ZERO));
+    }
+
 }
