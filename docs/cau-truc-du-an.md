@@ -61,7 +61,7 @@ Các lệnh Git chạy ở gốc kho mã. Cấu hình riêng được chuyển v
 - [Thiết kế dữ liệu](../CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/mo-ta-thiet-ke-du-lieu.md)
 - [Báo cáo Chương 22](../CSDL_QUAN_LY_THUE_XE/P2_Chuong22_Database_Recovery_Techniques/BAO_CAO_Chuong22.docx)
 - [Slide Chương 22](../CSDL_QUAN_LY_THUE_XE/P2_Chuong22_Database_Recovery_Techniques/SLIDE_Chuong22.pptx)
-- [Video và script Chương 22](../CSDL_QUAN_LY_THUE_XE/P2_Chuong22_Database_Recovery_Techniques/demo/HUONG_DAN.md)
+- [Video và script Chương 22](../CSDL_QUAN_LY_THUE_XE/P2_Chuong22_Database_Recovery_Techniques/demo/MOC_THOI_GIAN.md)
 - [Video OOP và mốc thời gian](../OOP_QUAN_LY_THUE_XE/docs/demo/MOC_THOI_GIAN.md)
 - [Hướng dẫn cài đặt](huong-dan-cai-dat.md)
 - [Kiểm thử](kiem-thu-nghiep-vu.md)
