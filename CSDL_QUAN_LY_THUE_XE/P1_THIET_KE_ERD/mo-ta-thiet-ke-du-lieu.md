@@ -2,7 +2,7 @@
 
 Thiết kế cơ sở dữ liệu quản lý hoạt động cho thuê ô tô và xe máy, gồm thuê tự lái và thuê có tài xế. Hệ thống phục vụ khách hàng và nhân viên văn phòng. Các yêu cầu dưới đây mô tả các đối tượng cần quản lý, thuộc tính, quan hệ và điều kiện của quan hệ để nhóm dựa vào đó vẽ EER.
 
-Đây là bản thiết kế cơ sở để nhóm đọc và duyệt lại, chưa phải mô tả hệ thống đã triển khai. Bản này giữ phạm vi nhiều xe trong một lượt thuê và giá thuê xe theo ngày 24 giờ, đơn giá theo mức ngày áp dụng cho toàn bộ lượt thuê. Những lựa chọn chi tiết được nêu cụ thể để có một phương án nhất quán; nhóm có thể điều chỉnh sau khi thảo luận. Tên thuộc tính tiếng Anh là tên thống nhất trong bản mô tả, chưa quy định kiểu dữ liệu hoặc cách ánh xạ thành bảng.
+Đây là mô tả thiết kế hiện hành, đối chiếu với SQL và Java trong repo. Chi tiết ánh xạ vật lý lấy từ các script SQL. Bản này giữ phạm vi nhiều xe trong một lượt thuê và giá thuê xe theo ngày 24 giờ, đơn giá theo mức ngày áp dụng cho toàn bộ lượt thuê. Những lựa chọn chi tiết được nêu cụ thể để có một phương án nhất quán; nhóm có thể điều chỉnh sau khi thảo luận. Tên thuộc tính tiếng Anh là tên thống nhất trong bản mô tả, chưa quy định kiểu dữ liệu hoặc cách ánh xạ thành bảng.
 
 ## Khách hàng, nhân viên và tài khoản
 
@@ -38,7 +38,7 @@ Migration 16 ánh xạ HANDOVER_RECORD, SURCHARGE, PAYMENT bằng IDENTITY. Biê
 
 ## Biểu giá và mức giá theo ngày 24 giờ
 
-- Mỗi xe có thể có nhiều **phiên bản biểu giá (PRICE_SCHEDULE)** theo thời gian hoặc chưa có biểu giá khi mới nhập. Mỗi biểu giá có mã **ScheduleID** duy nhất, thời điểm bắt đầu hiệu lực **EffectiveFrom**, thời điểm kết thúc hiệu lực **EffectiveTo** và trạng thái **ScheduleStatus**. Biểu giá còn lưu giới hạn ưu đãi dài ngày **MaxLongRentalDiscountPercent** (0 đến dưới 100%) và tỷ lệ giảm cho nguyên ngày trả sớm **EarlyReturnRefundPercent** (0–100%) và phụ thu có tài xế **DriverSurchargePercent** (20% trong bản đầu); các giá trị phải có trước công bố và được lưu theo phiên bản. EffectiveTo có thể để trống để biểu thị chưa xác định kết thúc. Mỗi biểu giá thuộc đúng một VEHICLE. Các khoảng hiệu lực của những biểu giá đã công bố cho cùng xe không được chồng lấn: tại một thời điểm xe có nhiều nhất một biểu giá công bố có hiệu lực. Xe phải có giá hợp lệ trước khi được báo giá để gửi yêu cầu thuê.
+- Mỗi xe có thể có nhiều **phiên bản biểu giá (PRICE_SCHEDULE)** theo thời gian hoặc chưa có biểu giá khi mới nhập. Mỗi biểu giá có mã **ScheduleID** duy nhất, thời điểm bắt đầu hiệu lực **EffectiveFrom**, thời điểm kết thúc hiệu lực **EffectiveTo** và trạng thái **ScheduleStatus**. Biểu giá còn lưu giới hạn ưu đãi dài ngày **MaxLongRentalDiscountPercent** (0 đến dưới 100%) và tỷ lệ giảm cho nguyên ngày trả sớm **EarlyReturnRefundPercent** (0–100%) và phụ thu có tài xế **DriverSurchargePercent** (cố định 20%); các giá trị phải có trước công bố và được lưu theo phiên bản. EffectiveTo có thể để trống để biểu thị chưa xác định kết thúc. Mỗi biểu giá thuộc đúng một VEHICLE. Các khoảng hiệu lực của những biểu giá đã công bố cho cùng xe không được chồng lấn: tại một thời điểm xe có nhiều nhất một biểu giá công bố có hiệu lực. Xe phải có giá hợp lệ trước khi được báo giá để gửi yêu cầu thuê.
 
 - Mỗi biểu giá gồm các **mức giá (PRICE_TIER)**. Mỗi mức có **TierID** duy nhất, số ngày tối thiểu **MinDays**, số ngày tối đa **MaxDays** và đơn giá ngày **DailyRate**. MaxDays có thể trống ở mức không giới hạn. Mỗi mức thuộc đúng một PRICE_SCHEDULE; biểu giá công bố phải có ít nhất một mức và bao phủ số ngày nguyên từ 1 trở lên, không khuyết/chồng. DailyRate dương, đã bao gồm ưu đãi của mức, không tiếp tục trừ discount lần nữa.
 
@@ -46,7 +46,7 @@ Migration 16 ánh xạ HANDOVER_RECORD, SURCHARGE, PAYMENT bằng IDENTITY. Biê
 
 - Giá từng xe được chọn từ biểu giá có hiệu lực tại **thời điểm gửi yêu cầu thuê**. Khi gửi phải ghi nhận mức giá đã chọn, số ngày, đơn giá ngày, thành tiền và tỷ lệ giảm trả sớm đã báo. Một PRICE_TIER có thể chưa được sử dụng hoặc được nhiều BOOKING_DETAIL tham chiếu; mỗi chi tiết đã gửi tham chiếu đúng một mức giá. Biểu giá tương ứng được xác định qua mức giá đó. Giá đã sử dụng được giữ lại làm lịch sử; thay giá tạo phiên bản khác và không thay đổi yêu cầu đã gửi. Giỏ tạm chưa gửi trên giao diện có thể tính lại, không lưu BOOKING. Nếu thay nội dung yêu cầu đã gửi thì xử lý hủy và tạo yêu cầu mới với sự đồng ý của khách, không ghi đè thỏa thuận cũ.
 
-- Tài xế là nhân viên hưởng lương cố định của công ty; quản lý lương nằm ngoài phạm vi đồ án. Thuê có tài xế cộng phụ thu 20% tiền xe đã áp mức giá ngày; thuê tự lái không có khoản này. PRICE_SCHEDULE lưu DriverSurchargePercent, bản đầu là 20; BOOKING_DETAIL lưu DriverSurchargePercentSnapshot (20 khi có tài xế, 0 khi tự lái) và DriverAmountSnapshot = VehicleAmountSnapshot × DriverSurchargePercentSnapshot / 100. Không tính phí theo giờ phục vụ và không lưu CurrentHourlyFee của DRIVER hoặc DriverHourlyFeeSnapshot, DriverPlannedServiceHoursSnapshot của chi tiết. Vẫn kiểm tra giấy phép, lịch và bố trí phục vụ/nghỉ phù hợp trước xác nhận.
+- Tài xế là nhân viên hưởng lương cố định của công ty; quản lý lương nằm ngoài phạm vi đồ án. Thuê có tài xế cộng phụ thu 20% tiền xe đã áp mức giá ngày; thuê tự lái không có khoản này. PRICE_SCHEDULE lưu DriverSurchargePercent, cố định là 20; BOOKING_DETAIL lưu DriverSurchargePercentSnapshot (20 khi có tài xế, 0 khi tự lái) và DriverAmountSnapshot = VehicleAmountSnapshot × DriverSurchargePercentSnapshot / 100. Không tính phí theo giờ phục vụ và không lưu CurrentHourlyFee của DRIVER hoặc DriverHourlyFeeSnapshot, DriverPlannedServiceHoursSnapshot của chi tiết. Vẫn kiểm tra giấy phép, lịch và bố trí phục vụ/nghỉ phù hợp trước xác nhận.
 
 ## Hồ sơ thuê và các xe được thuê
 
@@ -106,7 +106,7 @@ BOOKING bổ sung DepositPaymentMethod (tùy chọn CUA_HANG/BANK_TRANSFER, có 
 
 ## Ghi chú cập nhật ngày 10/11/2026
 
-Tên thuộc tính giá theo ngày trong mô tả là thiết kế mới, chưa chứng minh Java/SQL/draw.io đã đổi. Cần chuyển MinHours/MaxHours/HourlyRate sang MinDays/MaxDays/DailyRate và PlannedBilledHours/HourlyRateSnapshot sang PlannedBilledDays/DailyRateSnapshot qua thay đổi riêng được review. Các thuộc tính HourlyFee của tài xế/phí muộn có ý nghĩa riêng, không đổi đồng loạt thành giá ngày. Số thực thể và quan hệ khái niệm được giữ, bổ sung thuộc tính chính sách/kết quả; không tự tạo thực thể PAYMENT cho khoản giảm nghĩa vụ.
+Giá theo ngày đã được triển khai trong Java/SQL và trang ERD_V2: MinDays/MaxDays/DailyRate, PlannedBilledDays/DailyRateSnapshot. Trang Luu_tru_gia_theo_gio chỉ lưu thiết kế cũ, không dùng để triển khai mới. Các thuộc tính HourlyFee của tài xế/phí muộn có ý nghĩa riêng, không đổi đồng loạt thành giá ngày. Số thực thể và quan hệ khái niệm được giữ, bổ sung thuộc tính chính sách/kết quả; không tự tạo thực thể PAYMENT cho khoản giảm nghĩa vụ.
 
 ## Chuyển có tài xế sang tự lái trong chuyến
 
@@ -128,3 +128,7 @@ SQL 16 bổ sung BOOKING.SettledAt/SettledByEmployeeID để ghi thời điểm/
 ## Lựa chọn và đối soát cọc
 
 DepositPaymentMethod thuộc BOOKING, khác PAYMENT.PaymentMethod của từng lần tiền thực tế. Chọn chuyển khoản/hiện QR không chứng minh đã trả tiền. Phải có CCCD trước chấp thuận điều khoản có cọc, hiển thị QR còn thiếu cọc hoặc ghi thu. CHO_DUYET đã chấp thuận được thu cọc nhưng chưa giữ lịch; có tiền rồi khóa điều khoản và CCCD. Nếu hủy hoặc từ chối trước giao thì chốt nghĩa vụ 0, hoàn tiền thực còn giữ và giữ trạng thái DA_HUY/TU_CHOI. Migration 07 bổ sung lựa chọn; migration 08 cho phép chốt đơn TU_CHOI để hoàn cọc. Không thêm thực thể hoặc quan hệ, vẫn 17 thực thể và 25 quan hệ; DepositPaymentMethod đã được thêm vào Mermaid nhúng, đối tượng draw.io, SVG và ảnh PNG của ERD_V2.
+
+## Hồ sơ thiết kế bàn giao
+
+[Báo cáo Phần 1](BAO_CAO_P1_THIET_KE_ERD.md) trình bày lược đồ quan hệ, khóa, phụ thuộc hàm và chuẩn hóa; phân biệt phần danh mục chuẩn hóa với snapshot/số tiền lưu có chủ đích. Migration 09 khóa tỷ lệ tài xế 20% cho biểu giá và 0/20 cho snapshot; nếu có dữ liệu lịch sử khác chính sách, phải đối soát trước, không tự sửa.
