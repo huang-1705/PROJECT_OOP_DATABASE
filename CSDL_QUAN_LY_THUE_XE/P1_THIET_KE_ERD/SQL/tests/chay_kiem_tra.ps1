@@ -65,6 +65,11 @@ VALUES(@customer,@location,@location,DATEADD(DAY,30,SYSDATETIME()),DATEADD(DAY,3
     [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
     Sql-File $path
     Sql-File $path
+    $sql = [IO.File]::ReadAllText((Join-Path $sqlRoot 'migrations/09_phu_thu_tai_xe_20.sql')).Replace('USE QUAN_LY_THUE_XE;',"USE $db;")
+    $path = Join-Path $appRoot 'target/verify-fixed-driver.sql'
+    [IO.File]::WriteAllText($path,$sql,[Text.UTF8Encoding]::new($false))
+    Sql-File $path
+    Sql-File $path
     [Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
     $secret = [Convert]::ToBase64String($bytes)+'!a7'
     "CREATE LOGIN [$login] WITH PASSWORD=N'$secret',CHECK_POLICY=ON;" | & sqlcmd -S localhost -E -C -b

@@ -1,5 +1,7 @@
 package vn.nhom.thuexe.ui;
 
+import java.math.BigDecimal;
+
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -440,7 +442,7 @@ public final class QuanLyXeView extends BorderPane {
         f.chu("Hiệu lực đến (có thể trống)", g == null ? null : g.getHieuLucDen());
         f.chu("Giới hạn ưu đãi dài ngày %", g == null ? 20 : g.getGioiHanUuDai());
         f.chu("Giảm nguyên ngày trả sớm %", g == null ? 80 : g.getTyLeGiamTraSom());
-        f.chu("Phụ thu có tài xế %", g == null ? 20 : g.getPhuThuTaiXe());
+
         var tiers = new TextArea();
         tiers.setPromptText(
                 "Mỗi dòng: ngày từ, ngày đến, giá/ngày. Dùng * cho không giới hạn.\n"
@@ -466,7 +468,8 @@ public final class QuanLyXeView extends BorderPane {
                             + " giảm khi qua mốc.");
         var body =
                 new VBox(
-                        12, f, Ui.nhan("Các mức giá (VND, không dấu phân cách nghìn)"), tiers, msg);
+                        12, f, Ui.nhan("Phụ thu có tài xế: 20% (cố định)"),
+                        Ui.nhan("Các mức giá (VND, không dấu phân cách nghìn)"), tiers, msg);
         body.setPadding(new Insets(10));
         var dialog = Ui.hopThoai(getScene().getWindow(), "Soạn biểu giá", Ui.cuon(body));
         body.getChildren()
@@ -497,7 +500,7 @@ public final class QuanLyXeView extends BorderPane {
                                                                     f.so(
                                                                             "Giảm nguyên ngày trả"
                                                                                 + " sớm %"),
-                                                                    f.so("Phụ thu có tài xế %"));
+                                                                    BigDecimal.valueOf(20));
                                                     int i = 0;
                                                     for (String line :
                                                             tiers.getText()

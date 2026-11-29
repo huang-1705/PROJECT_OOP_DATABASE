@@ -65,3 +65,11 @@ Các lệnh Git chạy ở gốc kho mã. Cấu hình riêng được chuyển v
 - [Video OOP theo chức năng](../OOP_QUAN_LY_THUE_XE/docs/demo/README.md)
 
 Mô hình chia theo trách nhiệm. Các nhóm ui, service và repository cùng chạy trong ứng dụng JavaFX, kết nối SQL Server qua JDBC; chưa có máy chủ REST trung gian. Một bảng trong ERD không bắt buộc tương ứng một lớp Java. Công thức được tách ở service để kiểm thử mà không mở giao diện.
+
+
+## Hồ sơ nghiệm thu bổ sung
+
+- `CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/BAO_CAO_P1_THIET_KE_ERD.docx` và `N24DCCN019.pdf`: báo cáo ERD, lược đồ quan hệ và chuẩn hóa. Bản Markdown cùng tên phục vụ đọc trực tiếp trên GitHub.
+- `quan-ly-thue-xe-ERD.drawio`: nguồn chỉnh sửa, trang ERD_V2 mở trước; trang Luu_tru_gia_theo_gio chỉ lưu trữ. SVG và PNG giữ cùng nguồn nhúng.
+- `OOP_QUAN_LY_THUE_XE/docs/KET_QUA_KIEM_THU.md`: kết quả kiểm thử hiện hành.
+- Mỗi thư mục slide có thêm PDF để đọc khi máy không có PowerPoint hoặc thiếu font gốc.

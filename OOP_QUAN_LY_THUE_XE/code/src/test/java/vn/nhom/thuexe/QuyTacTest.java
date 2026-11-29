@@ -152,4 +152,16 @@ class QuyTacTest {
                                 " ",
                                 null));
     }
+    @Test
+    void phuThuTaiXeCoDinh20PhanTram() {
+        var g = gia(20);
+        for (int percent : new int[] {0, 15, 21, 100}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> new BieuGia(1, g.getXe(), g.getHieuLucTu(), null,
+                            BigDecimal.valueOf(20), BigDecimal.valueOf(80),
+                            BigDecimal.valueOf(percent)));
+        }
+        assertEquals(0, g.getPhuThuTaiXe().compareTo(new BigDecimal("20.00")));
+    }
+
 }

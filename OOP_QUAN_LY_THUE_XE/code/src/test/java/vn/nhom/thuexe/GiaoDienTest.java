@@ -408,6 +408,21 @@ class GiaoDienTest {
                     button(root, "Gửi yêu cầu").fire();
                     return 0;
                 });
+        doi(() -> dangMo("Đồng ý điều khoản"));
+        fx(
+                () -> {
+                    var root = cuaSo("Đồng ý điều khoản").getScene().getRoot();
+                    root.lookupAll(".radio-button").stream()
+                            .filter(n -> n instanceof RadioButton b
+                                    && b.getText().equals("Thanh toán tại cửa hàng khi nhận xe"))
+                            .map(n -> (RadioButton) n).findFirst().orElseThrow().fire();
+                    root.lookupAll(".check-box").stream()
+                            .filter(n -> n instanceof CheckBox b
+                                    && b.getText().equals("Tôi đã đọc và đồng ý điều khoản trong chi tiết đơn"))
+                            .map(n -> (CheckBox) n).findFirst().orElseThrow().fire();
+                    button(root, "Tôi xác nhận đồng ý").fire();
+                    return 0;
+                });
         doi(
                 () ->
                         !dangMo("Gửi yêu cầu thuê")
@@ -753,7 +768,7 @@ class GiaoDienTest {
                         .orElseThrow();
         long id =
                 service.gui(
-                        khach,
+                        nv,
                         khach.maHoSo(),
                         java.util.List.of(xe.gia()),
                         start,

@@ -95,6 +95,9 @@ public final class BieuGia {
         this.tyLeGiamTraSom =
                 vn.nhom.thuexe.service.KiemTra.phanTram(tyLeGiamTraSom, "Tỷ lệ giảm trả sớm");
         this.phuThuTaiXe = vn.nhom.thuexe.service.KiemTra.phanTram(phuThuTaiXe, "Phụ thu tài xế");
+        if (phuThuTaiXe.compareTo(BigDecimal.valueOf(20)) != 0) {
+            throw new IllegalArgumentException("Phụ thu có tài xế cố định 20%");
+        }
         if (maBieuGia <= 0) {
             throw new IllegalArgumentException("Mã biểu giá phải dương");
         }
