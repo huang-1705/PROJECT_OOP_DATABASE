@@ -16,6 +16,7 @@
 - **[Xem demo theo chức năng](OOP_QUAN_LY_THUE_XE/docs/demo/README.md)**
 - [Báo cáo PDF](OOP_QUAN_LY_THUE_XE/docs/N24DCCN019.pdf)
 - [Báo cáo Word](OOP_QUAN_LY_THUE_XE/docs/Bao_cao_do_an.docx)
+- [Slide thuyết trình OOP](OOP_QUAN_LY_THUE_XE/docs/SLIDE_QUAN_LY_THUE_XE.pptx)
 - [Sơ đồ lớp UML](OOP_QUAN_LY_THUE_XE/docs/so-do-lop-uml.svg)
 - [Mã nguồn Maven/JavaFX](OOP_QUAN_LY_THUE_XE/code/)
 - [Hướng dẫn cài đặt và chạy](docs/huong-dan-cai-dat.md)
