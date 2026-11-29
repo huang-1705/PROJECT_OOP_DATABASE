@@ -23,7 +23,7 @@ quan-ly-thue-xe/
 │       ├── Bao_cao_do_an.docx
 │       ├── N24DCCN019.pdf
 │       ├── so-do-lop-uml.svg
-│       └── demo/                     # Video hoàn chỉnh và mục lục
+│       └── demo/                     # README xem video theo chức năng
 ├── CSDL_QUAN_LY_THUE_XE/
 │   ├── P1_THIET_KE_ERD/
 │   │   ├── erd.png, quan-ly-thue-xe-ERD.drawio.svg
@@ -38,7 +38,7 @@ quan-ly-thue-xe/
 │       ├── BAO_CAO_Chuong22.docx
 │       ├── N24DCCN019.pdf
 │       ├── SLIDE_Chuong22.pptx
-│       └── demo/                     # Video, script SQL và hướng dẫn chạy
+│       └── demo/                     # README xem video, bản MP4 và script SQL
 ├── docs/                             # Phân công, nghiệp vụ, cài đặt, Git, kiểm thử
 └── README.md                         # Giữ rỗng theo lựa chọn của nhóm
 ```
@@ -61,8 +61,8 @@ Các lệnh Git chạy ở gốc kho mã. Cấu hình riêng được chuyển v
 - [Thiết kế dữ liệu](../CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/mo-ta-thiet-ke-du-lieu.md)
 - [Báo cáo Chương 22](../CSDL_QUAN_LY_THUE_XE/P2_Chuong22_Database_Recovery_Techniques/BAO_CAO_Chuong22.docx)
 - [Slide Chương 22](../CSDL_QUAN_LY_THUE_XE/P2_Chuong22_Database_Recovery_Techniques/SLIDE_Chuong22.pptx)
-- [Video và script Chương 22](../CSDL_QUAN_LY_THUE_XE/P2_Chuong22_Database_Recovery_Techniques/demo/HUONG_DAN.md)
-- [Video OOP và mốc thời gian](../OOP_QUAN_LY_THUE_XE/docs/demo/MOC_THOI_GIAN.md)
+- [Video và script Chương 22](../CSDL_QUAN_LY_THUE_XE/P2_Chuong22_Database_Recovery_Techniques/demo/README.md)
+- [Video OOP theo chức năng](../OOP_QUAN_LY_THUE_XE/docs/demo/README.md)
 - [Hướng dẫn cài đặt](huong-dan-cai-dat.md)
 - [Kiểm thử](kiem-thu-nghiep-vu.md)
 
