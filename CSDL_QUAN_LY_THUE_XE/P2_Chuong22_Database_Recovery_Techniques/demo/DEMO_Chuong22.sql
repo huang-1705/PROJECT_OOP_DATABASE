@@ -1,25 +1,4 @@
-/*
-    DEMO CHUONG 22 - DATABASE RECOVERY TECHNIQUES
-    Chay truc tiep trong SQL Server Management Studio (SSMS).
 
-    QUAY VIDEO: Boi den TRON khoi cua tung CANH roi nhan F5.
-    CANH 02 va 03 phai chay trong CUNG tab / cung ket noi SSMS.
-    Mo Results (Ctrl+R); chuyen sang Messages de xem BACKUP/RESTORE.
-
-    CSDL nguon:    Demo_Chuong22
-    CSDL phuc hoi: Demo_Chuong22_PhucHoi
-    Chi dung du lieu mau trong hai CSDL nay.
-    Khong co DROP DATABASE, khong dung RESTORE WITH REPLACE.
-
-    Lan dau: chay CANH 00 -> 08 theo thu tu.
-    Muon quay lai tu dau: dung Ctrl+H thay TOAN BO Demo_Chuong22
-    thanh Demo_Chuong22_Lan2. Khong chay lai CANH 00 tren CSDL da co.
-
-    Pham vi: rollback giao dich (22.1.5), full backup / restore (22.7).
-    Day KHONG phai chuong trinh tu cai dat ARIES hay demo crash recovery.
-    Restore full backup tra du lieu ve MOC SAO LUU, khong tu lay lai
-    giao dich phat sinh sau moc do. Demo nay chua dung backup log/STOPAT.
-*/
 
 -- ================================================================
 -- CANH 00: TAO CSDL DEMO VA DU LIEU BAN DAU (CHI CHAY LAN DAU)
