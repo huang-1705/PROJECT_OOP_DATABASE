@@ -61,6 +61,5 @@ Các lệnh Git chạy ở gốc kho mã. Cấu hình riêng được chuyển v
 - [Slide Chương 22](../CSDL_QUAN_LY_THUE_XE/P2_Chuong22_Database_Recovery_Techniques/SLIDE_Chuong22.pptx)
 - [Video và script Chương 22](../CSDL_QUAN_LY_THUE_XE/P2_Chuong22_Database_Recovery_Techniques/demo/README.md)
 - [Video OOP theo chức năng](../OOP_QUAN_LY_THUE_XE/docs/demo/README.md)
-- [Kiểm thử](kiem-thu-nghiep-vu.md)
 
 Mô hình chia theo trách nhiệm. Các nhóm ui, service và repository cùng chạy trong ứng dụng JavaFX, kết nối SQL Server qua JDBC; chưa có máy chủ REST trung gian. Một bảng trong ERD không bắt buộc tương ứng một lớp Java. Công thức được tách ở service để kiểm thử mà không mở giao diện.
