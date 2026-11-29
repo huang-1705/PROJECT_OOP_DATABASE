@@ -174,3 +174,8 @@ Script dọn dữ liệu cũ đã chuyển vào SQL/tests/ho_tro/don_du_lieu_kie
 Từ gốc kho mã, chạy `.\CSDL_QUAN_LY_THUE_XE\P1_THIET_KE_ERD\SQL\tests\chay_kiem_tra.ps1 -GiaoDien` trên máy Windows có Java 21 và SQL Server cục bộ. Bộ chạy tạo database kiểm thử riêng và tự dọn sau khi xong; không nạp dữ liệu thử vào QUAN_LY_THUE_XE.
 
 Mở `CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/SQL/kiem_tra/20_kiem_tra_nghiem_thu.sql` trong SSMS để kiểm tra chỉ đọc database đang dùng. Mọi nhóm kết quả phải rỗng; nếu có dòng, đối chiếu trước khi tiếp tục thao tác, không sửa trạng thái SQL bằng tay. Script này kiểm tra dữ liệu hiện có, không thay thế việc chạy các ca nghiệp vụ trên database thử.
+
+
+## Cập nhật phụ thu tài xế cố định 20%
+
+Sau các migration 07/08, quản trị viên chạy `CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/SQL/migrations/09_phu_thu_tai_xe_20.sql` trên database dùng chung. Script có thể chạy lại; không đổi tiền lịch sử. Nếu phát hiện biểu giá khác 20% hoặc snapshot khác 0/20%, script dừng: cần đối soát hồ sơ cũ trước, không tự cập nhật hàng loạt. Cập nhật code không tự chạy migration trên server. Các máy khách chỉ cập nhật code sau khi quản trị viên hoàn tất cập nhật SQL.
