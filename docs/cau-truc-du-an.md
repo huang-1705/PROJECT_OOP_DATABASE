@@ -1,6 +1,6 @@
 # Cấu trúc dự án quản lý thuê xe
 
-Nhóm N24DCCN019 sử dụng một kho mã cho hai môn. Giảng viên xem báo cáo và video tại thư mục môn tương ứng; tài liệu nghiệp vụ và phân công dùng chung ở docs.
+Nhóm N24DCCN019 sử dụng một kho mã cho hai môn. Giảng viên xem báo cáo và video tại thư mục môn tương ứng; hướng dẫn cài đặt và cấu trúc dự án nằm trong docs.
 
 ```text
 quan-ly-thue-xe/
@@ -39,8 +39,8 @@ quan-ly-thue-xe/
 │       ├── N24DCCN019.pdf
 │       ├── SLIDE_Chuong22.pptx
 │       └── demo/                     # README xem video, bản MP4 và script SQL
-├── docs/                             # Phân công, nghiệp vụ, cài đặt, Git, kiểm thử
-└── README.md                         # Giữ rỗng theo lựa chọn của nhóm
+├── docs/                             # Hướng dẫn cài đặt và cấu trúc dự án
+└── README.md                         # Đường dẫn báo cáo, mã nguồn và demo
 ```
 
 ## Mở và chạy
@@ -54,6 +54,8 @@ NetBeans mở thư mục OOP_QUAN_LY_THUE_XE/code. Lệnh Maven chạy tại th�
 Các lệnh Git chạy ở gốc kho mã. Cấu hình riêng được chuyển vào OOP_QUAN_LY_THUE_XE/code/config; không đưa mật khẩu lên Git. Sau khi pull, mỗi máy phải tự chuyển file cấu hình bị ignore tới vị trí mới. Không cần tạo lại database chỉ vì đổi thư mục.
 
 ## Tài liệu chính
+
+- [Hướng dẫn cài đặt và chạy](huong-dan-cai-dat.md)
 
 - [Báo cáo OOP](../OOP_QUAN_LY_THUE_XE/docs/Bao_cao_do_an.docx)
 - [Thiết kế dữ liệu](../CSDL_QUAN_LY_THUE_XE/P1_THIET_KE_ERD/mo-ta-thiet-ke-du-lieu.md)
